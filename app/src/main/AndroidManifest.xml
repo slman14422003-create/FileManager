@@ -6,6 +6,10 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- package installer (beta): uninstall requests, installed-app list, confirmation-free updates of our own installs -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- package installer: updates of apps this app installed without a system confirmation (Android 12+) -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- package installer: becoming the update owner of what it installs (Android 14+); without it the request is refused -->
+    <uses-permission android:name="android.permission.ENFORCE_UPDATE_OWNERSHIP" />
     <!-- storage analysis: per-app sizes (the user grants it from the system usage-access screen) -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"

@@ -838,6 +838,25 @@ final class PkgInstaller {
         }
     }
 
+    /** Keys under which a person's "install anyway" is remembered: the package together with its signer. */
+    static Set<String> approvalKeys(Info in) {
+        Set<String> out = new LinkedHashSet<>();
+        if (in == null || in.pkg == null || in.pkg.isEmpty()) return out;
+        for (String cert : in.certs) out.add(in.pkg + "|" + cert);
+        if (out.isEmpty() && in.fileSha != null && !in.fileSha.isEmpty()) out.add(in.pkg + "|sha:" + in.fileSha);
+        return out;
+    }
+
+    static boolean approved(Context c, Info in) {
+        Set<String> have = Store.approvedInstalls(c);
+        for (String k : approvalKeys(in)) if (have.contains(k)) return true;
+        return false;
+    }
+
+    static void remember(Context c, Info in) {
+        for (String k : approvalKeys(in)) Store.setApproved(c, k, true);
+    }
+
     /** Streams the package into a new install session and commits it. Call off the UI thread. */
     static void install(Context c, Info in, Progress pr) throws IOException {
         long free = freeBytes();
@@ -861,7 +880,8 @@ final class PkgInstaller {
         if (Build.VERSION.SDK_INT >= 34 && Store.instBool(c, "owner", false)) {
             try {
                 p.setRequestUpdateOwnership(true);
-            } catch (Throwable ignored) {
+            } catch (Throwable t) {
+                PickLog.add(c, "installer: update ownership request refused", t);
             }
         }
 
@@ -877,6 +897,8 @@ final class PkgInstaller {
         }
 
         final int id = installer.createSession(p);
+        PickLog.add(c, "installer session " + id + " sdk=" + Build.VERSION.SDK_INT + " pkg=" + in.pkg
+                + " installed=" + in.installed + " owner=" + Store.instBool(c, "owner", false), null);
         PackageInstaller.Session s = installer.openSession(id);
         try {
             long total = 0;

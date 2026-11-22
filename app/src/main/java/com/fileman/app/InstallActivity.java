@@ -551,7 +551,10 @@ public class InstallActivity extends BaseActivity {
         final String label = getString(R.string.sec_install_anyway);
         final int[] left = {SecurityScan.HIGH_RISK_WAIT_S};
         buttons(getString(R.string.sec_back), v -> setState(S_READY),
-                label + " (" + left[0] + ")", v -> AuthGate.require(this, this::doInstall));
+                label + " (" + left[0] + ")", v -> AuthGate.require(this, () -> {
+                    if (info != null) PkgInstaller.remember(this, info);
+                    doInstall();
+                }));
         secondary.setEnabled(false);
         secondary.setAlpha(0.5f);
         riskTick = new Runnable() {
@@ -966,7 +969,8 @@ public class InstallActivity extends BaseActivity {
             setState(S_BLOCKED);
             return;
         }
-        if (sr.level == SecurityScan.HIGH && Store.instBool(this, "warn_high", true)) {
+        boolean already = sr.level == SecurityScan.HIGH && PkgInstaller.approved(this, in);
+        if (sr.level == SecurityScan.HIGH && Store.instBool(this, "warn_high", true) && !already) {
             setState(S_RISK);
         } else {
             AuthGate.require(this, this::doInstall);

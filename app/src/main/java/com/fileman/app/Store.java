@@ -151,6 +151,18 @@ public final class Store {
         putSet(c, "inst_trusted", s);
     }
 
+    /** "package|signer" entries the person already confirmed once through the high-risk warning. */
+    public static Set<String> approvedInstalls(Context c) {
+        return getSet(c, "inst_approved");
+    }
+
+    public static void setApproved(Context c, String key, boolean on) {
+        Set<String> s = approvedInstalls(c);
+        if (on) s.add(key);
+        else s.remove(key);
+        putSet(c, "inst_approved", s);
+    }
+
     // ------------------------------------------------------------------ places drawer: recently visited folders
 
     private static final int MAX_RECENT_PLACES = 20;

@@ -327,6 +327,9 @@ public class InstallerActivity extends BaseActivity {
         content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_lock, false,
                 getString(R.string.sec_trusted_list, Store.trustedCerts(this).size()),
                 getString(R.string.sec_list_sub), false, true), v -> manageSecurityList(false)));
+        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_shield, false,
+                getString(R.string.sec_approved_list, Store.approvedInstalls(this).size()),
+                getString(R.string.sec_list_sub), false, true), v -> manageApprovedList()));
 
         // ---- integration: make this the app that opens APK files
         final String apkMime = "application/vnd.android.package-archive";
@@ -386,6 +389,29 @@ public class InstallerActivity extends BaseActivity {
             if (blocked) Store.setBlocked(this, keys.get(w), false);
             else Store.setTrusted(this, keys.get(w), false);
             toast(blocked ? R.string.sec_unblocked : R.string.sec_untrusted);
+            showHome();
+        });
+        dlg.show();
+    }
+
+    /** Installs confirmed once through the high-risk warning ("package|signer"): tap one to ask again next time. */
+    private void manageApprovedList() {
+        final List<String> keys = new ArrayList<>(Store.approvedInstalls(this));
+        if (keys.isEmpty()) {
+            toast(R.string.sec_empty);
+            return;
+        }
+        String[] labels = new String[keys.size()];
+        for (int i = 0; i < labels.length; i++) {
+            String k = keys.get(i);
+            int bar = k.indexOf('|');
+            labels[i] = bar > 0 ? k.substring(0, bar) : k;
+        }
+        Dlg dlg = new Dlg(this);
+        dlg.setTitle(getString(R.string.sec_approved_list_t));
+        dlg.setItems(labels, (d, w) -> {
+            Store.setApproved(this, keys.get(w), false);
+            toast(R.string.sec_unapproved);
             showHome();
         });
         dlg.show();
