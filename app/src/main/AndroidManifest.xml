@@ -431,13 +431,17 @@
                 android:value="true" />
         </service>
 
-        <!-- Shared storage as a documents provider: lets other apps keep their access to a chosen file or folder. Not advertised as a root, so system pickers never enumerate it. -->
+        <!-- Shared storage as a documents provider: lets other apps keep their access to a chosen file or folder. Declared as a documents provider so clients accept its links, but it lists no roots, so system pickers never enumerate it. -->
         <provider
             android:name=".ExternalDocs"
             android:authorities="${applicationId}.docs"
             android:exported="true"
             android:grantUriPermissions="true"
-            android:permission="android.permission.MANAGE_DOCUMENTS" />
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
 
         <provider
             android:name="androidx.core.content.FileProvider"

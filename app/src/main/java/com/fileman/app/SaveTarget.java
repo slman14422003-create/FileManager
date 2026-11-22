@@ -120,6 +120,21 @@ final class SaveTarget {
         return rel.equals("Download") || rel.startsWith("Download/") || rel.equals("Documents") || rel.startsWith("Documents/");
     }
 
+    /** Where extracted files go by default: next to the archive, or Download when the archive is only a cache copy. */
+    static File extractBase(Context c, File zip) {
+        File parent = zip.getParentFile();
+        try {
+            String p = zip.getCanonicalPath();
+            String cache = c.getCacheDir().getCanonicalPath() + File.separator;
+            if (p.startsWith(cache + "incoming" + File.separator) || p.startsWith(cache + "zipview" + File.separator)) {
+                File dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (dl != null) return dl;
+            }
+        } catch (Exception ignored) {
+        }
+        return parent;
+    }
+
     static String mimeOf(String name) {
         int dot = name.lastIndexOf('.');
         String m = dot < 0 ? null : MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substring(dot + 1).toLowerCase(Locale.ROOT));

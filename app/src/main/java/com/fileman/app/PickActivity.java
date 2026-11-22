@@ -98,6 +98,22 @@ public class PickActivity extends Activity {
         return flags;
     }
 
+    /** Hands the link to the app that asked, explicitly, instead of relying on the result flags alone. */
+    private void grantTo(Uri uri, int flags) {
+        String who = getCallingPackage();
+        if (who == null || uri == null) {
+            PickLog.add(this, "picker grant skipped caller=" + who + " uri=" + uri, null);
+            return;
+        }
+        try {
+            grantUriPermission(who, uri, flags & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION));
+            PickLog.add(this, "picker grant " + who + " " + uri + " flags=0x" + Integer.toHexString(flags), null);
+        } catch (Throwable t) {
+            PickLog.add(this, "picker grant FAILED " + who + " " + uri, t);
+        }
+    }
+
     private void finishTree(String dirPath) {
         File dir = dirPath == null ? null : new File(dirPath);
         if (dir == null || !dir.isDirectory() || !Safe.mayExpose(this, dir)) {
@@ -107,6 +123,7 @@ public class PickActivity extends Activity {
         Intent r = new Intent();
         r.setData(ExternalDocs.treeUri(dir));
         r.addFlags(grantFlags(true) | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+        grantTo(r.getData(), r.getFlags());
         setResult(RESULT_OK, r);
         finish();
     }
@@ -141,6 +158,7 @@ public class PickActivity extends Activity {
         int flags = grantFlags(true);
         if (!durable) flags &= ~Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION;
         r.addFlags(flags);
+        grantTo(uri, r.getFlags());
         PickLog.add(this, "picker result " + uri + " flags=0x" + Integer.toHexString(r.getFlags()), null);
         setResult(RESULT_OK, r);
         finish();
@@ -191,6 +209,7 @@ public class PickActivity extends Activity {
         r.setData(first);
         r.setClipData(clip);
         r.addFlags(grantFlags(false));
+        for (int k = 0; k < clip.getItemCount(); k++) grantTo(clip.getItemAt(k).getUri(), r.getFlags());
         setResult(RESULT_OK, r);
         finish();
     }

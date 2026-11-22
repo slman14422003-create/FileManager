@@ -34,8 +34,39 @@ public class ExternalDocs extends DocumentsProvider {
             Document.COLUMN_LAST_MODIFIED, Document.COLUMN_FLAGS, Document.COLUMN_SIZE
     };
 
+    /** Standard document id: "primary:Download/x.zip" (shared storage) or "<volume>:path" (card / USB). */
     static String docIdFor(File f) {
-        return f.getAbsolutePath();
+        String p = f.getAbsolutePath();
+        String root = base().getAbsolutePath();
+        if (p.equals(root)) return "primary:";
+        if (p.startsWith(root + File.separator)) return "primary:" + p.substring(root.length() + 1);
+        if (p.startsWith("/storage/")) {
+            String rest = p.substring(9);
+            int i = rest.indexOf('/');
+            return i < 0 ? rest + ":" : rest.substring(0, i) + ":" + rest.substring(i + 1);
+        }
+        return p;
+    }
+
+    /** The file behind an id; ids written by older builds (an absolute path) still work. */
+    static File fileOfId(String docId) {
+        if (docId == null || docId.isEmpty()) return null;
+        if (docId.startsWith("/")) return new File(docId);
+        int i = docId.indexOf(':');
+        if (i <= 0) return null;
+        String vol = docId.substring(0, i);
+        String rel = docId.substring(i + 1);
+        File b = "primary".equals(vol) ? base() : new File("/storage/" + vol);
+        return rel.isEmpty() ? b : new File(b, rel);
+    }
+
+    /** The file behind a document or tree link of this provider, read from the link itself. */
+    static File fileOfUri(Uri u) {
+        if (u == null || !AUTHORITY.equals(u.getAuthority())) return null;
+        java.util.List<String> s = u.getPathSegments();
+        if (s.size() >= 4 && "tree".equals(s.get(0)) && "document".equals(s.get(2))) return fileOfId(s.get(3));
+        if (s.size() >= 2 && ("document".equals(s.get(0)) || "tree".equals(s.get(0)))) return fileOfId(s.get(1));
+        return null;
     }
 
     static Uri documentUri(File f) {
@@ -57,8 +88,8 @@ public class ExternalDocs extends DocumentsProvider {
 
     /** The file behind a document id, refusing anything outside shared storage or inside private data. */
     private File fileFor(String docId) throws FileNotFoundException {
-        if (docId == null) throw new FileNotFoundException();
-        File f = new File(docId);
+        File f = fileOfId(docId);
+        if (f == null) throw new FileNotFoundException();
         try {
             String canon = f.getCanonicalPath();
             if (!insideVolume(canon)) throw new FileNotFoundException("outside storage");
@@ -111,6 +142,10 @@ public class ExternalDocs extends DocumentsProvider {
     }
 
     private void addRow(MatrixCursor c, File f) {
+        addRow(c, f, docIdFor(f));
+    }
+
+    private void addRow(MatrixCursor c, File f, String id) {
         int flags = 0;
         if (f.isDirectory()) {
             if (f.canWrite()) flags |= Document.FLAG_DIR_SUPPORTS_CREATE;
@@ -123,7 +158,7 @@ public class ExternalDocs extends DocumentsProvider {
         }
         String mime = mimeOf(f);
         MatrixCursor.RowBuilder b = c.newRow();
-        b.add(Document.COLUMN_DOCUMENT_ID, docIdFor(f));
+        b.add(Document.COLUMN_DOCUMENT_ID, id);
         b.add(Document.COLUMN_DISPLAY_NAME, f.equals(base()) ? getContext().getString(R.string.app_name) : f.getName());
         b.add(Document.COLUMN_SIZE, f.isFile() ? f.length() : null);
         b.add(Document.COLUMN_MIME_TYPE, mime);
@@ -137,16 +172,10 @@ public class ExternalDocs extends DocumentsProvider {
 
     @Override
     public Cursor queryRoots(String[] projection) {
-        MatrixCursor c = new MatrixCursor(cols(projection, ROOT_COLUMNS));
-        MatrixCursor.RowBuilder b = c.newRow();
-        b.add(Root.COLUMN_ROOT_ID, ROOT_ID);
-        b.add(Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_CREATE | Root.FLAG_SUPPORTS_IS_CHILD | Root.FLAG_LOCAL_ONLY);
-        b.add(Root.COLUMN_ICON, R.mipmap.ic_launcher);
-        b.add(Root.COLUMN_TITLE, getContext().getString(R.string.app_name));
-        b.add(Root.COLUMN_DOCUMENT_ID, docIdFor(base()));
-        b.add(Root.COLUMN_AVAILABLE_BYTES, base().getFreeSpace());
-        b.add(Root.COLUMN_MIME_TYPES, "*/*");
-        return c;
+        // no roots on purpose: the provider is declared as a documents provider (so clients accept its links)
+        // but system pickers never list it; the app's own picker screens hand out the links
+        log("roots", null);
+        return new MatrixCursor(cols(projection, ROOT_COLUMNS));
     }
 
     @Override
@@ -155,13 +184,14 @@ public class ExternalDocs extends DocumentsProvider {
         MatrixCursor c = new MatrixCursor(cols(projection, DOC_COLUMNS));
         File f = fileFor(documentId);
         if (!f.exists()) throw new FileNotFoundException();
-        addRow(c, f);
+        addRow(c, f, documentId);
         return c;
     }
 
     @Override
     public Cursor queryChildDocuments(String parentDocumentId, String[] projection, String sortOrder)
             throws FileNotFoundException {
+        log("children " + parentDocumentId, null);
         MatrixCursor c = new MatrixCursor(cols(projection, DOC_COLUMNS));
         File dir = fileFor(parentDocumentId);
         File[] kids = dir.listFiles();
@@ -276,8 +306,10 @@ public class ExternalDocs extends DocumentsProvider {
     @Override
     public boolean isChildDocument(String parentDocumentId, String documentId) {
         try {
-            String p = new File(parentDocumentId).getCanonicalPath();
-            String d = new File(documentId).getCanonicalPath();
+            File pf = fileOfId(parentDocumentId), df = fileOfId(documentId);
+            if (pf == null || df == null) return false;
+            String p = pf.getCanonicalPath();
+            String d = df.getCanonicalPath();
             return d.equals(p) || d.startsWith(p + File.separator);
         } catch (IOException e) {
             return false;

@@ -39,6 +39,10 @@ final class UriFiles {
         }
         if (!"content".equals(scheme)) return null;
         String auth = u.getAuthority();
+        if (ExternalDocs.AUTHORITY.equals(auth)) {
+            File own = ExternalDocs.fileOfUri(u);
+            if (own != null && onStorage(own) && Safe.mayExpose(c, own)) return own;
+        }
         try {
             if (DocumentsContract.isDocumentUri(c, u)) {
                 String id = DocumentsContract.getDocumentId(u);

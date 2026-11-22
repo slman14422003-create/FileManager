@@ -3125,7 +3125,7 @@ public class FileManagerActivity extends BaseActivity {
     private void extract(final File zip, final boolean intoFolder) {
         Assistant.log(this, "extract", 1, zip.getName());
         selected.clear();
-        File parent = zip.getParentFile();
+        File parent = SaveTarget.extractBase(this, zip);
         if (parent == null) parent = cur;
         final File dest = intoFolder ? unique(parent, archiveBase(zip.getName())) : parent;
         runTask(getString(R.string.fm_extracting), () -> {
