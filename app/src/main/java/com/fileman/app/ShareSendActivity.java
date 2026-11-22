@@ -432,6 +432,14 @@ public class ShareSendActivity extends BaseActivity {
         for (int i = groups.size() - 1; i >= 0; i--) if (!g.key.isEmpty() && g.key.equals(groups.get(i).key)) groups.remove(i);
         g.label = label;
         g.items = items;
+        // the same file picked twice is sent once
+        java.util.Set<String> have = new java.util.HashSet<>();
+        for (Group og : groups) for (ShareItem oi : og.items) if (oi.file != null) have.add(oi.file.getAbsolutePath());
+        final List<ShareItem> fresh = new ArrayList<>();
+        for (ShareItem i : items) if (i.file == null || have.add(i.file.getAbsolutePath())) fresh.add(i);
+        if (fresh.isEmpty()) return;
+        items = fresh;
+        g.items = items;
         for (ShareItem i : items) g.size += Math.max(0, i.size);
         if (live && server != null) {
             server.addItems(items);
@@ -443,7 +451,7 @@ public class ShareSendActivity extends BaseActivity {
     }
 
     private void addPaths(final List<String> paths, final boolean dirMode) {
-        pendingKey = dirMode ? "folder" : "files";
+        pendingKey = "";   // several picks add up; they never replace each other
         scanStart(getString(dirMode ? R.string.sx_t_folder : R.string.sx_t_files));
         io.execute(() -> {
             List<ShareItem> out = new ArrayList<>();

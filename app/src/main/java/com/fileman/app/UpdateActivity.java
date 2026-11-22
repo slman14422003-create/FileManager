@@ -118,14 +118,104 @@ public class UpdateActivity extends BaseActivity {
         });
     }
 
+    /** Big status card at the top: what is going on with updates, in one glance. */
+    private View hero() {
+        int iconRes;
+        String title;
+        String sub = Updater.installedName(this) + " (" + Updater.installedCode(this) + ")";
+        if (!checked) {
+            iconRes = R.drawable.ic_refresh;
+            title = getString(R.string.upd_checking);
+        } else if (info != null && info.newer) {
+            iconRes = R.drawable.ic_download;
+            title = getString(R.string.upd_available);
+            sub = getString(R.string.upd_prompt_msg, info.tag, Updater.installedName(this));
+        } else if (info != null && errorText == null) {
+            iconRes = R.drawable.ic_check_circle;
+            title = getString(R.string.upd_up_to_date);
+        } else {
+            iconRes = R.drawable.ic_info;
+            title = getString(R.string.upd_check);
+        }
+        final int gutter = getResources().getDimensionPixelSize(R.dimen.gutter);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        card.setPadding(Ui.dp(this, 18), Ui.dp(this, 20), Ui.dp(this, 18), Ui.dp(this, 18));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(Ui.color(this, R.color.surface));
+        bg.setCornerRadius(Ui.dp(this, 22));
+        card.setBackground(bg);
+
+        android.widget.ImageView badge = new android.widget.ImageView(this);
+        badge.setImageResource(iconRes);
+        badge.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        badge.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+        boolean good = checked && info != null && info.newer;
+        badge.setImageTintList(android.content.res.ColorStateList.valueOf(
+                Ui.color(this, good ? R.color.on_accent : R.color.accent_text)));
+        android.graphics.drawable.GradientDrawable bb = new android.graphics.drawable.GradientDrawable();
+        bb.setColor(Ui.color(this, good ? R.color.accent : R.color.accent_soft));
+        bb.setCornerRadius(Ui.dp(this, 20));
+        badge.setBackground(bb);
+        card.addView(badge, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
+
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextSize(18);
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        t.setGravity(android.view.Gravity.CENTER);
+        t.setTextColor(Ui.color(this, R.color.text_primary));
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
+        tp.topMargin = Ui.dp(this, 12);
+        card.addView(t, tp);
+
+        TextView st = new TextView(this);
+        st.setText(sub);
+        st.setTextSize(13);
+        st.setGravity(android.view.Gravity.CENTER);
+        st.setTextColor(Ui.color(this, R.color.text_secondary));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
+        sp.topMargin = Ui.dp(this, 4);
+        card.addView(st, sp);
+
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
+        cp.setMargins(gutter, Ui.dp(this, 8), gutter, 0);
+        card.setLayoutParams(cp);
+        return card;
+    }
+
     private void render() {
         content.removeAllViews();
+
+        // 1 - status, and the one button that matters
+        content.addView(hero());
+        if (checked && errorText != null) {
+            content.addView(Ui.noteCard(this, errorText, R.color.bad));
+        } else if (checked && info == null) {
+            content.addView(Ui.noteCard(this, getString(R.string.upd_none_found), R.color.text_secondary));
+        }
+        if (info != null) {
+            Button install = Ui.block(this, Ui.button(this,
+                    info.newer ? R.string.upd_download_install : R.string.upd_reinstall, info.newer));
+            ((LinearLayout.LayoutParams) install.getLayoutParams()).topMargin = Ui.dp(this, 12);
+            install.setOnClickListener(v -> download());
+            content.addView(install);
+
+            // 2 - what changed
+            String notes = Updater.cleanNotes(info.body);
+            if (!notes.isEmpty()) {
+                content.addView(Ui.sectionTitle(this, getString(R.string.upd_notes)));
+                content.addView(Ui.noteCard(this, notes, R.color.text_primary));
+            }
+        }
+
+        // 3 - versions and release actions
         content.addView(Ui.sectionTitle(this, getString(R.string.upd_version_section)));
         LinearLayout group = new LinearLayout(this);
         group.setOrientation(LinearLayout.VERTICAL);
         group.addView(Ui.rowView(this, content, new Row(R.drawable.ic_package, true, getString(R.string.upd_current),
                 Updater.installedName(this) + " (" + Updater.installedCode(this) + ")", false, false), null));
-
         if (!checked) {
             group.addView(Ui.rowView(this, content, new Row(R.drawable.ic_refresh, true, getString(R.string.upd_latest),
                     getString(R.string.upd_checking), false, false), null));
@@ -134,56 +224,30 @@ public class UpdateActivity extends BaseActivity {
             if (!info.name.isEmpty() && !info.name.equals(info.tag)) title = title + "  (" + info.tag + ")";
             StringBuilder sub = new StringBuilder(Fmt.size(info.assetSize));
             String ago = Fmt.ago(info.publishedAt);
-            if (!ago.isEmpty()) sub.append(" · ").append(getString(R.string.upd_published, ago));
+            if (!ago.isEmpty()) sub.append(" \u00b7 ").append(getString(R.string.upd_published, ago));
             if (info.assetName.toLowerCase(Locale.US).contains("debug")) {
-                sub.append(" · ").append(getString(R.string.upd_debug_note));
+                sub.append(" \u00b7 ").append(getString(R.string.upd_debug_note));
             }
             Row latest = new Row(R.drawable.ic_download, true, title, sub.toString(), false, false);
             if (info.newer) latest.badge(getString(R.string.upd_badge_new), Ui.color(this, R.color.accent_text));
             else latest.badge(getString(R.string.upd_badge_current), Ui.color(this, R.color.ok));
             group.addView(Ui.rowView(this, content, latest, null));
         }
+        if (info != null && !info.htmlUrl.isEmpty()) {
+            group.addView(Ui.rowView(this, content, new Row(R.drawable.ic_open, false,
+                    getString(R.string.upd_view_release), null, false, true), v -> openUrl(info.htmlUrl)));
+        }
+        if (info != null && info.newer) {
+            group.addView(Ui.rowView(this, content, new Row(R.drawable.ic_clock, false,
+                    getString(R.string.upd_skip_version), info.tag, false, false), v -> {
+                Store.setSkippedVersion(this, info.tag);
+                Toast.makeText(this, getString(R.string.upd_skipped, info.tag), Toast.LENGTH_SHORT).show();
+            }));
+        }
         Ui.group(this, group);
         content.addView(group);
 
-        if (checked && errorText != null) {
-            content.addView(Ui.noteCard(this, errorText, R.color.bad));
-        } else if (checked && info == null) {
-            content.addView(Ui.noteCard(this, getString(R.string.upd_none_found), R.color.text_secondary));
-        } else if (checked && info != null && !info.newer) {
-            content.addView(Ui.noteCard(this, getString(R.string.upd_up_to_date), R.color.ok));
-        }
-
-        if (info != null) {
-            Button install = Ui.block(this, Ui.button(this,
-                    info.newer ? R.string.upd_download_install : R.string.upd_reinstall, info.newer));
-            ((LinearLayout.LayoutParams) install.getLayoutParams()).topMargin = Ui.dp(this, 14);
-            install.setOnClickListener(v -> download());
-            content.addView(install);
-
-            LinearLayout more = new LinearLayout(this);
-            more.setOrientation(LinearLayout.VERTICAL);
-            if (!info.htmlUrl.isEmpty()) {
-                more.addView(Ui.rowView(this, content, new Row(R.drawable.ic_open, false,
-                        getString(R.string.upd_view_release), null, false, true), v -> openUrl(info.htmlUrl)));
-            }
-            if (info.newer) {
-                more.addView(Ui.rowView(this, content, new Row(R.drawable.ic_clock, false,
-                        getString(R.string.upd_skip_version), info.tag, false, false), v -> {
-                    Store.setSkippedVersion(this, info.tag);
-                    Toast.makeText(this, getString(R.string.upd_skipped, info.tag), Toast.LENGTH_SHORT).show();
-                }));
-            }
-            Ui.group(this, more);
-            content.addView(more);
-
-            String notes = Updater.cleanNotes(info.body);
-            if (!notes.isEmpty()) {
-                content.addView(Ui.sectionTitle(this, getString(R.string.upd_notes)));
-                content.addView(Ui.noteCard(this, notes, R.color.text_primary));
-            }
-        }
-
+        // 4 - settings
         content.addView(Ui.sectionTitle(this, getString(R.string.upd_settings)));
         LinearLayout opts = new LinearLayout(this);
         opts.setOrientation(LinearLayout.VERTICAL);
@@ -204,6 +268,7 @@ public class UpdateActivity extends BaseActivity {
         Ui.group(this, opts);
         content.addView(opts);
 
+        // 5 - the other apps of the family
         content.addView(Ui.sectionTitle(this, getString(R.string.eco_title)));
         LinearLayout eco = new LinearLayout(this);
         eco.setOrientation(LinearLayout.VERTICAL);

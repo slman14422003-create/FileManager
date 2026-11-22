@@ -694,7 +694,7 @@ public class FileManagerActivity extends BaseActivity {
         }
         Set<String> alive = new LinkedHashSet<>();
         for (Entry e : shown) alive.add(e.f.getAbsolutePath());
-        selected.retainAll(alive);
+        if (!pickMulti) selected.retainAll(alive);
         updateChrome();
         flip.play();
         updateEmptyView();
@@ -889,7 +889,7 @@ public class FileManagerActivity extends BaseActivity {
 
     private void navigate(File dir, boolean forward) {
         if (listView != null && mode == M_DIR && cur != null && !dir.equals(cur)) Motion.pageIn(listView, forward);
-        clearSelectionQuiet();
+        if (!pickMulti) clearSelectionQuiet();   // picking several files: the choice survives moving between folders
         ui.removeCallbacks(searchRun);
         suppressSearch = true;
         searchView.setText("");
@@ -1318,7 +1318,7 @@ public class FileManagerActivity extends BaseActivity {
         // drop selections that no longer exist
         Set<String> alive = new LinkedHashSet<>();
         for (Entry e : shown) alive.add(e.f.getAbsolutePath());
-        selected.retainAll(alive);
+        if (!pickMulti) selected.retainAll(alive);
         updateChrome();   // notifies the adapter once
         if (slide) flip.play();
         updateEmptyView();
@@ -1949,7 +1949,7 @@ public class FileManagerActivity extends BaseActivity {
 
     private void onItemClick(int pos) {
         if (pos < 0 || pos >= shown.size()) return;
-        if (!selected.isEmpty()) {
+        if (!selected.isEmpty() && !(pickMulti && shown.get(pos).dir)) {
             toggleSelect(pos);
             return;
         }
@@ -2015,7 +2015,11 @@ public class FileManagerActivity extends BaseActivity {
     /** Returns every selected file to PickActivity (folders in the selection are skipped). */
     private void finishPick() {
         ArrayList<String> paths = new ArrayList<>();
-        for (File f : selectedFiles()) if (f.isFile()) paths.add(f.getAbsolutePath());
+        // by path, not by what is on screen: the choice may span several folders
+        for (String p : selected) {
+            File f = new File(p);
+            if (f.isFile() || (pickMulti && f.isDirectory())) paths.add(p);
+        }
         if (paths.isEmpty()) return;
         setResult(RESULT_OK, new Intent().putStringArrayListExtra("picked_all", paths));
         finish();
@@ -2040,9 +2044,10 @@ public class FileManagerActivity extends BaseActivity {
             return;
         }
         if (pick) {
-            if (pickMulti && !selected.isEmpty()) {   // long-press started a multi selection: taps add / remove
+            if (pickMulti) {   // picking several: every tap adds / removes, the check button confirms
                 String key = e.f.getAbsolutePath();
                 if (!selected.remove(key)) selected.add(key);
+                Fx.light(listView);
                 updateChrome();
             } else {   // a plain tap picks the file and returns at once, no confirm button
                 setResult(RESULT_OK, new Intent().putExtra("picked", e.f.getAbsolutePath()));

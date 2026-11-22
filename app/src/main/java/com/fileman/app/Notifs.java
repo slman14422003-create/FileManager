@@ -50,4 +50,43 @@ final class Notifs {
         } catch (Throwable ignored) {
         }
     }
+
+    private static final String PROG_CHANNEL = "installer_progress";
+    private static final int PROG_ID = 7101;
+
+    /** Ongoing install progress (pct &lt; 0 = waiting, no number). Shown while the installer sheet is out of sight. */
+    static void progress(Context c, String title, String text, int pct) {
+        try {
+            if (!allowed(c)) return;
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel(PROG_CHANNEL, c.getString(R.string.pk_title),
+                        NotificationManager.IMPORTANCE_LOW);
+                nm.createNotificationChannel(ch);
+            }
+            Intent open = new Intent(c, InstallActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            PendingIntent pi = PendingIntent.getActivity(c, 1, open,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            NotificationCompat.Builder b = new NotificationCompat.Builder(c, PROG_CHANNEL)
+                    .setSmallIcon(R.drawable.ic_download)
+                    .setContentTitle(title)
+                    .setContentText(text)
+                    .setContentIntent(pi)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setProgress(100, Math.max(0, pct), pct < 0);
+            nm.notify(PROG_ID, b.build());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static void clearProgress(Context c) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(PROG_ID);
+        } catch (Throwable ignored) {
+        }
+    }
 }

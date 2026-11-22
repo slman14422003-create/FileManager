@@ -287,12 +287,13 @@ public class SettingsActivity extends BaseActivity {
 
     private void pickLanguage() {
         final String[] codes = {"system", "ar", "en"};
-        String cur = Store.language(this);
+        final String cur = Store.language(this);
         String[] names = {getString(R.string.lang_system), getString(R.string.lang_ar), getString(R.string.lang_en)};
-        for (int i = 0; i < names.length; i++) names[i] = (codes[i].equals(cur) ? "● " : "○ ") + names[i];
-        new Dlg(this).setTitle(R.string.set_language).setItems(names, (d, which) -> {
+        String[] marks = {null, "\u0639", "En"};
+        LangSheet.show(this, R.string.set_language, codes, names, marks, cur, which -> {
+            if (codes[which].equals(cur)) return;
             Store.setLanguage(this, codes[which]);
             Lang.apply(this);   // recreates the open screens in the new language
-        }).show();
+        });
     }
 }

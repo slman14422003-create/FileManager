@@ -101,8 +101,6 @@ public class InstallActivity extends BaseActivity {
         Ui.press(this, primary);
         Ui.press(this, secondary);
         Ui.autoGroup(this, details);
-        findViewById(R.id.btnClose).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
-
         TextView beta = findViewById(R.id.betaPill);
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(Ui.dp(this, 12));
@@ -122,7 +120,10 @@ public class InstallActivity extends BaseActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (state == S_INSTALLING && installStarted) return;   // the system is working: do not drop the result
+                if (state == S_INSTALLING && installStarted) {   // the system is working: tuck the sheet away, keep the result
+                    hideWhileInstalling();
+                    return;
+                }
                 if (state == S_RISK || state == S_BLOCKED) {
                     setState(S_READY);   // the warning lives inside the sheet: back returns to the package
                     return;
@@ -159,18 +160,70 @@ public class InstallActivity extends BaseActivity {
     }
 
     private boolean canClose() {
-        return !(state == S_INSTALLING && installStarted);
+        return !closing;
+    }
+
+    private boolean hidden = false;
+    private int insetBottom = 0;
+    private int lastNotePct = -2;
+
+    /** Swipe down / tap outside: while installing the sheet only hides and a progress notification stays; otherwise it closes. */
+    private void dismissSheet() {
+        if (state == S_INSTALLING && installStarted) hideWhileInstalling();
+        else finishWithResult();
+    }
+
+    private void hideWhileInstalling() {
+        if (hidden || closing || panel == null) return;
+        hidden = true;
+        lastNotePct = -2;
+        progressNote(progress.isIndeterminate() ? -1 : progress.getProgress());
+        scrim.animate().alpha(0f).setDuration(200).start();
+        panel.animate().translationY(panel.getHeight() + Ui.dp(this, 60)).setDuration(220)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator(1.6f))
+                .withEndAction(() -> {
+                    if (!isDestroyed() && hidden) moveTaskToBack(true);
+                }).start();
+    }
+
+    private void showAgain() {
+        if (!hidden || panel == null) return;
+        hidden = false;
+        Notifs.clearProgress(this);
+        panel.animate().translationY(0f).setDuration(260)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+        scrim.animate().alpha(0.5f).setDuration(220).start();
+    }
+
+    private void setProg(long done, long total) {
+        int pct = (int) Math.min(100, done * 100 / Math.max(1, total));
+        progress.setProgress(pct);
+        progressNote(pct);
+    }
+
+    /** Ongoing notification with the install progress, only while the sheet is out of sight. */
+    private void progressNote(int pct) {
+        if (destroyed || !(hidden || !resumed) || pct == lastNotePct) return;
+        lastNotePct = pct;
+        PkgInstaller.Info in = info;
+        String app = in == null ? "" : (in.label.isEmpty() ? in.pkg : in.label);
+        String text = pct < 0 ? getString(R.string.pk_waiting)
+                : (stageRes != 0 ? getString(stageRes) + " " + pct + "%" : pct + "%");
+        Notifs.progress(this, app.isEmpty() ? getString(R.string.pk_title) : app, text, pct);
     }
 
     private void fitSheet() {
         if (sheetScroll == null) return;
         int h = getResources().getDisplayMetrics().heightPixels;
-        int max = Math.max(Ui.dp(this, 120), Math.min((int) (h * 0.62f), h - Ui.dp(this, 250)));
+        int max = Math.max(Ui.dp(this, 120), Math.min((int) (h * 0.5f), h - Ui.dp(this, 250)));
         sheetScroll.setMaxHeight(max);
         android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) panel.getLayoutParams();
-        int w = Math.min(getResources().getDisplayMetrics().widthPixels, Ui.dp(this, 560));
-        if (lp.width != w) {
+        // floats above the screen edges like the other sheets: a margin on the sides and the bottom
+        int w = Math.min(getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 20), Ui.dp(this, 520));
+        int bm = insetBottom + Ui.dp(this, 10);
+        if (lp.width != w || lp.bottomMargin != bm) {
             lp.width = w;
+            lp.bottomMargin = bm;
             panel.setLayoutParams(lp);
         }
     }
@@ -197,19 +250,19 @@ public class InstallActivity extends BaseActivity {
             androidx.core.graphics.Insets b = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
                     | androidx.core.view.WindowInsetsCompat.Type.displayCutout()
                     | androidx.core.view.WindowInsetsCompat.Type.ime());
-            panel.setPadding(0, 0, 0, b.bottom);
+            insetBottom = b.bottom;
             fitSheet();
             return androidx.core.view.WindowInsetsCompat.CONSUMED;
         });
         fitSheet();
 
         scrim.setOnClickListener(v -> {
-            if (canClose()) finishWithResult();
+            if (canClose()) dismissSheet();
         });
 
         final float[] down = new float[1];
         final android.view.VelocityTracker[] vt = new android.view.VelocityTracker[1];
-        grabBox.setOnTouchListener((v, e) -> {
+        final View.OnTouchListener drag = (v, e) -> {
             switch (e.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
                     down[0] = e.getRawY();
@@ -219,7 +272,6 @@ public class InstallActivity extends BaseActivity {
                 case android.view.MotionEvent.ACTION_MOVE: {
                     if (vt[0] != null) vt[0].addMovement(e);
                     float dy = Math.max(0f, e.getRawY() - down[0]);
-                    if (!canClose()) dy = Math.min(dy, Ui.dp(this, 24)) * 0.4f;
                     panel.setTranslationY(dy);
                     scrim.setAlpha(0.5f * (1f - Math.min(1f, dy / Math.max(1f, panel.getHeight()))));
                     return true;
@@ -237,7 +289,7 @@ public class InstallActivity extends BaseActivity {
                     boolean close = canClose() && e.getActionMasked() == android.view.MotionEvent.ACTION_UP
                             && (panel.getTranslationY() > Ui.dp(this, 110) || vy > 1400f);
                     if (close) {
-                        finishWithResult();
+                        dismissSheet();
                     } else {
                         panel.animate().translationY(0f).setDuration(220)
                                 .setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
@@ -248,7 +300,9 @@ public class InstallActivity extends BaseActivity {
                 default:
                     return false;
             }
-        });
+        };
+        grabBox.setOnTouchListener(drag);
+        findViewById(R.id.sheetHead).setOnTouchListener(drag);
 
         panel.post(() -> {
             panel.setTranslationY(panel.getHeight());
@@ -266,7 +320,7 @@ public class InstallActivity extends BaseActivity {
         }
         closing = true;
         scrim.animate().alpha(0f).setDuration(240).start();
-        panel.animate().translationY(panel.getHeight() + Ui.dp(this, 40)).setDuration(260)
+        panel.animate().translationY(panel.getHeight() + insetBottom + Ui.dp(this, 50)).setDuration(260)
                 .setInterpolator(new android.view.animation.AccelerateInterpolator(1.6f))
                 .withEndAction(() -> InstallActivity.super.finish()).start();
     }
@@ -275,6 +329,7 @@ public class InstallActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        showAgain();
         if (uninstallRequested && dataUri != null) {
             // came back from the uninstall dialog: look at the package again, the installed copy may be gone
             uninstallRequested = false;
@@ -294,6 +349,7 @@ public class InstallActivity extends BaseActivity {
     protected void onDestroy() {
         super.onDestroy();
         destroyed = true;
+        Notifs.clearProgress(this);
         try {
             unregisterReceiver(rx);
         } catch (Exception ignored) {
@@ -991,7 +1047,7 @@ public class InstallActivity extends BaseActivity {
                 if (verify) {
                     PkgInstaller.verify(in, (done, total) -> ui.post(() -> {
                         if (destroyed || state != S_INSTALLING) return;
-                        progress.setProgress((int) Math.min(100, done * 100 / Math.max(1, total)));
+                        setProg(done, total);
                         progressText.setText(getString(R.string.pk_installing_size, Fmt.size(done), Fmt.size(total)));
                     }));
                     ui.post(() -> {
@@ -1007,7 +1063,7 @@ public class InstallActivity extends BaseActivity {
                 }
                 PkgInstaller.install(this, in, (done, total) -> ui.post(() -> {
                     if (destroyed || state != S_INSTALLING) return;
-                    progress.setProgress((int) Math.min(100, done * 100 / Math.max(1, total)));
+                    setProg(done, total);
                     progressText.setText(getString(R.string.pk_installing_size, Fmt.size(done), Fmt.size(total)));
                 }));
                 ui.post(() -> {
@@ -1015,6 +1071,7 @@ public class InstallActivity extends BaseActivity {
                         progress.setProgress(100);
                         message.setText(R.string.pk_waiting);
                         message.setVisibility(View.VISIBLE);
+                        progressNote(-1);
                     }
                 });
             } catch (PkgInstaller.NoSpace e) {
@@ -1036,6 +1093,7 @@ public class InstallActivity extends BaseActivity {
         if (info != null) PkgInstaller.log(this, info, false, msg);
         setState(S_FAILED);
         note(msg);
+        Notifs.clearProgress(this);
         if (!resumed) Notifs.installResult(this, getString(R.string.pk_fail_title), msg, false);
     }
 
@@ -1058,7 +1116,7 @@ public class InstallActivity extends BaseActivity {
                 try {
                     int n = PkgInstaller.copyObb(this, in, (done, total) -> ui.post(() -> {
                         if (destroyed || state != S_INSTALLING) return;
-                        progress.setProgress((int) Math.min(100, done * 100 / Math.max(1, total)));
+                        setProg(done, total);
                         progressText.setText(getString(R.string.pk_installing_size, Fmt.size(done), Fmt.size(total)));
                     }));
                     result = getString(R.string.pk_obb_done, n);
@@ -1094,6 +1152,7 @@ public class InstallActivity extends BaseActivity {
             }
         }
         setState(S_DONE);
+        Notifs.clearProgress(this);
         if (!resumed) {
             Notifs.installResult(this, getString(R.string.pk_ok_title),
                     getString(R.string.pk_ok_msg, in != null ? (in.label.isEmpty() ? in.pkg : in.label) : ""), true);
