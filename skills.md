@@ -1,6 +1,7 @@
 # skills — FileManager
 
 ## آخر مهمة
+- Live glass is back on every screen: Blur.enabled is now true unless reduced motion is on (or a weak pre-Android-12 device). The bottom bars float over the content, which scrolls and blurs behind them instead of a solid black strip. Capsule overlay alpha lowered to 0x96 so the blur is visible. Toggling reduced motion recreates the open screens so the change applies at once. The old blur preference is gone.
 - Downloads location dialog replaced by SaveSheet (floating glass sheet like LangSheet): grouped card with three radio rows (Ask every time, Public Downloads, Chosen folder with its path shown as detail), a separate chevron row for all-files access, and a Cancel pill. SettingsActivity.pickDownloads uses it.
 - UpdateActivity redesigned in One UI style with the existing colors: new layout activity_update (back and overflow buttons, big centered version, status line, spinner, optional details and release notes, one pill action button at the bottom). Source, auto check, pre-releases, release page, skip version, re-install and the Semo apps list moved into the overflow popup menu. glassScreen() returns false for this screen.
 - Cleanup: removed unreferenced EdgeTtsClient (and the okhttp dependency, its proguard rule and its workflow allowlist entries), 19 unused strings (values and values-en), unused drawables bg_sheet_top, ic_launcher_fg_night, ic_splash_folder, unused color check_tint, and the README, CHANGELOG and LAYOUT markdown files.
