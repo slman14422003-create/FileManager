@@ -714,6 +714,9 @@
     <string name="sec_blocked_list_t">Blocked packages</string>
     <string name="sec_trusted_list_t">Trusted signers</string>
     <string name="sec_empty">Nothing here yet</string>
+    <string name="sec_approved_list">Installs you approved (%1$d)</string>
+    <string name="sec_approved_list_t">Approved installs</string>
+    <string name="sec_unapproved">The warning will show again for this app</string>
     <string name="sec_auth_title">Confirm it\'s you</string>
     <string name="sec_auth_sub">To install or uninstall this package</string>
     <string name="pal_mono">Mono</string>

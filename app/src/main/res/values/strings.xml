@@ -714,6 +714,9 @@
     <string name="sec_blocked_list_t">الحزم المحظورة</string>
     <string name="sec_trusted_list_t">التوقيعات الموثوقة</string>
     <string name="sec_empty">لا شيء هنا بعد</string>
+    <string name="sec_approved_list">تثبيتات وافقت عليها (%1$d)</string>
+    <string name="sec_approved_list_t">التثبيتات الموافق عليها</string>
+    <string name="sec_unapproved">سيظهر التحذير مجددًا لهذا التطبيق</string>
     <string name="sec_auth_title">تأكيد هويتك</string>
     <string name="sec_auth_sub">لإتمام تثبيت الحزمة أو حذفها</string>
     <string name="pal_mono">أحادي</string>
