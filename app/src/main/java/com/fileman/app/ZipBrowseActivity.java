@@ -507,7 +507,7 @@ public class ZipBrowseActivity extends BaseActivity {
     }
 
     private void itemMenu(final Node n) {
-        final File parent = zip.getParentFile();
+        final File parent = SaveTarget.extractBase(this, zip);
         String[] items = n.dir
                 ? new String[]{getString(R.string.zip_item_open), getString(R.string.zip_item_copy),
                         getString(R.string.zip_item_select)}
@@ -636,7 +636,7 @@ public class ZipBrowseActivity extends BaseActivity {
     // ------------------------------------------------------------------ extraction
 
     private void chooseDestination() {
-        final File parent = zip.getParentFile();
+        final File parent = SaveTarget.extractBase(this, zip);
         if (parent == null) return;
         final Set<String> sel = new HashSet<>(selected);
         destinationMenu(R.string.zip_dest_title, parent, dest -> extract(dest, sel, false));
