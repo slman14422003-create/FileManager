@@ -3,7 +3,6 @@ package com.fileman.app;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.Outline;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -34,12 +33,10 @@ import eightbitlab.com.blurview.BlurView;
  * separate windows, so they use the system window blur (Android 12+) and a translucent surface.
  */
 final class Blur {
-    private static final String PREFS = "blur";
-    private static final String K_ON = "on";
     private static final String SPEC = "glass:";
 
     static final int ALPHA_BAR = 0xB4;
-    static final int ALPHA_CAPSULE = 0xC8;
+    static final int ALPHA_CAPSULE = 0x96;
     static final int ALPHA_PANEL = 0xDC;
 
     private Blur() {
@@ -57,14 +54,9 @@ final class Blur {
 
     // ------------------------------------------------------------------ switch
 
+    /** Live glass is on everywhere except when reduced motion is on (then every bar is a solid surface). */
     static boolean enabled(Context c) {
-        if (true) return false;   // live blur is retired: solid glass surfaces are smoother on every device
-        SharedPreferences sp = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        return sp.getBoolean(K_ON, false);   // live blur re-draws behind every scroll: opt-in from settings only
-    }
-
-    static void setEnabled(Context c, boolean on) {
-        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(K_ON, on).apply();
+        return !Store.reduceMotion(c.getApplicationContext()) && !weakDevice(c);
     }
 
     private static boolean weakDevice(Context c) {

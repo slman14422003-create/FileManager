@@ -128,7 +128,10 @@ public class SettingsActivity extends BaseActivity {
 
         Ui.Toggle calm = Ui.toggle(this, content, R.string.set_reduce, R.string.set_reduce_sub, Store.reduceMotion(this));
         calm.withIcon(R.drawable.ic_star);
-        calm.onChange((b, on) -> Store.setReduceMotion(this, on));
+        calm.onChange((b, on) -> {
+            Store.setReduceMotion(this, on);
+            for (android.app.Activity act : App.openActivities()) act.recreate();
+        });
         content.addView(calm.view);
 
         content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_file_text, false,
