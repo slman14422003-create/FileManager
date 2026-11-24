@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
-import android.widget.Toast;
 
 import java.io.File;
 
@@ -80,7 +79,7 @@ public class OpenActivity extends Activity {
         }
         // the "make this app the default" helper only sends a probe link: nothing to open
         if (Perms.isProbe(this, data)) {
-            Toast.makeText(this, R.string.def_probe_ok, Toast.LENGTH_LONG).show();
+            Flash.auto(this, R.string.def_probe_ok);
             finish();
             return;
         }
@@ -169,7 +168,7 @@ public class OpenActivity extends Activity {
     }
 
     private void askWhere(java.util.ArrayList<Uri> uris) {
-        String name = uris.size() == 1 ? SaveCopy.nameOf(this, uris.get(0)) : getString(R.string.dl_many_files, uris.size());
+        String name = uris.size() == 1 ? SaveCopy.nameOf(this, uris.get(0)) : getResources().getQuantityString(R.plurals.dl_many_files, (int) (uris.size()), uris.size());
         Intent i = new Intent(this, FileManagerActivity.class);
         i.putExtra("save_name", name);
         File dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
@@ -207,7 +206,7 @@ public class OpenActivity extends Activity {
                 ? null : Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS));
         runOnUiThread(() -> {
             if (gone) return;
-            Toast.makeText(this, good ? R.string.zip_saved_copy : R.string.zip_save_failed, Toast.LENGTH_LONG).show();
+            Flash.auto(this, good ? R.string.zip_saved_copy : R.string.zip_save_failed);
             if (good && show != null) {
                 openDir(show);
             } else {
@@ -231,7 +230,7 @@ public class OpenActivity extends Activity {
         PickLog.add(this, "open fail " + getString(msg), null);
         runOnUiThread(() -> {
             if (gone) return;
-            Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+            Flash.auto(this, msg);
             finish();
         });
     }

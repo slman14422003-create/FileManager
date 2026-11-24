@@ -10,7 +10,6 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.webkit.MimeTypeMap;
-import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 
@@ -81,7 +80,7 @@ public class PickActivity extends Activity {
             }
         } catch (Exception e) {
             PickLog.add(this, "picker FAILED", e);
-            Toast.makeText(this, R.string.open_link_failed, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.open_link_failed);
             setResult(RESULT_CANCELED);
             finish();
         }
@@ -192,7 +191,7 @@ public class PickActivity extends Activity {
             if (f.isFile() && Safe.mayExpose(this, f)) files.add(f);
         }
         if (files.isEmpty()) {
-            if (!paths.isEmpty()) Toast.makeText(this, R.string.fm_private_blocked, Toast.LENGTH_SHORT).show();
+            if (!paths.isEmpty()) Flash.auto(this, R.string.fm_private_blocked);
             setResult(RESULT_CANCELED);
             finish();
             return;
@@ -216,7 +215,7 @@ public class PickActivity extends Activity {
 
     private void fail() {
         PickLog.add(this, "picker fail action=" + action, null);
-        Toast.makeText(this, R.string.fm_private_blocked, Toast.LENGTH_SHORT).show();
+        Flash.auto(this, R.string.fm_private_blocked);
         setResult(RESULT_CANCELED);
         finish();
     }

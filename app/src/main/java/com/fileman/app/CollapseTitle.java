@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.core.view.ViewCompat;
@@ -18,7 +17,7 @@ final class CollapseTitle {
     private final Activity a;
     private final View strip;
 
-    CollapseTitle(Activity a, ListView list, TextView large) {
+    CollapseTitle(Activity a, View list, TextView large) {
         this.a = a;
         strip = new View(a);
         strip.setClickable(false);

@@ -32,7 +32,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -455,7 +454,7 @@ public class StorageActivity extends BaseActivity {
         }
         row.addView(quick(Cats.iconFor(Cats.T_VID), getString(R.string.sa_large),
                 bigs == null ? "…" : Fmt.size(bigSum),
-                bigs == null ? "" : getString(R.string.sa_card_large_sub, bigN, Fmt.size(THRESH[0])),
+                bigs == null ? "" : getResources().getQuantityString(R.plurals.sa_card_large_sub, (int) (bigN), bigN, Fmt.size(THRESH[0])),
                 v -> scrollTo(largeAnchor)));
         row.addView(quick(R.drawable.ic_delete, getString(R.string.sa_cache),
                 cacheTotal < 0 ? "…" : Fmt.size(cacheTotal), getString(R.string.sa_card_cache_sub),
@@ -725,9 +724,9 @@ public class StorageActivity extends BaseActivity {
         if (any && selBar.getVisibility() != View.VISIBLE) {
             selBar.setVisibility(View.VISIBLE);
             selBar.setTranslationY(Ui.dp(this, 90));
-            selBar.animate().translationY(0).setDuration(Motion.DUR).setInterpolator(Motion.OUT).start();
+            selBar.animate().translationY(0).setDuration(Motion.NORMAL).setInterpolator(Motion.OUT).start();
         } else if (!any && selBar.getVisibility() == View.VISIBLE) {
-            selBar.animate().translationY(Ui.dp(this, 90)).setDuration(Motion.DUR_SHORT).setInterpolator(Motion.EASE)
+            selBar.animate().translationY(Ui.dp(this, 90)).setDuration(Motion.FAST).setInterpolator(Motion.EASE)
                     .withEndAction(() -> selBar.setVisibility(View.GONE)).start();
         }
     }
@@ -737,7 +736,7 @@ public class StorageActivity extends BaseActivity {
         final List<File> files = new ArrayList<>(selected);
         final long bytes = selectedBytes();
         new Dlg(this)
-                .setTitle(getString(R.string.sa_delete_title, files.size()))
+                .setTitle(getResources().getQuantityString(R.plurals.sa_delete_title, (int) (files.size()), files.size()))
                 .setMessage(getString(R.string.sa_delete_msg, Fmt.size(bytes)))
                 .setPositiveButton(R.string.delete, (d, w) -> deleteFiles(files))
                 .setNegativeButton(R.string.cancel, null)
@@ -773,7 +772,7 @@ public class StorageActivity extends BaseActivity {
                 } catch (Exception ignored) {
                     free += ff;
                 }
-                Toast.makeText(this, getString(R.string.sa_deleted, gone.size(), Fmt.size(ff)), Toast.LENGTH_LONG).show();
+                Flash.auto(this, R.plurals.sa_deleted, getResources().getQuantityString(R.plurals.sa_deleted, (int) (gone.size()), gone.size(), Fmt.size(ff)));
                 updateSel();
                 render();
             });
@@ -831,7 +830,7 @@ public class StorageActivity extends BaseActivity {
                 deleteContents(getExternalCacheDir());
                 ui.post(() -> {
                     if (destroyed) return;
-                    Toast.makeText(this, getString(R.string.sa_cleaned, Fmt.size(before)), Toast.LENGTH_SHORT).show();
+                    Flash.auto(this, R.string.sa_cleaned, getString(R.string.sa_cleaned, Fmt.size(before)));
                     load(true);
                 });
             });

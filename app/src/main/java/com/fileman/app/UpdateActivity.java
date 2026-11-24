@@ -14,7 +14,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
@@ -217,7 +216,7 @@ public class UpdateActivity extends BaseActivity {
             } else if (id == 4 && info != null) openUrl(info.htmlUrl);
             else if (id == 5 && info != null) {
                 Store.setSkippedVersion(this, info.tag);
-                Toast.makeText(this, getString(R.string.upd_skipped, info.tag), Toast.LENGTH_SHORT).show();
+                Flash.auto(this, R.string.upd_skipped, getString(R.string.upd_skipped, info.tag));
             } else if (id == 6) download();
             else if (id == 98) Store.setIntPref(this, "semo_link", Store.intPref(this, "semo_link", 1) == 1 ? 0 : 1);
             else if (id >= 100 && id - 100 < sibs.size()) Semo.open(this, sibs.get(id - 100).pkg);
@@ -231,7 +230,7 @@ public class UpdateActivity extends BaseActivity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) {
-            Toast.makeText(this, R.string.fm_no_app, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_no_app);
         }
     }
 
@@ -246,7 +245,7 @@ public class UpdateActivity extends BaseActivity {
                 .setPositiveButton(R.string.save, (d, w) -> {
                     String v = src.getText().toString().trim();
                     if (Updater.split(v) == null) {
-                        Toast.makeText(this, R.string.upd_source_bad, Toast.LENGTH_SHORT).show();
+                        Flash.auto(this, R.string.upd_source_bad);
                         return;
                     }
                     Store.setUpdateRepo(this, v);
@@ -325,7 +324,7 @@ public class UpdateActivity extends BaseActivity {
                     busy = false;
                     hideProgress();
                     if (cancel[0]) {
-                        Toast.makeText(this, R.string.fm_cancelled, Toast.LENGTH_SHORT).show();
+                        Flash.auto(this, R.string.fm_cancelled);
                         return;
                     }
                     String msg = e instanceof Updater.VerifyException

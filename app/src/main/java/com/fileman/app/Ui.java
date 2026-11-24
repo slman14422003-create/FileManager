@@ -36,7 +36,9 @@ public final class Ui {
     }
 
     public static void press(Context c, View v) {
-        if (v == null || v.getStateListAnimator() != null) return;   // inflate once per (recycled) view
+        if (v == null || v.getTag(R.id.tag_press) != null) return;   // once per (recycled) view
+        v.setTag(R.id.tag_press, Boolean.TRUE);
+        if (v.getStateListAnimator() != null) return;
         v.setStateListAnimator(android.animation.AnimatorInflater.loadStateListAnimator(c, R.animator.press_scale));
     }
 
@@ -53,7 +55,7 @@ public final class Ui {
         v.setTranslationY(dp(v.getContext(), 14));
         v.animate().alpha(1f).translationY(0f)
                 .setStartDelay(Math.min(Math.max(index, 0), 9) * 28L)
-                .setDuration(Motion.DUR)
+                .setDuration(Motion.NORMAL)
                 .setInterpolator(Motion.OUT)
                 .start();
     }
@@ -360,7 +362,7 @@ public final class Ui {
         int from = bar.getProgress();
         if (from == target) return;
         android.animation.ValueAnimator va = android.animation.ValueAnimator.ofInt(from, target);
-        va.setDuration(380L);
+        va.setDuration(Motion.SLOW);
         va.setInterpolator(Motion.OUT);
         va.addUpdateListener(a -> bar.setProgress((int) a.getAnimatedValue()));
         va.start();
@@ -373,7 +375,7 @@ public final class Ui {
         v.setScaleY(0.7f);
         v.setAlpha(0f);
         v.animate().scaleX(1f).scaleY(1f).alpha(1f)
-                .setDuration(Motion.DUR)
+                .setDuration(Motion.NORMAL)
                 .setInterpolator(Motion.OUT)
                 .start();
     }
@@ -514,10 +516,32 @@ public final class Ui {
     public static void shapeRow(Context c, View v, boolean first, boolean last, int fillRes) {
         View card = v.findViewById(R.id.card);
         if (card == null) return;
-        // recycled rows usually keep the same shape: skip rebuilding three drawables on every bind
+        // recycled rows usually keep the same shape: one tag check per bind, drawables come from the per-theme cache
         final Long shapeKey = ((long) color(c, fillRes) << 32) ^ ((long) color(c, R.color.stroke) * 31L) ^ (long) (fillRes * 4 + (first ? 1 : 0) + (last ? 2 : 0));
         if (shapeKey.equals(card.getTag(R.id.tag_shape))) return;
         card.setTag(R.id.tag_shape, shapeKey);
+        card.setBackground(rowBackground(c, card, first, last, fillRes));
+    }
+
+    /** The layered card background (fill, separator, press flash) for one corner shape, cached per theme. */
+    static android.graphics.drawable.Drawable rowBackground(final Context c, final View card, final boolean first,
+                                                            final boolean last, final int fillRes) {
+        View ic = card.findViewById(R.id.icon);
+        int in = 14;
+        if (card.findViewById(R.id.thumb) != null) in = 60;
+        else if (ic != null && ic.getVisibility() == View.VISIBLE) in = 50;
+        final int inset = in;
+        long h = 0xcbf29ce484222325L;
+        long[] parts = {color(c, fillRes), color(c, R.color.stroke), color(c, R.color.accent), color(c, R.color.row_press),
+                fillRes, inset, (first ? 1 : 0) | (last ? 2 : 0)};
+        for (long part : parts) h = (h ^ part) * 0x100000001b3L;
+        long key = (3L << 60) | (h & 0x0FFFFFFFFFFFFFFFL);
+        return cachedShape(c, key, () -> buildRowBackground(c, first, last, fillRes, inset));
+    }
+
+    private static android.graphics.drawable.Drawable buildRowBackground(Context c, boolean first, boolean last,
+                                                                         int fillRes, int inset) {
+        final boolean selected = fillRes == R.color.accent_soft;
         float big = dp(c, 12);   // inset-grouped list: rounded outer corners, square inside
         float small = 0f;
         float top = first ? big : small;
@@ -526,21 +550,15 @@ public final class Ui {
         GradientDrawable fill = new GradientDrawable();
         fill.setColor(color(c, fillRes));
         fill.setCornerRadii(radii);
-        GradientDrawable mask = new GradientDrawable();
-        mask.setColor(0xFFFFFFFF);
-        mask.setCornerRadii(radii);
+        if (selected) fill.setStroke(Math.max(1, dp(c, 1)), color(c, R.color.accent));   // selected row: soft fill plus a 1dp accent stroke
         android.graphics.drawable.Drawable base = fill;
-        if (!last) {
+        if (!last && !selected) {
             GradientDrawable line = new GradientDrawable();
             line.setColor(color(c, R.color.stroke));
             android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(
                     new android.graphics.drawable.Drawable[]{fill, line});
             ld.setLayerGravity(1, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL);
             ld.setLayerHeight(1, Math.max(1, Math.round(c.getResources().getDisplayMetrics().density * 0.5f)));
-            View ic = card.findViewById(R.id.icon);
-            int inset = 14;
-            if (card.findViewById(R.id.thumb) != null) inset = 60;
-            else if (ic != null && ic.getVisibility() == View.VISIBLE) inset = 50;
             ld.setLayerInsetStart(1, dp(c, inset));
             base = ld;
         }
@@ -551,8 +569,8 @@ public final class Ui {
         flash.setExitFadeDuration(220);   // like UIKit: the row greys instantly and fades back when released
         flash.addState(new int[]{android.R.attr.state_pressed}, press);
         flash.addState(new int[]{}, new android.graphics.drawable.ColorDrawable(0));
-        card.setBackground(new android.graphics.drawable.LayerDrawable(
-                new android.graphics.drawable.Drawable[]{base, flash}));
+        return new android.graphics.drawable.LayerDrawable(
+                new android.graphics.drawable.Drawable[]{base, flash});
     }
 
     /** Groups every run of consecutive row cards inside a container. */

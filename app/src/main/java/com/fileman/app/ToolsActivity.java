@@ -455,7 +455,7 @@ public class ToolsActivity extends BaseActivity {
         }
         long total = 0;
         for (Junk j : junk) total += j.size;
-        content.addView(Ui.noteCard(this, getString(R.string.tl_junk_summary, junk.size(), Fmt.size(total)),
+        content.addView(Ui.noteCard(this, getResources().getQuantityString(R.plurals.tl_junk_summary, (int) (junk.size()), junk.size(), Fmt.size(total)),
                 R.color.accent_text));
         Button all = Ui.block(this, Ui.button(this, R.string.delete, true));
         all.setText(getString(R.string.tl_junk_all, junk.size()));
@@ -581,7 +581,7 @@ public class ToolsActivity extends BaseActivity {
         if (files.isEmpty()) return;
         new Dlg(this)
                 .setTitle(R.string.delete)
-                .setMessage(getString(R.string.tl_confirm_del, files.size()))
+                .setMessage(getResources().getQuantityString(R.plurals.tl_confirm_del, (int) (files.size()), files.size()))
                 .setPositiveButton(R.string.delete, (d, w) -> doDelete(files, after))
                 .setNegativeButton(R.string.cancel, null)
                 .show();

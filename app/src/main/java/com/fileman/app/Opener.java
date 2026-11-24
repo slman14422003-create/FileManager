@@ -7,7 +7,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
-import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 
@@ -22,6 +21,19 @@ public final class Opener {
     private Opener() {
     }
 
+    /** Launch options (for example a scale-up from the tapped row) used by the next viewer this call starts. */
+    private static android.os.Bundle forced;
+
+    /** Opens a file and starts its viewer with {@code options} (may be null). */
+    public static void open(Activity a, File f, android.os.Bundle options) {
+        forced = options;
+        try {
+            open(a, f, true, false);
+        } finally {
+            forced = null;
+        }
+    }
+
     /** Opens a regular file with the right viewer. */
     public static void open(Activity a, File f) {
         open(a, f, true);
@@ -29,6 +41,11 @@ public final class Opener {
 
     /** {@code allowSibling=false} when another app already chose this app (no bouncing back to Gallery / Music). */
     public static void open(Activity a, File f, boolean allowSibling) {
+        open(a, f, allowSibling, false);
+    }
+
+    /** {@code edit=true} asks the text editor to start in edit mode (a file that was just created). */
+    public static void open(Activity a, File f, boolean allowSibling, boolean edit) {
         String ext = Cats.extOf(f.getName());
         if (isArchiveExt(ext)) {
             openArchive(a, f);
@@ -39,10 +56,10 @@ public final class Opener {
         if (kind == Cats.V_NONE && !ext.equals("zip") && !ext.equals("jar")) kind = sniffKind(f);
         switch (kind) {
             case Cats.V_APK:
-                a.startActivity(new Intent(a, InstallActivity.class).setData(Uri.fromFile(f)));
+                launch(a, new Intent(a, InstallActivity.class).setData(Uri.fromFile(f)));
                 break;
             case Cats.V_TEXT:
-                start(a, FileEditActivity.class, f);
+                start(a, FileEditActivity.class, f, edit);
                 break;
             case Cats.V_IMAGE:
                 if (allowSibling && viaSibling(a, f, Semo.ROLE_GALLERY)) break;
@@ -151,9 +168,18 @@ public final class Opener {
     }
 
     private static void start(Activity a, Class<?> cls, File f) {
+        start(a, cls, f, false);
+    }
+
+    private static void start(Activity a, Class<?> cls, File f, boolean edit) {
         Intent i = new Intent(a, cls);
         i.putExtra("path", f.getAbsolutePath());
-        android.os.Bundle opts = SharedOpen.take(a);
+        if (edit) i.putExtra("edit", true);
+        launch(a, i);
+    }
+
+    private static void launch(Activity a, Intent i) {
+        android.os.Bundle opts = forced != null ? forced : SharedOpen.take(a);
         if (opts != null) a.startActivity(i, opts);
         else a.startActivity(i);
     }
@@ -172,7 +198,7 @@ public final class Opener {
      */
     public static void external(Activity a, File f, boolean chooser) {
         if (!Safe.mayExpose(a, f)) {
-            Toast.makeText(a, R.string.fm_private_blocked, Toast.LENGTH_SHORT).show();
+            Flash.auto(a, R.string.fm_private_blocked);
             return;
         }
         try {
@@ -191,7 +217,7 @@ public final class Opener {
                 }
             }
             if (!other) {
-                Toast.makeText(a, R.string.fm_no_app, Toast.LENGTH_SHORT).show();
+                Flash.auto(a, R.string.fm_no_app);
                 return;
             }
             if (!chooser) {
@@ -209,13 +235,13 @@ public final class Opener {
                     new ComponentName(a, InstallActivity.class)});
             a.startActivity(ch);
         } catch (Exception ex) {
-            Toast.makeText(a, R.string.fm_no_app, Toast.LENGTH_SHORT).show();
+            Flash.auto(a, R.string.fm_no_app);
         }
     }
 
     public static void share(Activity a, File f) {
         if (!Safe.mayExpose(a, f)) {
-            Toast.makeText(a, R.string.fm_private_blocked, Toast.LENGTH_SHORT).show();
+            Flash.auto(a, R.string.fm_private_blocked);
             return;
         }
         try {
@@ -227,7 +253,7 @@ public final class Opener {
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             a.startActivity(Intent.createChooser(i, a.getString(R.string.share)));
         } catch (Exception ex) {
-            Toast.makeText(a, R.string.fm_no_app, Toast.LENGTH_SHORT).show();
+            Flash.auto(a, R.string.fm_no_app);
         }
     }
 

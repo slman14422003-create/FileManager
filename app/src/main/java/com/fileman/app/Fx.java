@@ -19,8 +19,10 @@ final class Fx {
 
     private static long checkedAt;
     private static boolean on = true;
+    private static long liteAt;
+    private static boolean liteOn;
 
-    /** False when animations are switched off in system settings or battery saver is on. */
+    /** False only when the animator scale is 0 in system settings or the app's reduce-motion setting is on. */
     static boolean motion(Context c) {
         long now = SystemClock.uptimeMillis();
         if (now - checkedAt < 1500 && checkedAt != 0) return on;
@@ -30,16 +32,31 @@ final class Fx {
             Context app = c.getApplicationContext();
             float s = Settings.Global.getFloat(app.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
             if (s == 0f) ok = false;
-            PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
-            if (pm != null && pm.isPowerSaveMode()) ok = false;
         } catch (Throwable ignored) {
         }
         on = ok;
         return ok;
     }
 
+    /** True in battery saver: animations still run, only shorter (see {@link #dur}). */
+    static boolean lite(Context c) {
+        long now = SystemClock.uptimeMillis();
+        if (now - liteAt < 1500 && liteAt != 0) return liteOn;
+        liteAt = now;
+        boolean v = false;
+        try {
+            PowerManager pm = (PowerManager) c.getApplicationContext().getSystemService(Context.POWER_SERVICE);
+            v = pm != null && pm.isPowerSaveMode();
+        } catch (Throwable ignored) {
+        }
+        liteOn = v;
+        return v;
+    }
+
+    /** A duration for this device: 0 without motion, 60% in battery saver, otherwise as given. */
     static long dur(Context c, long ms) {
-        return motion(c) ? ms : 0L;
+        if (!motion(c)) return 0L;
+        return lite(c) ? Math.round(ms * 0.6) : ms;
     }
 
     // ------------------------------------------------------------------ haptics
@@ -75,7 +92,8 @@ final class Fx {
     static SpringAnimation spring(final View v, DynamicAnimation.ViewProperty prop, float to, float velocity,
                                   float stiffness, float damping) {
         if (v == null) return null;
-        cancel(v);
+        final int key = keyOf(prop);
+        cancelKey(v, key);
         if (!motion(v.getContext())) {
             prop.setValue(v, to);
             return null;
@@ -92,7 +110,6 @@ final class Fx {
         final int prevLayer = v.getLayerType();
         final boolean layer = prevLayer == View.LAYER_TYPE_NONE;
         if (layer) v.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        final int key = prop == DynamicAnimation.TRANSLATION_X ? R.id.fx_spring_x : R.id.fx_spring_y;
         v.setTag(key, a);
         a.addEndListener((animation, canceled, value, vel) -> {
             if (layer) v.setLayerType(View.LAYER_TYPE_NONE, null);
@@ -106,13 +123,25 @@ final class Fx {
         return spring(v, prop, to, velocity, SpringForce.STIFFNESS_MEDIUM, 0.82f);
     }
 
+    private static int keyOf(DynamicAnimation.ViewProperty prop) {
+        if (prop == DynamicAnimation.TRANSLATION_X) return R.id.fx_spring_x;
+        if (prop == DynamicAnimation.SCALE_X) return R.id.fx_spring_sx;
+        if (prop == DynamicAnimation.SCALE_Y) return R.id.fx_spring_sy;
+        return R.id.fx_spring_y;
+    }
+
+    private static void cancelKey(View v, int key) {
+        Object o = v.getTag(key);
+        if (o instanceof SpringAnimation && ((SpringAnimation) o).isRunning()) ((SpringAnimation) o).cancel();
+    }
+
     /** Stops springs started by {@link #spring} on this view. */
     static void cancel(View v) {
         if (v == null) return;
-        Object x = v.getTag(R.id.fx_spring_x);
-        if (x instanceof SpringAnimation && ((SpringAnimation) x).isRunning()) ((SpringAnimation) x).cancel();
-        Object y = v.getTag(R.id.fx_spring_y);
-        if (y instanceof SpringAnimation && ((SpringAnimation) y).isRunning()) ((SpringAnimation) y).cancel();
+        cancelKey(v, R.id.fx_spring_x);
+        cancelKey(v, R.id.fx_spring_y);
+        cancelKey(v, R.id.fx_spring_sx);
+        cancelKey(v, R.id.fx_spring_sy);
     }
 
     // ------------------------------------------------------------------ simple transitions
@@ -126,7 +155,7 @@ final class Fx {
             return;
         }
         v.setAlpha(0f);
-        v.animate().alpha(1f).setDuration(ms).setInterpolator(Motion.EASE).withLayer().start();
+        v.animate().alpha(1f).setDuration(dur(v.getContext(), ms)).setInterpolator(Motion.EASE).withLayer().start();
     }
 
     /** A new list item: fades in from an 8dp offset. */
@@ -141,7 +170,7 @@ final class Fx {
         }
         v.setAlpha(0f);
         v.setTranslationY(Ui.dp(v.getContext(), 8));
-        v.animate().alpha(1f).translationY(0f).setDuration(Motion.DUR_SHORT).setInterpolator(Motion.OUT)
+        v.animate().alpha(1f).translationY(0f).setDuration(dur(v.getContext(), Motion.NORMAL)).setInterpolator(Motion.OUT)
                 .withLayer().start();
     }
 

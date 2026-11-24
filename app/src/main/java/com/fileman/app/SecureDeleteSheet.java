@@ -105,7 +105,7 @@ final class SecureDeleteSheet {
 
     private void renderOptions() {
         box.removeAllViews();
-        box.addView(text(act.getString(R.string.sd_summary, plan.files.size() + plan.links.size(), Fmt.size(plan.bytes)),
+        box.addView(text(act.getResources().getQuantityString(R.plurals.sd_summary, (int) (plan.files.size() + plan.links.size()), plan.files.size() + plan.links.size(), Fmt.size(plan.bytes)),
                 14, R.color.text_secondary, false));
 
         box.addView(section(act.getString(R.string.sd_passes_title)));
@@ -154,7 +154,7 @@ final class SecureDeleteSheet {
 
     private void renderRun() {
         box.removeAllViews();
-        box.addView(text(act.getString(R.string.sd_summary, plan.files.size() + plan.links.size(), Fmt.size(plan.bytes)),
+        box.addView(text(act.getResources().getQuantityString(R.plurals.sd_summary, (int) (plan.files.size() + plan.links.size()), plan.files.size() + plan.links.size(), Fmt.size(plan.bytes)),
                 14, R.color.text_secondary, false));
 
         TextView warn = text(act.getString(R.string.sd_warn), 13, R.color.bad, false);
@@ -277,6 +277,7 @@ final class SecureDeleteSheet {
         dlg.setCanceledOnTouchOutside(false);
         if (dlg.getWindow() != null) dlg.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         current.setText(R.string.sd_preparing);
+        Flash.busy(act, R.string.sd_preparing);
         buttons.removeAllViews();
         final Button stop = Ui.button(act, R.string.sd_stop, false);
         stop.setOnClickListener(v -> {
@@ -313,6 +314,13 @@ final class SecureDeleteSheet {
             done.onDone(r);
         } catch (Throwable ignored) {
         }
+        if (r.cancelled) {
+            Flash.hide();
+        } else if (r.failed == 0) {
+            Flash.ok(act, act.getResources().getQuantityString(R.plurals.sd_done_n, (int) (r.erased), r.erased));
+        } else {
+            Flash.err(act, act.getResources().getQuantityString(R.plurals.sd_failed_n, (int) (r.failed), r.failed));
+        }
         if (gone) return;
         if (dlg.getWindow() != null) dlg.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         dlg.setCancelable(true);
@@ -328,11 +336,11 @@ final class SecureDeleteSheet {
             status.setText(R.string.sd_stopped);
         } else if (r.failed == 0) {
             status.setTextColor(Ui.color(act, R.color.ok));
-            status.setText(act.getString(R.string.sd_done_n, r.erased));
+            status.setText(act.getResources().getQuantityString(R.plurals.sd_done_n, (int) (r.erased), r.erased));
             Fx.done(status);
         } else {
             status.setTextColor(Ui.color(act, R.color.bad));
-            status.setText(act.getString(R.string.sd_failed_n, r.failed));
+            status.setText(act.getResources().getQuantityString(R.plurals.sd_failed_n, (int) (r.failed), r.failed));
         }
         buttons.removeAllViews();
         Button ok = Ui.button(act, R.string.sd_finish, true);

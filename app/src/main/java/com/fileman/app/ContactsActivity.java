@@ -31,7 +31,6 @@ import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
@@ -110,7 +109,7 @@ public class ContactsActivity extends BaseActivity {
         String path = getIntent().getStringExtra("path");
         file = path == null ? null : new File(path);
         if (file == null || !file.isFile()) {
-            Toast.makeText(this, R.string.fm_cannot_open, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_cannot_open);
             finish();
             return;
         }
@@ -245,7 +244,7 @@ public class ContactsActivity extends BaseActivity {
                 if (isFinishing() || isDestroyed()) return;
                 loading.setVisibility(View.INVISIBLE);
                 if (e != 0 || r == null) {
-                    Toast.makeText(this, e != 0 ? e : R.string.fm_cannot_open, Toast.LENGTH_LONG).show();
+                    Flash.auto(this, e != 0 ? e : R.string.fm_cannot_open);
                     finish();
                     return;
                 }
@@ -262,11 +261,11 @@ public class ContactsActivity extends BaseActivity {
 
     private void save(final boolean asCopy) {
         if (!asCopy && !dirty) {
-            Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.saved);
             return;
         }
         if (!asCopy && !file.canWrite()) {
-            Toast.makeText(this, R.string.fm_read_only, Toast.LENGTH_LONG).show();
+            Flash.auto(this, R.string.fm_read_only);
             return;
         }
         final byte[] data = Contacts.write(new ArrayList<>(all)).getBytes(StandardCharsets.UTF_8);
@@ -297,7 +296,7 @@ public class ContactsActivity extends BaseActivity {
                 if (isFinishing() || isDestroyed()) return;
                 loading.setVisibility(View.INVISIBLE);
                 if (!fOk) {
-                    Toast.makeText(this, R.string.fm_save_failed, Toast.LENGTH_LONG).show();
+                    Flash.auto(this, R.string.fm_save_failed);
                     return;
                 }
                 if (!asCopy) {
@@ -305,9 +304,8 @@ public class ContactsActivity extends BaseActivity {
                     fixes.clear();
                     refresh();
                 }
-                Toast.makeText(this, fNote == null ? getString(R.string.saved)
-                                : getString(asCopy ? R.string.ct_saved_copy : R.string.ct_saved_bak, fNote),
-                        Toast.LENGTH_LONG).show();
+                Flash.auto(this, fNote == null ? getString(R.string.saved)
+                                : getString(asCopy ? R.string.ct_saved_copy : R.string.ct_saved_bak, fNote));
             });
         });
     }
@@ -583,7 +581,7 @@ public class ContactsActivity extends BaseActivity {
                     String u = t.contains("://") ? t : "http://" + t;
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
                 } catch (Exception e) {
-                    Toast.makeText(this, R.string.fm_no_app, Toast.LENGTH_SHORT).show();
+                    Flash.auto(this, R.string.fm_no_app);
                 }
             }));
         }
@@ -624,14 +622,14 @@ public class ContactsActivity extends BaseActivity {
         try {
             startActivity(i);
         } catch (Exception e) {
-            Toast.makeText(this, R.string.fm_no_app, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_no_app);
         }
     }
 
     private void copy(String text) {
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("", text));
-        Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
+        Flash.ok(this, R.string.copied);
     }
 
     private void confirmDelete(final Contacts.Card c) {
@@ -720,7 +718,7 @@ public class ContactsActivity extends BaseActivity {
             String family = fFamily.getText().toString().trim();
             String org = fOrg.getText().toString().trim();
             if (given.isEmpty() && family.isEmpty() && numbers.isEmpty() && mails.isEmpty() && org.isEmpty()) {
-                Toast.makeText(this, R.string.ct_need_one, Toast.LENGTH_SHORT).show();
+                Flash.auto(this, R.string.ct_need_one);
                 return;
             }
 
@@ -800,9 +798,9 @@ public class ContactsActivity extends BaseActivity {
         if (n > 0) {
             setDirty(true);
             refresh();
-            Toast.makeText(this, getString(R.string.ct_dedupe_done, n), Toast.LENGTH_LONG).show();
+            Flash.auto(this, R.string.ct_dedupe_done, getString(R.string.ct_dedupe_done, n));
         } else {
-            Toast.makeText(this, R.string.ct_dedupe_none, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.ct_dedupe_none);
         }
     }
 

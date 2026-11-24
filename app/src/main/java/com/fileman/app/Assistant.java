@@ -279,7 +279,7 @@ final class Assistant {
             t.id = "cleanup";
             t.cat = "cleanup";
             t.title = R.string.as_cleanup_t;
-            t.message = c.getString(R.string.as_cleanup_m, deleted);
+            t.message = c.getResources().getQuantityString(R.plurals.as_cleanup_m, (int) (deleted), deleted);
             t.yes = R.string.as_cleanup_y;
             t.action = () -> h.openSmart("clean");
             return t;

@@ -24,7 +24,6 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.content.ContextCompat;
@@ -190,7 +189,7 @@ public class InstallActivity extends BaseActivity {
         if (!hidden || panel == null) return;
         hidden = false;
         Notifs.clearProgress(this);
-        panel.animate().translationY(0f).setDuration(260)
+        panel.animate().translationY(0f).setDuration(Motion.NORMAL)
                 .setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
         scrim.animate().alpha(0.5f).setDuration(220).start();
     }
@@ -306,7 +305,7 @@ public class InstallActivity extends BaseActivity {
 
         panel.post(() -> {
             panel.setTranslationY(panel.getHeight());
-            panel.animate().translationY(0f).setDuration(380)
+            panel.animate().translationY(0f).setDuration(Motion.SLOW)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator(2.4f)).start();
             scrim.animate().alpha(0.5f).setDuration(300).start();
         });
@@ -320,7 +319,7 @@ public class InstallActivity extends BaseActivity {
         }
         closing = true;
         scrim.animate().alpha(0f).setDuration(240).start();
-        panel.animate().translationY(panel.getHeight() + insetBottom + Ui.dp(this, 50)).setDuration(260)
+        panel.animate().translationY(panel.getHeight() + insetBottom + Ui.dp(this, 50)).setDuration(Motion.NORMAL)
                 .setInterpolator(new android.view.animation.AccelerateInterpolator(1.6f))
                 .withEndAction(() -> InstallActivity.super.finish()).start();
     }
@@ -464,7 +463,7 @@ public class InstallActivity extends BaseActivity {
         try {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("fileman", text));
-            Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
+            Flash.ok(this, R.string.copied);
         } catch (Throwable ignored) {
         }
     }
@@ -797,7 +796,7 @@ public class InstallActivity extends BaseActivity {
                 copy(in.fileSha);
                 return;
             }
-            Toast.makeText(this, R.string.pk_d_calc, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.pk_d_calc);
             io.execute(() -> {
                 try {
                     final String h = PkgInstaller.fileSha256(in.source, null);
@@ -914,8 +913,7 @@ public class InstallActivity extends BaseActivity {
             details.addView(row(R.drawable.ic_lock, getString(trusted ? R.string.sec_untrust : R.string.sec_trust),
                     getString(trusted ? R.string.sec_trusted_now : R.string.sec_trust_sub), v -> {
                         Store.setTrusted(this, cert, !trusted);
-                        Toast.makeText(this, trusted ? R.string.sec_untrusted : R.string.sec_trusted_toast,
-                                Toast.LENGTH_SHORT).show();
+                        Flash.auto(this, trusted ? R.string.sec_untrusted : R.string.sec_trusted_toast);
                         renderReady();
                     }));
         }
@@ -923,8 +921,7 @@ public class InstallActivity extends BaseActivity {
         details.addView(row(R.drawable.ic_cancel, getString(blocked ? R.string.sec_unblock : R.string.sec_block),
                 getString(R.string.sec_block_sub), v -> {
                     Store.setBlocked(this, in.pkg, !blocked);
-                    Toast.makeText(this, blocked ? R.string.sec_unblocked : R.string.sec_blocked_toast,
-                            Toast.LENGTH_SHORT).show();
+                    Flash.auto(this, blocked ? R.string.sec_unblocked : R.string.sec_blocked_toast);
                     renderReady();
                 }));
         details.addView(row(R.drawable.ic_copy, getString(R.string.sec_verify), getString(R.string.sec_verify_sub),
@@ -975,10 +972,10 @@ public class InstallActivity extends BaseActivity {
                 .setPositiveButton(R.string.sec_verify_btn, (d, w) -> {
                     final String want = normHash(ed.getText().toString());
                     if (want.length() < 32) {
-                        Toast.makeText(this, R.string.sec_verify_hint, Toast.LENGTH_SHORT).show();
+                        Flash.auto(this, R.string.sec_verify_hint);
                         return;
                     }
-                    Toast.makeText(this, R.string.pk_d_calc, Toast.LENGTH_SHORT).show();
+                    Flash.auto(this, R.string.pk_d_calc);
                     io.execute(() -> {
                         String h = in.fileSha;
                         try {

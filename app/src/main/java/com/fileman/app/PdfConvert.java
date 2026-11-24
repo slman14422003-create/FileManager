@@ -14,7 +14,6 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 
@@ -136,7 +135,7 @@ final class PdfConvert {
                 }
                 if (r.html == null) {
                     end(job, false, true);
-                    Toast.makeText(a, r.err != 0 ? r.err : R.string.pdf_failed, Toast.LENGTH_LONG).show();
+                    Flash.auto(a, r.err != 0 ? r.err : R.string.pdf_failed);
                     return;
                 }
                 export(job, r.html);

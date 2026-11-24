@@ -19,10 +19,9 @@ public class SettingsActivity extends BaseActivity {
                 android.net.Uri u = r.getResultCode() == RESULT_OK && d != null ? d.getData() : null;
                 if (u == null) return;
                 if (SaveTarget.keep(this, u)) {
-                    android.widget.Toast.makeText(this, getString(R.string.dl_picked, SaveTarget.treeLabel(u)),
-                            android.widget.Toast.LENGTH_SHORT).show();
+                    Flash.auto(this, R.string.dl_picked, getString(R.string.dl_picked, SaveTarget.treeLabel(u)));
                 } else {
-                    android.widget.Toast.makeText(this, R.string.dl_pick_failed, android.widget.Toast.LENGTH_LONG).show();
+                    Flash.auto(this, R.string.dl_pick_failed);
                 }
                 render();
             });
@@ -35,6 +34,12 @@ public class SettingsActivity extends BaseActivity {
         ((TextView) findViewById(R.id.title)).setText(R.string.settings);
         ((TextView) findViewById(R.id.subtitle)).setText(R.string.settings_sub);
         findViewById(R.id.btnBack).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                NavBar.home(SettingsActivity.this);
+            }
+        });
         findViewById(R.id.btnRefresh).setVisibility(View.GONE);
         content = findViewById(R.id.content);
         scrollHeaderWithContent();
@@ -58,6 +63,13 @@ public class SettingsActivity extends BaseActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
+    /** Brought back to the front by a tab: re-render only when a setting changed; the scroll position stays. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (!signature().equals(renderedSig)) render();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -71,7 +83,7 @@ public class SettingsActivity extends BaseActivity {
 
     private String signature() {
         return Store.language(this) + "|" + Store.themeMode(this) + "|" + Appearance.current(this).name + "|"
-                + Store.showHidden(this) + "|" + Assistant.enabled(this) + "|" + Blur.enabled(this) + "|"
+                + Store.showHidden(this) + "|" + Store.vaultBtn(this) + "|" + Assistant.enabled(this) + "|" + Blur.enabled(this) + "|"
                 + SaveTarget.label(this) + "|" + DisplaySize.level(this) + "|"
                 + getResources().getConfiguration().toString().hashCode();
     }
@@ -126,6 +138,12 @@ public class SettingsActivity extends BaseActivity {
         hidden.onChange((b, on) -> Store.setShowHidden(this, on));
         content.addView(hidden.view);
 
+        Ui.Toggle vaultBtn = Ui.toggle(this, content, R.string.set_vault_btn, R.string.set_vault_btn_sub,
+                Store.vaultBtn(this));
+        vaultBtn.withIcon(R.drawable.ic_lock);
+        vaultBtn.onChange((b, on) -> Store.setVaultBtn(this, on));
+        content.addView(vaultBtn.view);
+
         Ui.Toggle calm = Ui.toggle(this, content, R.string.set_reduce, R.string.set_reduce_sub, Store.reduceMotion(this));
         calm.withIcon(R.drawable.ic_star);
         calm.onChange((b, on) -> {
@@ -138,12 +156,12 @@ public class SettingsActivity extends BaseActivity {
                 getString(R.string.set_crash), getString(R.string.set_crash_sub), false, true), v -> {
             String log = CrashLog.read(this);
             if (log == null) {
-                android.widget.Toast.makeText(this, R.string.set_crash_none, android.widget.Toast.LENGTH_SHORT).show();
+                Flash.auto(this, R.string.set_crash_none);
                 return;
             }
             android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", log));
-            android.widget.Toast.makeText(this, R.string.set_crash_done, android.widget.Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.set_crash_done);
         }));
 
         Ui.Toggle smart = Ui.toggle(this, content, R.string.set_smart, R.string.set_smart_sub,
@@ -273,8 +291,7 @@ public class SettingsActivity extends BaseActivity {
                 try {
                     treePick.launch(SaveTarget.systemPicker(this));
                 } catch (Exception e) {
-                    android.widget.Toast.makeText(this, R.string.dl_pick_failed,
-                            android.widget.Toast.LENGTH_LONG).show();
+                    Flash.auto(this, R.string.dl_pick_failed);
                 }
             } else {
                 Perms.requestAllFiles(this);

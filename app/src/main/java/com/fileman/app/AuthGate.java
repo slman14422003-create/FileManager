@@ -5,7 +5,6 @@ import android.app.KeyguardManager;
 import android.content.Context;
 import android.os.Build;
 import android.os.CancellationSignal;
-import android.widget.Toast;
 
 /**
  * Optional lock in front of installing and uninstalling (installer beta 5): fingerprint / face or the screen
@@ -69,7 +68,7 @@ final class AuthGate {
                                 if (code == 11 || code == 12) {
                                     ok.run();
                                 } else if (code != 10 && code != 13) {   // user cancelled / negative button
-                                    Toast.makeText(a, String.valueOf(msg), Toast.LENGTH_SHORT).show();
+                                    Flash.auto(a, String.valueOf(msg));
                                 }
                             }
                         });

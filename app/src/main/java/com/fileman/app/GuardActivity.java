@@ -6,7 +6,6 @@ import android.provider.Settings;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.text.DateFormat;
 import java.util.ArrayList;
@@ -93,7 +92,7 @@ public class GuardActivity extends BaseActivity {
                     try {
                         startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
                     } catch (Throwable t) {
-                        Toast.makeText(this, R.string.v_open_failed, Toast.LENGTH_SHORT).show();
+                        Flash.auto(this, R.string.v_open_failed);
                     }
                 }));
         Set<String> trusted = GuardCore.trusted(this);
@@ -103,7 +102,7 @@ public class GuardActivity extends BaseActivity {
         content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_info, false,
                 getString(R.string.g_test), getString(R.string.g_test_sub), false, true), v -> {
             GuardCore.trip(this, true);
-            Toast.makeText(this, R.string.g_test_done, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.g_test_done);
             content.postDelayed(this::render, 1500);
         }));
 
@@ -136,7 +135,7 @@ public class GuardActivity extends BaseActivity {
     private void trustedDialog() {
         final List<String> pk = new ArrayList<>(GuardCore.trusted(this));
         if (pk.isEmpty()) {
-            Toast.makeText(this, R.string.g_trusted_none, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.g_trusted_none);
             return;
         }
         final CharSequence[] names = new CharSequence[pk.size()];

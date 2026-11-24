@@ -26,7 +26,6 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 
@@ -101,6 +100,7 @@ public class FileEditActivity extends BaseActivity {
     private OnBackPressedCallback editBack;
 
     private boolean canEdit;
+    private boolean autoEditDone;
     private boolean editMode;
     private boolean dirty;
     private boolean suppress;
@@ -141,7 +141,7 @@ public class FileEditActivity extends BaseActivity {
         String path = getIntent().getStringExtra("path");
         file = path == null ? null : new File(path);
         if (file == null || !file.isFile()) {
-            Toast.makeText(this, R.string.fm_cannot_open, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_cannot_open);
             finish();
             return;
         }
@@ -184,7 +184,7 @@ public class FileEditActivity extends BaseActivity {
         saveBtn.setOnClickListener(v -> saveAndLeave());
 
         modeBtn = findViewById(R.id.btnA2);
-        modeBtn.setImageResource(R.drawable.ic_code);
+        modeBtn.setImageResource(R.drawable.ic_edit);
         modeBtn.setContentDescription(getString(R.string.code_edit));
         modeBtn.setVisibility(View.GONE);
         modeBtn.setOnClickListener(v -> {
@@ -211,6 +211,18 @@ public class FileEditActivity extends BaseActivity {
         editBar.setVisibility(View.GONE);
         chrome = ReaderChrome.attach(this, bar, status);
         codeList.setOnItemClickListener((p, v, pos, id) -> chrome.toggle());
+        final android.view.GestureDetector tap = new android.view.GestureDetector(this,
+                new android.view.GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onDoubleTap(android.view.MotionEvent e) {
+                        if (!editMode) enterEdit();
+                        return true;
+                    }
+                });
+        codeList.setOnTouchListener((v, ev) -> {
+            tap.onTouchEvent(ev);
+            return false;
+        });
 
         editor.addTextChangedListener(new TextWatcher() {
             @Override
@@ -372,7 +384,7 @@ public class FileEditActivity extends BaseActivity {
                 }
                 if (fErr != 0 || win == null) {
                     loadingBar.setVisibility(View.INVISIBLE);
-                    Toast.makeText(this, fErr != 0 ? fErr : R.string.fm_cannot_open, Toast.LENGTH_LONG).show();
+                    Flash.auto(this, fErr != 0 ? fErr : R.string.fm_cannot_open);
                     finish();
                     return;
                 }
@@ -426,7 +438,14 @@ public class FileEditActivity extends BaseActivity {
         if (chrome != null && chrome.shown()) status.setVisibility(View.VISIBLE);
         canEdit = file.canWrite() && !w.inMemory() && file.length() <= EDIT_MAX_BYTES;
         modeBtn.setVisibility(canEdit ? View.VISIBLE : View.GONE);
-        if (!canEdit && file.canWrite()) Toast.makeText(this, R.string.code_view_only, Toast.LENGTH_SHORT).show();
+        if (!canEdit && file.canWrite()) Flash.auto(this, R.string.code_view_only);
+        if (!autoEditDone && !editMode) {
+            autoEditDone = true;
+            if ((getIntent().getBooleanExtra("edit", false) || file.length() == 0) && canEdit && file.canWrite()) {
+                enterEdit();
+                return;
+            }
+        }
         if (restoreLine > 1) {
             final int my = loadGen;
             io.execute(() -> {
@@ -544,7 +563,7 @@ public class FileEditActivity extends BaseActivity {
     private void enterEdit() {
         final TextWindow w = tw;
         if (w == null || !canEdit || !file.canWrite()) {
-            Toast.makeText(this, R.string.code_view_only, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, notEditableReason(w));
             return;
         }
         final int top = Math.max(0, codeList.getFirstVisiblePosition());
@@ -569,11 +588,23 @@ public class FileEditActivity extends BaseActivity {
                 ui.post(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     loadingBar.setVisibility(View.INVISIBLE);
-                    Toast.makeText(this, SafeWrite.describe(t) == R.string.fm_save_failed ? R.string.fm_cannot_open
-                            : SafeWrite.describe(t), Toast.LENGTH_SHORT).show();
+                    Flash.auto(this, SafeWrite.describe(t) == R.string.fm_save_failed ? R.string.fm_cannot_open
+                            : SafeWrite.describe(t));
                 });
             }
         });
+    }
+
+    /** The real reason the file cannot be edited: storage mounted read-only, no write permission, size or encoding. */
+    private int notEditableReason(TextWindow w) {
+        if (!file.canWrite()) {
+            File dir = file.getAbsoluteFile().getParentFile();
+            String st = dir == null ? null : android.os.Environment.getExternalStorageState(file);
+            if (android.os.Environment.MEDIA_MOUNTED_READ_ONLY.equals(st)) return R.string.edit_err_ro_storage;
+            return R.string.edit_err_no_perm;
+        }
+        if (w != null && w.inMemory()) return R.string.edit_err_encoding;
+        return R.string.code_view_only;
     }
 
     private void startEdit(String text, long ws, long we, boolean whole, long len, long mod) {
@@ -605,6 +636,12 @@ public class FileEditActivity extends BaseActivity {
         modeBtn.setContentDescription(getString(R.string.code_view));
         if (!whole) status.setText(R.string.code_edit_part);
         scheduleEditHl();
+        editor.requestFocus();
+        ui.post(() -> {
+            if (isFinishing() || isDestroyed() || !editMode) return;
+            InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) imm.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT);
+        });
     }
 
     private void leaveEdit() {
@@ -625,7 +662,7 @@ public class FileEditActivity extends BaseActivity {
         bar.setVisibility(View.VISIBLE);
         editBar.setVisibility(View.GONE);
         saveBtn.setVisibility(View.GONE);
-        modeBtn.setImageResource(R.drawable.ic_code);
+        modeBtn.setImageResource(R.drawable.ic_edit);
         modeBtn.setContentDescription(getString(R.string.code_edit));
     }
 
@@ -764,15 +801,17 @@ public class FileEditActivity extends BaseActivity {
                     conflict = false;
                     if (editSeq == seq) dirty = false;
                     if (toast) {
-                        Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
+                        Flash.ok(this, R.string.saved);
                         Fx.done(codeList);
+                    } else if (silent) {
+                        Flash.saved(this);
                     }
                     if (after != null) after.run();
                 } else {
                     if (fErr == R.string.err_changed) conflict = true;
                     if (!silent || !errShown) {
                         errShown = true;
-                        Toast.makeText(this, fErr, Toast.LENGTH_LONG).show();
+                        Flash.err(this, fErr);
                     }
                 }
             });
@@ -862,7 +901,7 @@ public class FileEditActivity extends BaseActivity {
                 if (isFinishing() || isDestroyed() || cancel.get() || tw != win) return;
                 loadingBar.setVisibility(View.INVISIBLE);
                 if (fHit >= 0) show(fHit);
-                else Toast.makeText(this, R.string.code_not_found, Toast.LENGTH_SHORT).show();
+                else Flash.auto(this, R.string.code_not_found);
             });
         });
     }
@@ -871,7 +910,7 @@ public class FileEditActivity extends BaseActivity {
         ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         if (cm == null) return;
         cm.setPrimaryClip(ClipData.newPlainText("", text));
-        Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
+        Flash.ok(this, R.string.copied);
     }
 
     // ------------------------------------------------------------------ lifecycle

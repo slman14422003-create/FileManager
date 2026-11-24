@@ -31,7 +31,6 @@ import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
-import android.widget.Toast;
 import android.widget.VideoView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -151,7 +150,7 @@ public class MediaActivity extends BaseActivity {
                 sleepAt = 0;
                 pausePlayback();
                 updateSleepChip();
-                Toast.makeText(MediaActivity.this, R.string.mp_sleep_done, Toast.LENGTH_LONG).show();
+                Flash.auto(MediaActivity.this, R.string.mp_sleep_done);
             }
             // idle while paused: startPlayback() restarts the loop
             if (playing() || dragging || sleepAt > 0) ui.postDelayed(this, 400);
@@ -166,7 +165,7 @@ public class MediaActivity extends BaseActivity {
         String path = getIntent().getStringExtra("path");
         File start = path == null ? null : new File(path);
         if (start == null || !start.isFile()) {
-            Toast.makeText(this, R.string.fm_cannot_open, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_cannot_open);
             finish();
             return;
         }
@@ -746,7 +745,7 @@ public class MediaActivity extends BaseActivity {
             setLocked(false);
             return true;
         });
-        lockOverlay.setOnClickListener(v -> Toast.makeText(this, R.string.mp_unlock, Toast.LENGTH_SHORT).show());
+        lockOverlay.setOnClickListener(v -> Flash.auto(this, R.string.mp_unlock));
         FrameLayout.LayoutParams lop = new FrameLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52),
                 Gravity.CENTER_VERTICAL | Gravity.START);
         lop.setMarginStart(Ui.dp(this, 22));
@@ -1029,7 +1028,7 @@ public class MediaActivity extends BaseActivity {
         long saved = Store.resume(this, file.getAbsolutePath());
         if (saved > 5000 && saved < duration - 5000) {
             seekTo((int) saved);
-            Toast.makeText(this, getString(R.string.mp_resume, time((int) saved)), Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.mp_resume, getString(R.string.mp_resume, time((int) saved)));
         }
         applySpeed();
         ui.removeCallbacks(tick);
@@ -1087,7 +1086,7 @@ public class MediaActivity extends BaseActivity {
 
     private void showPlaylist() {
         if (list.size() <= 1) {
-            Toast.makeText(this, file.getName(), Toast.LENGTH_SHORT).show();
+            Flash.auto(this, file.getName());
             return;
         }
         String[] names = new String[list.size()];
@@ -1214,7 +1213,7 @@ public class MediaActivity extends BaseActivity {
             if (player != null) player.setLooping(repeat == REPEAT_ONE);
         } catch (Exception ignored) {
         }
-        if (prepared) Toast.makeText(this, repeatBtn.getContentDescription(), Toast.LENGTH_SHORT).show();
+        if (prepared) Flash.auto(this, repeatBtn.getContentDescription());
     }
 
     private void applyShuffle() {
@@ -1246,7 +1245,7 @@ public class MediaActivity extends BaseActivity {
                 else player.pause();
             }
         } catch (Exception e) {
-            if (speedIdx != 0) Toast.makeText(this, R.string.v_speed_na, Toast.LENGTH_SHORT).show();
+            if (speedIdx != 0) Flash.auto(this, R.string.v_speed_na);
             speedIdx = 0;
         }
         speedChip.setText(speedLabel(SPEEDS[speedIdx]));
@@ -1262,7 +1261,7 @@ public class MediaActivity extends BaseActivity {
                 sleepAt = 0;
             } else {
                 sleepAt = System.currentTimeMillis() + SLEEP_MIN[which] * 60_000L;
-                Toast.makeText(this, getString(R.string.mp_sleep_set, SLEEP_MIN[which]), Toast.LENGTH_SHORT).show();
+                Flash.auto(this, R.string.mp_sleep_set, getString(R.string.mp_sleep_set, SLEEP_MIN[which]));
             }
             updateSleepChip();
         }).show();

@@ -178,7 +178,7 @@ public class SmartActivity extends BaseActivity {
         if (files.isEmpty()) return;
         new Dlg(this)
                 .setTitle(R.string.delete)
-                .setMessage(getString(R.string.sm_confirm_del, files.size()))
+                .setMessage(getResources().getQuantityString(R.plurals.sm_confirm_del, (int) (files.size()), files.size()))
                 .setPositiveButton(R.string.delete, (d, w) -> deleteFiles(files, after))
                 .setNegativeButton(R.string.cancel, null)
                 .show();
@@ -264,7 +264,7 @@ public class SmartActivity extends BaseActivity {
             content.addView(Ui.body(this, getString(R.string.sm_clean_none), 14, R.color.text_secondary));
             return;
         }
-        content.addView(Ui.noteCard(this, getString(R.string.sm_clean_summary, items.size())
+        content.addView(Ui.noteCard(this, getResources().getQuantityString(R.plurals.sm_clean_summary, (int) (items.size()), items.size())
                 + (partial ? "\n" + getString(R.string.sm_partial) : ""), R.color.accent_text));
         action = Ui.block(this, Ui.button(this, R.string.delete, true));
         action.setOnClickListener(v -> deleteChecked());
@@ -349,7 +349,7 @@ public class SmartActivity extends BaseActivity {
                     ui.post(() -> {
                         if (destroyed) return;
                         busy(false);
-                        Dlg.result(this, n > 0, getString(titleRes()), getString(R.string.sm_undone, n));
+                        Dlg.result(this, n > 0, getString(titleRes()), getResources().getQuantityString(R.plurals.sm_undone, (int) (n), n));
                         scanMoves();
                     });
                 });
@@ -366,7 +366,7 @@ public class SmartActivity extends BaseActivity {
         for (SmartPlan.Move m : moves) groups.add(m.group);
         content.addView(Ui.noteCard(this, organize
                 ? getString(R.string.sm_org_summary, moves.size(), groups.size())
-                : getString(R.string.sm_name_summary, moves.size()), R.color.accent_text));
+                : getResources().getQuantityString(R.plurals.sm_name_summary, (int) (moves.size()), moves.size()), R.color.accent_text));
         action = Ui.block(this, Ui.button(this, R.string.delete, true));
         action.setOnClickListener(v -> applyMoves(organize));
         content.addView(action);
@@ -401,7 +401,7 @@ public class SmartActivity extends BaseActivity {
                 if (destroyed) return;
                 busy(false);
                 Dlg.result(this, n > 0, getString(titleRes()),
-                        getString(organize ? R.string.sm_org_done : R.string.sm_name_done, n));
+                        getResources().getQuantityString(organize ? R.plurals.sm_org_done : R.plurals.sm_name_done, (int) (n), n));
                 scanMoves();
             });
         });
@@ -448,7 +448,7 @@ public class SmartActivity extends BaseActivity {
                     ui.post(() -> {
                         if (destroyed) return;
                         busy(false);
-                        Dlg.result(this, n > 0, getString(titleRes()), getString(R.string.sm_undone, n));
+                        Dlg.result(this, n > 0, getString(titleRes()), getResources().getQuantityString(R.plurals.sm_undone, (int) (n), n));
                         scanAuto();
                     });
                 });
@@ -520,7 +520,7 @@ public class SmartActivity extends BaseActivity {
             ui.post(() -> {
                 if (destroyed) return;
                 busy(false);
-                Dlg.result(this, n > 0, getString(titleRes()), getString(R.string.sm_org_done, n));
+                Dlg.result(this, n > 0, getString(titleRes()), getResources().getQuantityString(R.plurals.sm_org_done, (int) (n), n));
                 scanAuto();
             });
         });
@@ -565,7 +565,7 @@ public class SmartActivity extends BaseActivity {
     }
 
     private void showStatus(int n, long at) {
-        status.setText(getString(R.string.sm_find_status, n, Fmt.ago(at)));
+        status.setText(getResources().getQuantityString(R.plurals.sm_find_status, (int) (n), n, Fmt.ago(at)));
     }
 
     private void buildIndex() {
@@ -644,7 +644,7 @@ public class SmartActivity extends BaseActivity {
             content.addView(Ui.footer(this, getString(R.string.sm_guard_note)));
             return;
         }
-        content.addView(Ui.noteCard(this, getString(R.string.sm_guard_summary, alerts.size()), R.color.accent_text));
+        content.addView(Ui.noteCard(this, getResources().getQuantityString(R.plurals.sm_guard_summary, (int) (alerts.size()), alerts.size()), R.color.accent_text));
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         for (final SmartGuard.Alert a : alerts) {

@@ -26,7 +26,6 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -104,7 +103,7 @@ public class ImageViewActivity extends BaseActivity {
         String path = getIntent().getStringExtra("path");
         final File start = path == null ? null : new File(path);
         if (start == null || !start.isFile()) {
-            Toast.makeText(this, R.string.fm_cannot_open, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_cannot_open);
             finish();
             return;
         }
@@ -447,7 +446,7 @@ public class ImageViewActivity extends BaseActivity {
             current = Bitmap.createBitmap(current, 0, 0, current.getWidth(), current.getHeight(), mx, true);
             zoom.show(current);
         } catch (Throwable t) {
-            Toast.makeText(this, R.string.v_too_large, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.v_too_large);
         }
     }
 
@@ -553,7 +552,7 @@ public class ImageViewActivity extends BaseActivity {
                 loading.setVisibility(View.INVISIBLE);
                 if (b == null) {
                     zoom.snapBack();
-                    Toast.makeText(this, R.string.fm_cannot_open, Toast.LENGTH_SHORT).show();
+                    Flash.auto(this, R.string.fm_cannot_open);
                     return;
                 }
                 cache.put(key, b);

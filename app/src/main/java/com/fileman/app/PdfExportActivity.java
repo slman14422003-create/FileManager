@@ -24,7 +24,6 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 
@@ -94,7 +93,7 @@ public class PdfExportActivity extends BaseActivity {
         openPwd = getIntent().getStringExtra("pwd");
         file = path == null ? null : new File(path);
         if (file == null || !file.isFile()) {
-            Toast.makeText(this, R.string.fm_cannot_open, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_cannot_open);
             finish();
             return;
         }
@@ -110,7 +109,7 @@ public class PdfExportActivity extends BaseActivity {
                 if (destroyed) return;
                 findViewById(R.id.loading).setVisibility(View.INVISIBLE);
                 if (n <= 0) {
-                    Toast.makeText(this, R.string.v_pdf_failed, Toast.LENGTH_LONG).show();
+                    Flash.auto(this, R.string.v_pdf_failed);
                     finish();
                     return;
                 }
@@ -313,7 +312,7 @@ public class PdfExportActivity extends BaseActivity {
         } else {
             pages = parsePages(rangeEdit.getText().toString());
             if (pages == null) {
-                Toast.makeText(this, R.string.px_err_pages, Toast.LENGTH_SHORT).show();
+                Flash.auto(this, R.string.px_err_pages);
                 return;
             }
         }
@@ -321,11 +320,11 @@ public class PdfExportActivity extends BaseActivity {
         if (format == F_PDF && pwToggle.isChecked()) {
             pw = pwEdit.getText().toString();
             if (pw.isEmpty()) {
-                Toast.makeText(this, R.string.px_err_pw_empty, Toast.LENGTH_SHORT).show();
+                Flash.auto(this, R.string.px_err_pw_empty);
                 return;
             }
             if (!pw.equals(pw2Edit.getText().toString())) {
-                Toast.makeText(this, R.string.px_err_pw, Toast.LENGTH_SHORT).show();
+                Flash.auto(this, R.string.px_err_pw);
                 return;
             }
         }
@@ -452,7 +451,7 @@ public class PdfExportActivity extends BaseActivity {
                 if (destroyed || isFinishing()) return;
                 if (cancelled.get()) return;
                 if (!fok || fres == null) {
-                    Toast.makeText(this, R.string.px_err_save, Toast.LENGTH_LONG).show();
+                    Flash.auto(this, R.string.px_err_save);
                     return;
                 }
                 showDone(fres, fsaved);
@@ -542,7 +541,7 @@ public class PdfExportActivity extends BaseActivity {
                 }
             }, null);
         } catch (Exception e) {
-            Toast.makeText(this, R.string.v_pdf_failed, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.v_pdf_failed);
         }
     }
 

@@ -95,7 +95,7 @@ final class SelectionSheet {
         count.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         count.setTextColor(Ui.color(c, R.color.text_primary));
         final TextView size = new TextView(c);
-        size.setTextSize(11);
+        size.setTextSize(12);
         size.setSingleLine(true);
         size.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         size.setTextColor(Ui.color(c, R.color.text_secondary));
@@ -123,14 +123,13 @@ final class SelectionSheet {
 
         LinearLayout actions = new LinearLayout(c);
         actions.setOrientation(LinearLayout.HORIZONTAL);
-        int[] icons = {R.drawable.ic_share, R.drawable.ic_copy, R.drawable.ic_scissors, R.drawable.ic_archive,
-                R.drawable.ic_info, R.drawable.ic_delete};
-        int[] labels = {R.string.share, R.string.fm_copy, R.string.fm_move, R.string.fm_compress, R.string.fm_details,
-                R.string.delete};
-        final View[] cols = new View[6];
-        for (int i = 0; i < 6; i++) {
+        int[] icons = {R.drawable.ic_share, R.drawable.ic_copy, R.drawable.ic_scissors, R.drawable.ic_delete,
+                R.drawable.ic_more};
+        int[] labels = {R.string.share, R.string.fm_copy, R.string.fm_move, R.string.delete, R.string.more};
+        final View[] cols = new View[5];
+        for (int i = 0; i < 5; i++) {
             final int idx = i;
-            boolean danger = i == 5;
+            boolean danger = i == 3;
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -140,25 +139,24 @@ final class SelectionSheet {
             ImageView iv = new ImageView(c);
             iv.setImageResource(icons[i]);
             iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            iv.setPadding(Ui.dp(c, 11), Ui.dp(c, 11), Ui.dp(c, 11), Ui.dp(c, 11));
+            iv.setPadding(Ui.dp(c, 13), Ui.dp(c, 13), Ui.dp(c, 13), Ui.dp(c, 13));
             iv.setImageTintList(ColorStateList.valueOf(Ui.color(c, danger ? R.color.bad : R.color.text_primary)));
             iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             GradientDrawable circle = new GradientDrawable();
             circle.setShape(GradientDrawable.OVAL);
             circle.setColor(Ui.color(c, R.color.field));
             iv.setBackground(circle);
-            col.addView(iv, new LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 40)));
+            col.addView(iv, new LinearLayout.LayoutParams(Ui.dp(c, 50), Ui.dp(c, 50)));
 
             TextView t = new TextView(c);
             t.setText(labels[i]);
-            t.setTextSize(9.5f);
-            t.setSingleLine(true);
-            t.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            t.setGravity(Gravity.CENTER);
+            t.setTextSize(11);
+            t.setMaxLines(2);
+            t.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
             t.setTextColor(Ui.color(c, danger ? R.color.bad : R.color.text_secondary));
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            tp.topMargin = Ui.dp(c, 4);
+            tp.topMargin = Ui.dp(c, 6);
             col.addView(t, tp);
 
             Ui.press(c, col);
@@ -177,13 +175,10 @@ final class SelectionSheet {
                         h.onMove();
                         break;
                     case 3:
-                        h.onCompress();
-                        break;
-                    case 4:
-                        h.onDetails();
+                        h.onDelete();
                         break;
                     default:
-                        h.onDelete();
+                        h.onMore();
                         break;
                 }
             });
@@ -192,24 +187,9 @@ final class SelectionSheet {
         }
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        ap.topMargin = Ui.dp(c, 12);
+        ap.topMargin = Ui.dp(c, 14);
+        ap.bottomMargin = Ui.dp(c, 2);
         panel.addView(actions, ap);
-
-        TextView more = new TextView(c);
-        more.setText(R.string.more);
-        more.setTextSize(12);
-        more.setTypeface(Typeface.DEFAULT_BOLD);
-        more.setGravity(Gravity.CENTER);
-        more.setTextColor(Ui.color(c, R.color.accent_text));
-        more.setPadding(Ui.dp(c, 12), Ui.dp(c, 10), Ui.dp(c, 12), Ui.dp(c, 2));
-        more.setClickable(true);
-        Ui.press(c, more);
-        more.setOnClickListener(v -> {
-            if (ref[0] != null) ref[0].dismiss();
-            h.onMore();
-        });
-        panel.addView(more, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
 
         final Runnable refresh = () -> {
             final List<File> files = h.files();

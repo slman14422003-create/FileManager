@@ -7,6 +7,7 @@ import android.graphics.Outline;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.os.PowerManager;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,6 +21,7 @@ import android.widget.ScrollView;
 
 import androidx.core.widget.NestedScrollView;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +38,8 @@ final class Blur {
     private static final String SPEC = "glass:";
 
     static final int ALPHA_BAR = 0xB4;
+    static final int ALPHA_HEADER = 0xF2;
+    static final float MAX_RADIUS = 14f;
     static final int ALPHA_CAPSULE = 0x96;
     static final int ALPHA_PANEL = 0xDC;
 
@@ -44,7 +48,9 @@ final class Blur {
 
     private static final class State {
         BlurTarget target;
-        BlurView top;
+        View top;
+        View divider;
+        boolean divided;
         LinearLayout bottom;
         final List<View> scrollers = new ArrayList<>();
         int tint;
@@ -54,15 +60,25 @@ final class Blur {
 
     // ------------------------------------------------------------------ switch
 
-    /** Live glass is on everywhere except when reduced motion is on (then every bar is a solid surface). */
+    /** Live glass is off with reduced motion, on low-RAM devices and while battery saver is on (bars are then solid). */
     static boolean enabled(Context c) {
-        return !Store.reduceMotion(c.getApplicationContext()) && !weakDevice(c);
+        Context app = c.getApplicationContext();
+        return !Store.reduceMotion(app) && !weakDevice(app) && !powerSaving(app);
     }
 
     private static boolean weakDevice(Context c) {
         try {
             ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
-            return am != null && am.isLowRamDevice() && Build.VERSION.SDK_INT < Build.VERSION_CODES.S;
+            return am != null && am.isLowRamDevice();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static boolean powerSaving(Context c) {
+        try {
+            PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isPowerSaveMode();
         } catch (Throwable t) {
             return false;
         }
@@ -164,20 +180,23 @@ final class Blur {
         host.addView(target, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
-        BlurView topGlass = null;
+        View topGlass = null;
+        View divider = null;
         if (!tops.isEmpty()) {
             LinearLayout topCol = new LinearLayout(a);
             topCol.setOrientation(LinearLayout.VERTICAL);
             for (View v : tops) topCol.addView(v);
-            View line = new View(a);
-            line.setBackgroundColor(Ui.color(a, R.color.stroke_soft));
-            topCol.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    Math.max(1, Ui.dp(a, 1) / 2)));
-            topGlass = new BlurView(a);
-            topGlass.setTag(R.id.tag_glass_spec, SPEC + "0:" + ALPHA_BAR);
-            topGlass.addView(topCol, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+            divider = new View(a);
+            divider.setBackgroundColor(Ui.color(a, R.color.stroke_soft));
+            divider.setAlpha(0f);
+            topCol.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    Math.max(1, Ui.dp(a, 1))));
+            FrameLayout header = new FrameLayout(a);
+            header.setBackgroundColor((Ui.color(a, R.color.surface) & 0x00FFFFFF) | (ALPHA_HEADER << 24));
+            header.addView(topCol, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
-            host.addView(topGlass, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+            topGlass = header;
+            host.addView(header, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
         }
 
@@ -191,6 +210,7 @@ final class Blur {
 
         st.target = target;
         st.top = topGlass;
+        st.divider = divider;
         st.bottom = bottom;
         collect(main, st.scrollers, 0);
         if (st.scrollers.isEmpty()) st.scrollers.add(main);
@@ -199,19 +219,64 @@ final class Blur {
                     v.getPaddingBottom()});
             if (v instanceof ViewGroup) ((ViewGroup) v).setClipToPadding(false);
         }
+        watchDivider(st);
         View.OnLayoutChangeListener l = (v, x1, y1, x2, y2, x3, y3, x4, y4) -> v.post(() -> applyPadding(st));
         if (topGlass != null) topGlass.addOnLayoutChangeListener(l);
         bottom.addOnLayoutChangeListener(l);
     }
 
+    /** The header divider fades in once any scroller of the screen has moved away from its top. */
+    private static void watchDivider(final State st) {
+        if (st.divider == null) return;
+        final Runnable check = () -> {
+            boolean moved = false;
+            for (View v : st.scrollers) {
+                if (v.canScrollVertically(-1)) {
+                    moved = true;
+                    break;
+                }
+            }
+            if (moved == st.divided) return;
+            st.divided = moved;
+            st.divider.animate().cancel();
+            st.divider.animate().alpha(moved ? 1f : 0f).setDuration(Motion.FAST).start();
+        };
+        for (View v : st.scrollers) {
+            if (v instanceof RecyclerView) {
+                ((RecyclerView) v).addOnScrollListener(new RecyclerView.OnScrollListener() {
+                    @Override
+                    public void onScrolled(RecyclerView rv, int dx, int dy) {
+                        check.run();
+                    }
+                });
+            }
+        }
+        st.target.getViewTreeObserver().addOnScrollChangedListener(check::run);
+    }
+
     private static void collect(View v, List<View> out, int depth) {
-        if (v instanceof ScrollView || v instanceof AbsListView || v instanceof NestedScrollView) {
+        if (v instanceof ScrollView || v instanceof AbsListView || v instanceof RecyclerView || v instanceof NestedScrollView) {
             out.add(v);
             return;
         }
         if (depth > 4 || !(v instanceof ViewGroup)) return;
         ViewGroup g = (ViewGroup) v;
         for (int i = 0; i < g.getChildCount(); i++) collect(g.getChildAt(i), out, depth + 1);
+    }
+
+    /** True when the bottom bars float over the content (the glass overlay exists) instead of sitting in the column. */
+    static boolean floating(Activity a, View bar) {
+        State s = state(a);
+        return s != null && s.bottom != null && bar.getParent() == s.bottom;
+    }
+
+    /** The screen pads its own scroll content for the nav bar ({@code own}), so the overlay stops adding its share. */
+    static void ownBottomPadding(Activity a, boolean own) {
+        State s = state(a);
+        if (s == null) return;
+        for (View v : s.scrollers) v.setTag(R.id.tag_nav_own, own ? Boolean.TRUE : null);
+        s.appliedTop = -1;
+        applyPadding(s);
     }
 
     /** Lets the content scroll under the glass but start (and end) clear of it. */
@@ -225,7 +290,8 @@ final class Blur {
             Object o = v.getTag(R.id.tag_pad);
             if (!(o instanceof int[])) continue;
             int[] b = (int[]) o;
-            v.setPadding(b[0], b[1] + top, b[2], b[3] + bottom);
+            int own = v.getTag(R.id.tag_nav_own) != null ? 0 : bottom;   // the screen pads its own content for the nav bar
+            v.setPadding(b[0], b[1] + top, b[2], b[3] + own);
         }
     }
 
@@ -276,7 +342,7 @@ final class Blur {
             boolean modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
             // BlurView 3: radius 10 at scale 3 looks like radius 30 at scale 1 but blurs a 9x smaller snapshot
             v.setupWith(st.target, modern ? 3f : 6f, false)
-                    .setBlurRadius(modern ? 10f : 5f)
+                    .setBlurRadius(Math.min(MAX_RADIUS, modern ? 10f : 5f))
                     .setOverlayColor(overlay);
             if (r > 0) v.setBackground(edge(a, r));
         } else {
@@ -330,7 +396,7 @@ final class Blur {
         try {
             w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
             WindowManager.LayoutParams lp = w.getAttributes();
-            lp.setBlurBehindRadius(Ui.dp(c, strong ? 26 : 18));
+            lp.setBlurBehindRadius(Ui.dp(c, strong ? 14 : 10));
             w.setAttributes(lp);
         } catch (Throwable ignored) {
         }

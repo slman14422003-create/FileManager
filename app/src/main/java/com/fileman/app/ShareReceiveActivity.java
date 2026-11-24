@@ -15,7 +15,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -185,7 +184,7 @@ public class ShareReceiveActivity extends BaseActivity {
 
     @Override
     protected void onTapPeer() {
-        Toast.makeText(this, R.string.tap_peer_idle, Toast.LENGTH_LONG).show();
+        Flash.auto(this, R.string.tap_peer_idle);
     }
 
     @Override
@@ -230,7 +229,7 @@ public class ShareReceiveActivity extends BaseActivity {
         new Dlg(this).setTitle(R.string.sh_manual).setView(Ui.block(this, e))
                 .setPositiveButton(R.string.sh_connect, (d, w) -> {
                     ShareLink l = ShareLink.parse(e.getText().toString());
-                    if (l == null) Toast.makeText(this, R.string.sh_bad_code, Toast.LENGTH_SHORT).show();
+                    if (l == null) Flash.auto(this, R.string.sh_bad_code);
                     else connect(l);
                 })
                 .setNegativeButton(R.string.cancel, null)
@@ -251,7 +250,7 @@ public class ShareReceiveActivity extends BaseActivity {
                 afterPerm = () -> {
                     if (checkSelfPermission(p[0]) == PackageManager.PERMISSION_GRANTED) connect(l);
                     else {
-                        Toast.makeText(this, R.string.sh_perm_denied, Toast.LENGTH_LONG).show();
+                        Flash.auto(this, R.string.sh_perm_denied);
                         showStart();
                     }
                 };
@@ -347,7 +346,7 @@ public class ShareReceiveActivity extends BaseActivity {
             @Override
             public void lost() {
                 if (destroyed) return;
-                Toast.makeText(ShareReceiveActivity.this, R.string.sh_net_lost, Toast.LENGTH_LONG).show();
+                Flash.auto(ShareReceiveActivity.this, R.string.sh_net_lost);
             }
         });
     }
@@ -522,7 +521,7 @@ public class ShareReceiveActivity extends BaseActivity {
             content.addView(list);
         }
         if (folders.size() + files.size() > MAX_ROWS) {
-            content.addView(Ui.footer(this, getString(R.string.sh_more_rows, MAX_ROWS)));
+            content.addView(Ui.footer(this, getResources().getQuantityString(R.plurals.sh_more_rows, (int) (MAX_ROWS), MAX_ROWS)));
         }
 
         content.addView(button(R.string.sh_download, true, v -> askStart()));
@@ -564,7 +563,7 @@ public class ShareReceiveActivity extends BaseActivity {
                 if (destroyed) return;
                 loading.setVisibility(View.INVISIBLE);
                 if (fl == null) {
-                    Toast.makeText(this, R.string.sh_unreachable, Toast.LENGTH_SHORT).show();
+                    Flash.auto(this, R.string.sh_unreachable);
                     return;
                 }
                 Set<Integer> old = new HashSet<>();
@@ -581,7 +580,7 @@ public class ShareReceiveActivity extends BaseActivity {
 
     private void askStart() {
         if (selected.isEmpty()) {
-            Toast.makeText(this, R.string.sh_nothing_selected, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.sh_nothing_selected);
             return;
         }
         if (!Perms.hasAllFiles(this)) {
@@ -752,7 +751,7 @@ public class ShareReceiveActivity extends BaseActivity {
         content.addView(button(R.string.ok, false, v -> finish()));
         if (Notifs.allowed(this)) {
             try {
-                Notifs.installResult(this, getString(R.string.sh_title), getString(R.string.sh_notif_done, dl.filesDone.get()), !bad);
+                Notifs.installResult(this, getString(R.string.sh_title), getResources().getQuantityString(R.plurals.sh_notif_done, (int) (dl.filesDone.get()), dl.filesDone.get()), !bad);
             } catch (Throwable ignored) {
             }
         }
@@ -771,17 +770,17 @@ public class ShareReceiveActivity extends BaseActivity {
             else if (f.isDirectory()) collect(f, f.getName() + "/", out, 0);
         }
         if (out.isEmpty()) {
-            Toast.makeText(this, R.string.sh_nothing_found, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.sh_nothing_found);
             return;
         }
         up = new ShareUpload(this, client, out);
         up.start(ShareActivity.streams(this), () -> ui.post(() -> {
             if (destroyed || up == null) return;
-            Toast.makeText(this, getString(R.string.sh_upload_done, up.filesDone.get()), Toast.LENGTH_LONG).show();
+            Flash.auto(this, R.plurals.sh_upload_done, getResources().getQuantityString(R.plurals.sh_upload_done, (int) (up.filesDone.get()), up.filesDone.get()));
             if (stage == 2 && upLine != null) upLine.setText(upText());
         }));
         ui.postDelayed(upTick, 500);
-        Toast.makeText(this, getString(R.string.sh_upload_started, out.size()), Toast.LENGTH_SHORT).show();
+        Flash.auto(this, R.plurals.sh_upload_started, getResources().getQuantityString(R.plurals.sh_upload_started, (int) (out.size()), out.size()));
     }
 
     private final Runnable upTick = new Runnable() {

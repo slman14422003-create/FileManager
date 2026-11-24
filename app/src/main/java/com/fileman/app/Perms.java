@@ -258,7 +258,7 @@ public final class Perms {
             return;
         }
         if (!Safe.mayExpose(a, apk)) {
-            android.widget.Toast.makeText(a, R.string.fm_private_blocked, android.widget.Toast.LENGTH_LONG).show();
+            Flash.auto(a, R.string.fm_private_blocked);
             return;
         }
         try {
@@ -268,7 +268,7 @@ public final class Perms {
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             a.startActivity(i);
         } catch (Exception e) {
-            android.widget.Toast.makeText(a, R.string.install_failed, android.widget.Toast.LENGTH_LONG).show();
+            Flash.auto(a, R.string.install_failed);
         }
     }
 
@@ -349,7 +349,7 @@ public final class Perms {
         try {
             a.startActivity(probeIntent(a, mime, ext));
         } catch (Exception e) {
-            android.widget.Toast.makeText(a, R.string.fm_no_app, android.widget.Toast.LENGTH_SHORT).show();
+            Flash.auto(a, R.string.fm_no_app);
         }
     }
 
@@ -399,7 +399,7 @@ public final class Perms {
         try {
             a.startActivityForResult(pickerProbe(action), 4023);
         } catch (Exception e) {
-            android.widget.Toast.makeText(a, R.string.fm_no_app, android.widget.Toast.LENGTH_SHORT).show();
+            Flash.auto(a, R.string.fm_no_app);
         }
     }
 

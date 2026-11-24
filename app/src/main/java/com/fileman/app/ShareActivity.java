@@ -15,7 +15,6 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.io.File;
 
@@ -219,7 +218,7 @@ public class ShareActivity extends BaseActivity {
             return;
         }
         if (!TapShare.supported(c)) {
-            Toast.makeText(c, R.string.tap_unsupported, Toast.LENGTH_LONG).show();
+            Flash.auto(c, R.string.tap_unsupported);
             tap.onChange(null);
             tap.setChecked(false);
             tap.onChange((b, v) -> tapToggled(tap, v));

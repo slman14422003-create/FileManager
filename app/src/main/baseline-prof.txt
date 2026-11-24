@@ -85,3 +85,9 @@ HSPLcom/fileman/app/ImageViewActivity$**;->**(**)**
 Lcom/fileman/app/ImageViewActivity;
 HSPLandroidx/appcompat/widget/**->**(**)**
 HSPLandroidx/core/view/**->**(**)**
+HSPLcom/fileman/app/Blur;->**(**)**
+HSPLcom/fileman/app/Blur$**;->**(**)**
+Lcom/fileman/app/Blur;
+HSPLcom/fileman/app/FileAdapter;->**(**)**
+HSPLcom/fileman/app/FileAdapter$**;->**(**)**
+Lcom/fileman/app/FileAdapter;

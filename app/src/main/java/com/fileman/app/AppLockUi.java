@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.Toast;
 
 /** The "App lock" sheet of the settings screen: turn it on or off, change the password, fingerprint, delay. */
 final class AppLockUi {
@@ -75,7 +74,7 @@ final class AppLockUi {
                     boolean good = AppLock.verify(a, pw);
                     Pass.wipe(pw);
                     if (good) ok.run();
-                    else Toast.makeText(a, R.string.lk_wrong, Toast.LENGTH_SHORT).show();
+                    else Flash.auto(a, R.string.lk_wrong);
                 })
                 .setNegativeButton(R.string.cancel, null).show();
     }

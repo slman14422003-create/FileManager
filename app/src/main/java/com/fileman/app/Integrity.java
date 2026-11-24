@@ -9,7 +9,6 @@ import android.os.Build;
 import android.os.Debug;
 import android.os.Handler;
 import android.os.Looper;
-import android.widget.Toast;
 
 import java.security.MessageDigest;
 import java.util.Locale;
@@ -57,7 +56,7 @@ final class Integrity {
     /** Tells the person why, then ends the process. */
     static void reject(final Context c) {
         Handler h = new Handler(Looper.getMainLooper());
-        h.post(() -> Toast.makeText(c, R.string.integrity_fail, Toast.LENGTH_LONG).show());
+        h.post(() -> Flash.auto(c, R.string.integrity_fail));
         h.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 2500);
     }
 }

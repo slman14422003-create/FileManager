@@ -126,6 +126,10 @@ public abstract class BaseActivity extends AppCompatActivity {
         }
         if (shell != null && shell.getVisibility() != android.view.View.VISIBLE) shell.setVisibility(android.view.View.VISIBLE);
         syncBack();
+        try {
+            AiSheet.syncVault(this);
+        } catch (Throwable ignored) {
+        }
         if (tapSession == null && tapMode() != TapShare.OFF) {
             tapSession = new TapShare.Session(this, new TapShare.Listener() {
                 @Override

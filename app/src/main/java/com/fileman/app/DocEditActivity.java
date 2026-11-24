@@ -21,7 +21,6 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -107,7 +106,7 @@ public class DocEditActivity extends BaseActivity {
         String path = getIntent().getStringExtra("path");
         file = path == null ? null : new File(path);
         if (file == null || !file.isFile()) {
-            Toast.makeText(this, R.string.fm_cannot_open, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_cannot_open);
             finish();
             return;
         }
@@ -199,7 +198,7 @@ public class DocEditActivity extends BaseActivity {
             } catch (Throwable t) {
                 ui.post(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    Toast.makeText(this, R.string.v_doc_failed, Toast.LENGTH_LONG).show();
+                    Flash.auto(this, R.string.v_doc_failed);
                     finish();
                 });
             }
@@ -302,7 +301,10 @@ public class DocEditActivity extends BaseActivity {
         public void copyText(String text) {
             ui.post(() -> {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("text", text));
+                if (cm != null) {
+                    cm.setPrimaryClip(ClipData.newPlainText("text", text));
+                    Flash.ok(DocEditActivity.this, R.string.copied);
+                }
             });
         }
 
@@ -341,7 +343,7 @@ public class DocEditActivity extends BaseActivity {
 
         @JavascriptInterface
         public void toast(String s) {
-            ui.post(() -> Toast.makeText(DocEditActivity.this, s, Toast.LENGTH_SHORT).show());
+            ui.post(() -> Flash.auto(DocEditActivity.this, s));
         }
 
         @JavascriptInterface
@@ -381,7 +383,7 @@ public class DocEditActivity extends BaseActivity {
                         + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
                 ui.post(() -> js("window.onImagePicked && window.onImagePicked('" + data + "')"));
             } catch (Throwable t) {
-                ui.post(() -> Toast.makeText(this, R.string.v_doc_failed, Toast.LENGTH_SHORT).show());
+                ui.post(() -> Flash.auto(this, R.string.v_doc_failed));
             }
         });
     }
@@ -430,7 +432,7 @@ public class DocEditActivity extends BaseActivity {
                     updateSubtitle();
                     if (!auto || !errShown) {
                         errShown = true;
-                        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                        Flash.auto(this, msg);
                     }
                 });
                 return;
@@ -469,7 +471,7 @@ public class DocEditActivity extends BaseActivity {
                 updateSubtitle();
                 if (!errShown) {
                     errShown = true;
-                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                    Flash.auto(this, msg);
                 }
             });
         } finally {
@@ -511,7 +513,7 @@ public class DocEditActivity extends BaseActivity {
                 //noinspection ResultOfMethodCallIgnored
                 out.delete();
                 ui.post(() -> {
-                    Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
+                    Flash.ok(this, R.string.saved);
                     Fx.done(web);
                     markClean();
                     updateSubtitle();
@@ -520,7 +522,7 @@ public class DocEditActivity extends BaseActivity {
             } catch (Throwable t) {
                 final int msg = SafeWrite.describe(t);
                 ui.post(() -> {
-                    if (msg != R.string.fm_save_failed) Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                    if (msg != R.string.fm_save_failed) Flash.auto(this, msg);
                     saveCopy(out, then);
                 });
             }
@@ -543,13 +545,13 @@ public class DocEditActivity extends BaseActivity {
                 out.delete();
                 final File saved = target;
                 ui.post(() -> {
-                    Toast.makeText(this, getString(R.string.de_saved_as, saved.getName()), Toast.LENGTH_LONG).show();
+                    Flash.auto(this, R.string.de_saved_as, getString(R.string.de_saved_as, saved.getName()));
                     markClean();
                     if (then != null) then.run();
                 });
             } catch (Throwable t) {
                 final int msg = SafeWrite.describe(t) == R.string.fm_save_failed ? R.string.de_save_failed : SafeWrite.describe(t);
-                ui.post(() -> Toast.makeText(this, msg, Toast.LENGTH_SHORT).show());
+                ui.post(() -> Flash.auto(this, msg));
             }
         });
     }

@@ -47,6 +47,19 @@ public class Dlg extends AlertDialog.Builder {
     private int iconRes;
     private DialogInterface.OnClickListener itemListener;
     private CharSequence positiveText, negativeText, neutralText;
+    private DialogInterface.OnClickListener positiveListener;
+    private Check guard;
+
+    /** Input check run before the positive button acts: returns a string resource describing the problem, or 0 when valid. */
+    public interface Check {
+        int error();
+    }
+
+    /** Keeps the dialog open on invalid input: shows a Flash error and shakes the dialog instead of closing it. */
+    public Dlg validate(Check c) {
+        guard = c;
+        return this;
+    }
 
     public Dlg(Context context) {
         super(context);
@@ -103,7 +116,25 @@ public class Dlg extends AlertDialog.Builder {
         }
         final boolean center = centered;
         Blur.dialogWindow(d.getWindow(), getContext(), true);
-        d.setOnShowListener(dialog -> style(d, sheet, center));
+        final Check g = guard;
+        final DialogInterface.OnClickListener pl = positiveListener;
+        d.setOnShowListener(dialog -> {
+            style(d, sheet, center);
+            if (g == null) return;
+            final Button pos = d.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (pos == null) return;
+            pos.setOnClickListener(v -> {
+                int e = g.error();
+                if (e != 0) {
+                    Flash.err(d.getContext(), e);
+                    View panel = d.findViewById(androidx.appcompat.R.id.parentPanel);
+                    Flash.shake(panel != null ? panel : (d.getWindow() != null ? d.getWindow().getDecorView() : null));
+                    return;
+                }
+                if (pl != null) pl.onClick(d, AlertDialog.BUTTON_POSITIVE);
+                d.dismiss();
+            });
+        });
         return d;
     }
 
@@ -173,7 +204,7 @@ public class Dlg extends AlertDialog.Builder {
     /** The floating glass card every sheet and dialog sits in (same look as the selection sheet). */
     private static GradientDrawable glass(Context c) {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(Blur.surface(c, Ui.color(c, R.color.surface), 0xE6));
+        g.setColor(Blur.surface(c, Ui.color(c, R.color.surface), 0xE0));
         g.setCornerRadius(Ui.dp(c, 26));
         return g;
     }
@@ -516,6 +547,7 @@ public class Dlg extends AlertDialog.Builder {
     public Dlg setPositiveButton(int textId, DialogInterface.OnClickListener l) {
         hasButton = true;
         positiveText = getContext().getString(textId);
+        positiveListener = l;
         super.setPositiveButton(textId, l);
         return this;
     }
@@ -524,6 +556,7 @@ public class Dlg extends AlertDialog.Builder {
     public Dlg setPositiveButton(CharSequence text, DialogInterface.OnClickListener l) {
         hasButton = true;
         positiveText = text;
+        positiveListener = l;
         super.setPositiveButton(text, l);
         return this;
     }
@@ -726,6 +759,7 @@ public class Dlg extends AlertDialog.Builder {
             ((LinearLayout) parentPanel).addView(gripBox(c), 0, gp);
         }
         focusSingleField(d);
+        styleFields(d);
         View tt = d.findViewById(androidx.appcompat.R.id.title_template);
         if (tt != null) {
             tt.setPadding(0, 0, 0, 0);
@@ -814,8 +848,8 @@ public class Dlg extends AlertDialog.Builder {
             b.setAllCaps(false);
             b.setTypeface(Typeface.DEFAULT_BOLD);
             b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
-            b.setMinHeight(Ui.dp(c, 46));
-            b.setMinimumHeight(Ui.dp(c, 46));
+            b.setMinHeight(Ui.dp(c, 48));
+            b.setMinimumHeight(Ui.dp(c, 48));
             b.setMinWidth(0);
             b.setMinimumWidth(0);
             b.setPadding(Ui.dp(c, 14), 0, Ui.dp(c, 14), 0);
@@ -833,7 +867,7 @@ public class Dlg extends AlertDialog.Builder {
             if (lp instanceof LinearLayout.LayoutParams) {
                 LinearLayout.LayoutParams m = (LinearLayout.LayoutParams) lp;
                 m.width = row ? 0 : ViewGroup.LayoutParams.MATCH_PARENT;
-                m.height = Ui.dp(c, 46);
+                m.height = Ui.dp(c, 48);
                 m.weight = row ? 1f : 0f;
                 if (row) m.setMargins(Ui.dp(c, 4), 0, Ui.dp(c, 4), 0);
                 else m.setMargins(0, i == 0 ? 0 : Ui.dp(c, 8), 0, 0);
@@ -848,6 +882,27 @@ public class Dlg extends AlertDialog.Builder {
         } else if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) collectEdits(g.getChildAt(i), out);
+        }
+    }
+
+    /** Input fields inside a dialog get the panel's field look: R.color.field, 14dp corners, no stroke. */
+    private static void styleFields(AlertDialog d) {
+        View custom = d.findViewById(androidx.appcompat.R.id.custom);
+        if (custom == null) return;
+        Context c = d.getContext();
+        List<EditText> edits = new ArrayList<>();
+        collectEdits(custom, edits);
+        for (EditText e : edits) {
+            android.graphics.drawable.Drawable[] cd = e.getCompoundDrawablesRelative();
+            if (cd[0] != null || cd[2] != null) continue;
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(Ui.color(c, R.color.field));
+            g.setCornerRadius(Ui.dp(c, 14));
+            e.setBackground(g);
+            e.setTextColor(Ui.color(c, R.color.text_primary));
+            e.setHintTextColor(Ui.color(c, R.color.text_hint));
+            e.setMinHeight(Ui.dp(c, 52));
+            e.setPaddingRelative(Ui.dp(c, 16), Ui.dp(c, 13), Ui.dp(c, 16), Ui.dp(c, 13));
         }
     }
 

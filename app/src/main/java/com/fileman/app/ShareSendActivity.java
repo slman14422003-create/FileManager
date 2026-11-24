@@ -32,7 +32,6 @@ import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -219,7 +218,7 @@ public class ShareSendActivity extends BaseActivity {
         @Override
         public void run() {
             if (scanCard == null || scanCard.getVisibility() != View.VISIBLE || destroyed) return;
-            scanCount.setText(getString(R.string.sx3_found, scanFound));
+            scanCount.setText(getResources().getQuantityString(R.plurals.sx3_found, (int) (scanFound), scanFound));
             ui.postDelayed(this, 250);
         }
     };
@@ -230,7 +229,7 @@ public class ShareSendActivity extends BaseActivity {
         scanFound = 0;
         if (scanCard != null) {
             scanText.setText(getString(R.string.sx3_scanning, label));
-            scanCount.setText(getString(R.string.sx3_found, 0));
+            scanCount.setText(getResources().getQuantityString(R.plurals.sx3_found, (int) (0), 0));
             scanCard.setVisibility(View.VISIBLE);
             ui.removeCallbacks(scanTick);
             ui.postDelayed(scanTick, 250);
@@ -319,7 +318,7 @@ public class ShareSendActivity extends BaseActivity {
             list.setOrientation(LinearLayout.VERTICAL);
             for (final Group g : groups) {
                 list.addView(Ui.rowView(this, list, new Row(R.drawable.ic_check_circle, false, g.label,
-                        getString(R.string.sh_group_sub, g.items.size(), Fmt.size(g.size)), false, true)
+                        getResources().getQuantityString(R.plurals.sh_group_sub, (int) (g.items.size()), g.items.size(), Fmt.size(g.size)), false, true)
                         .tint(Ui.color(this, R.color.ok)), v -> {
                     groups.remove(g);
                     showCompose();
@@ -328,7 +327,7 @@ public class ShareSendActivity extends BaseActivity {
             Ui.group(this, list);
             content.addView(list);
             content.addView(Ui.footer(this, getString(R.string.sh_tap_remove)));
-            content.addView(Ui.body(this, getString(R.string.sh_summary, totalCount(), Fmt.size(totalSize())), 15, R.color.text_primary));
+            content.addView(Ui.body(this, getResources().getQuantityString(R.plurals.sh_summary, (int) (totalCount()), totalCount(), Fmt.size(totalSize())), 15, R.color.text_primary));
             content.addView(button(R.string.sx_next, true, v -> askMethod()));
         }
 
@@ -423,7 +422,7 @@ public class ShareSendActivity extends BaseActivity {
     private void commit(String label, List<ShareItem> items) {
         if (scanCancel && !items.isEmpty()) scanCancel = false;
         if (items.isEmpty()) {
-            Toast.makeText(this, R.string.sh_nothing_found, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.sh_nothing_found);
             return;
         }
         Group g = new Group();
@@ -443,7 +442,7 @@ public class ShareSendActivity extends BaseActivity {
         for (ShareItem i : items) g.size += Math.max(0, i.size);
         if (live && server != null) {
             server.addItems(items);
-            Toast.makeText(this, getString(R.string.sh_added_live, items.size()), Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.plurals.sh_added_live, getResources().getQuantityString(R.plurals.sh_added_live, (int) (items.size()), items.size()));
             return;
         }
         groups.add(g);
@@ -466,7 +465,7 @@ public class ShareSendActivity extends BaseActivity {
                     if (label.isEmpty()) label = f.getName();
                 }
             }
-            final String fl = paths.size() > 1 && !dirMode ? getString(R.string.sh_n_files, paths.size()) : label;
+            final String fl = paths.size() > 1 && !dirMode ? getResources().getQuantityString(R.plurals.sh_n_files, (int) (paths.size()), paths.size()) : label;
             ui.post(() -> {
                 if (destroyed) return;
                 scanEnd();
@@ -519,7 +518,7 @@ public class ShareSendActivity extends BaseActivity {
         if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
             afterPerm = () -> {
                 if (checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) pickContacts();
-                else Toast.makeText(this, R.string.sx_c_perm, Toast.LENGTH_LONG).show();
+                else Flash.auto(this, R.string.sx_c_perm);
             };
             permLauncher.launch(new String[]{Manifest.permission.READ_CONTACTS});
             return;
@@ -537,7 +536,7 @@ public class ShareSendActivity extends BaseActivity {
 
     private void showContactDialog(final List<ShareContacts.Person> all) {
         if (all.isEmpty()) {
-            Toast.makeText(this, R.string.sx_c_empty, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.sx_c_empty);
             return;
         }
         final Set<String> chosen = new HashSet<>();
@@ -724,7 +723,7 @@ public class ShareSendActivity extends BaseActivity {
 
     private void showAppDialog(final List<String[]> apps) {
         if (apps.isEmpty()) {
-            Toast.makeText(this, R.string.sh_nothing_found, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.sh_nothing_found);
             return;
         }
         final Set<String> chosen = new HashSet<>();
@@ -876,7 +875,7 @@ public class ShareSendActivity extends BaseActivity {
 
     private void askMethod() {
         if (groups.isEmpty()) {
-            Toast.makeText(this, R.string.sh_need_items, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.sh_need_items);
             return;
         }
         if (quickFirst) {
@@ -928,7 +927,7 @@ public class ShareSendActivity extends BaseActivity {
         if (checkSelfPermission(perms[0]) != PackageManager.PERMISSION_GRANTED) {
             afterPerm = () -> {
                 if (checkSelfPermission(perms[0]) == PackageManager.PERMISSION_GRANTED) again.run();
-                else Toast.makeText(this, R.string.sh_perm_denied, Toast.LENGTH_LONG).show();
+                else Flash.auto(this, R.string.sh_perm_denied);
             };
             permLauncher.launch(perms);
             return false;
@@ -1095,7 +1094,7 @@ public class ShareSendActivity extends BaseActivity {
 
     private void shareViaSystem(final boolean quick) {
         if (totalCount() > 250) {
-            Toast.makeText(this, R.string.sx_sys_many, Toast.LENGTH_LONG).show();
+            Flash.auto(this, R.string.sx_sys_many);
             return;
         }
         ArrayList<Uri> uris = new ArrayList<>();
@@ -1111,7 +1110,7 @@ public class ShareSendActivity extends BaseActivity {
             }
         }
         if (uris.isEmpty() || first == null) {
-            Toast.makeText(this, R.string.sx_sys_none, Toast.LENGTH_LONG).show();
+            Flash.auto(this, R.string.sx_sys_none);
             return;
         }
         try {
@@ -1135,11 +1134,11 @@ public class ShareSendActivity extends BaseActivity {
             in.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             if (quick) {
                 if (QuickShare.launch(this, in)) return;
-                Toast.makeText(this, R.string.sx_quick_missing, Toast.LENGTH_LONG).show();
+                Flash.auto(this, R.string.sx_quick_missing);
             }
             startActivity(Intent.createChooser(in, getString(R.string.share)));
         } catch (Exception e) {
-            Toast.makeText(this, R.string.fm_no_app, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_no_app);
         }
     }
 
@@ -1168,7 +1167,7 @@ public class ShareSendActivity extends BaseActivity {
             getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             return true;
         } catch (Throwable e) {
-            Toast.makeText(this, R.string.sh_server_fail, Toast.LENGTH_LONG).show();
+            Flash.auto(this, R.string.sh_server_fail);
             stopAll();
             return false;
         }
@@ -1314,7 +1313,7 @@ public class ShareSendActivity extends BaseActivity {
         try {
             android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("fmshare", link.encode()));
-            Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
+            Flash.ok(this, R.string.copied);
         } catch (Throwable ignored) {
         }
     }

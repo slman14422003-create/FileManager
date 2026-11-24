@@ -280,7 +280,7 @@ public class SharePickActivity extends BaseActivity {
             @Override
             public void run() {
                 if (destroyed || spinner.getVisibility() != View.VISIBLE) return;
-                subtitleView.setText(getString(R.string.sp_found, found));
+                subtitleView.setText(getResources().getQuantityString(R.plurals.sp_found, (int) (found), found));
                 ui.postDelayed(this, 250);
             }
         };
@@ -294,7 +294,7 @@ public class SharePickActivity extends BaseActivity {
                 items.addAll(out);
                 for (Item it : out) byPath.put(it.path, it);
                 spinner.setVisibility(View.GONE);
-                subtitleView.setText(getString(R.string.sp_found, items.size()));
+                subtitleView.setText(getResources().getQuantityString(R.plurals.sp_found, (int) (items.size()), items.size()));
                 emptyView.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
                 adapter.notifyDataSetChanged();
                 updateBar(false);
@@ -383,7 +383,7 @@ public class SharePickActivity extends BaseActivity {
                 h.fill.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(240)
                         .setInterpolator(new OvershootInterpolator(3f)).start();
             } else {
-                h.fill.animate().alpha(0f).scaleX(0.3f).scaleY(0.3f).setDuration(150).start();
+                h.fill.animate().alpha(0f).scaleX(0.3f).scaleY(0.3f).setDuration(Motion.FAST).start();
             }
         } else {
             h.fill.setAlpha(on ? 1f : 0f);

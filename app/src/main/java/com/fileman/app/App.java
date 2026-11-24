@@ -2,6 +2,7 @@ package com.fileman.app;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.Context;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -24,6 +25,7 @@ public class App extends Application {
     private static final List<Activity> OPEN = new ArrayList<>();
     private static Activity resumed;
     private static boolean guardStarted;
+    private boolean volumesWatched;
     private final Handler main = new Handler(Looper.getMainLooper());
     private int started;
     private final Runnable closeVault = () -> {
@@ -44,12 +46,22 @@ public class App extends Application {
             Integrity.reject(this);
             return;
         }
+        if (BuildConfig.DEBUG) {
+            android.os.StrictMode.setThreadPolicy(new android.os.StrictMode.ThreadPolicy.Builder()
+                    .detectAll().penaltyLog().build());
+            android.os.StrictMode.setVmPolicy(new android.os.StrictMode.VmPolicy.Builder()
+                    .detectAll().penaltyLog().build());
+        }
         CrashLog.install(this);
         Lang.init(this);
         Appearance.applyMode(this);
-        Wipe.resume(this);
-        Vault.watch(this);
-        Remote.schedule(this);
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            Vault.watch(app);
+            Wipe.resume(app);
+            Remote.schedule(app);
+            Vault.clearTemps(app);
+        }, "app-init").start();
         android.content.BroadcastReceiver screenOff = new android.content.BroadcastReceiver() {
             @Override
             public void onReceive(android.content.Context c, android.content.Intent i) {
@@ -59,12 +71,6 @@ public class App extends Application {
         android.content.IntentFilter off = new android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenOff, off, android.content.Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(screenOff, off);
-        new Thread(() -> Vault.clearTemps(getApplicationContext()), "vault-clean").start();
-        // a drive plugged in while one of the main screens is open: ask what to do with it
-        Volumes.watch(this, () -> main.postDelayed(() -> {
-            Activity a = resumed;
-            if (a instanceof HomeActivity || a instanceof FileManagerActivity) UsbPrompt.check(a);
-        }, 1200));
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity a, Bundle b) {
@@ -116,6 +122,14 @@ public class App extends Application {
             public void onActivityResumed(final Activity a) {
                 resumed = a;
                 secureIfProtected(a);
+                if (!volumesWatched) {
+                    volumesWatched = true;
+                    // a drive plugged in while one of the main screens is open: ask what to do with it
+                    Volumes.watch(App.this, () -> main.postDelayed(() -> {
+                        Activity r = resumed;
+                        if (r instanceof HomeActivity || r instanceof FileManagerActivity) UsbPrompt.check(r);
+                    }, 1200));
+                }
                 if (!guardStarted) {
                     guardStarted = true;
                     GuardService.ensure(a);

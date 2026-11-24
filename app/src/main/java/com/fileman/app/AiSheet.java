@@ -25,15 +25,36 @@ final class AiSheet {
 
     /** Shows the sparkle button of the screen's header (when it has one) and wires it. */
     static void install(final Activity a) {
-        View vault = a.findViewById(R.id.btnVault);
-        if (vault != null && !(a instanceof VaultActivity)) {
-            vault.setVisibility(View.VISIBLE);
-            vault.setOnClickListener(v -> a.startActivity(new Intent(a, VaultActivity.class)));
-        }
+        syncVault(a);
         View b = a.findViewById(R.id.btnAi);
         if (b == null) return;
         b.setVisibility(View.VISIBLE);
         b.setOnClickListener(v -> show(a));
+    }
+
+    /** The vault button follows the "vault_btn" setting; a long press on the screen title always opens the vault. */
+    static void syncVault(final Activity a) {
+        if (a instanceof VaultActivity) return;
+        View vault = a.findViewById(R.id.btnVault);
+        if (vault == null) return;
+        if (Store.vaultBtn(a)) {
+            vault.setVisibility(View.VISIBLE);
+            vault.setOnClickListener(v -> a.startActivity(new Intent(a, VaultActivity.class)));
+        } else {
+            vault.setVisibility(View.GONE);
+        }
+        View title = a.findViewById(R.id.title);
+        if (title == null) title = a.findViewById(R.id.homeTitle);
+        if (title != null) {
+            title.setOnLongClickListener(v -> {
+                try {
+                    v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+                } catch (Throwable ignored) {
+                }
+                a.startActivity(new Intent(a, VaultActivity.class));
+                return true;
+            });
+        }
     }
 
     static void show(final Activity a) {
@@ -92,7 +113,7 @@ final class AiSheet {
     }
 
     private static void summarize(final Activity a, final File f) {
-        android.widget.Toast.makeText(a, R.string.ai_working, android.widget.Toast.LENGTH_SHORT).show();
+        Flash.auto(a, R.string.ai_working);
         IO.execute(() -> {
             final SmartSummary.Result r = SmartSummary.of(SmartText.textOf(f, 400000), 4);
             UI.post(() -> {

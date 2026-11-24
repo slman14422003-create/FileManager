@@ -65,7 +65,7 @@ final class SplashOverlay {
             in.setDuration(240);
 
             ObjectAnimator out = ObjectAnimator.ofFloat(root, View.ALPHA, 1f, 0f);
-            out.setDuration(Motion.DUR_SHORT);
+            out.setDuration(Motion.FAST);
             out.setStartDelay(60);
             out.setInterpolator(Motion.EASE);
             out.addListener(new AnimatorListenerAdapter() {

@@ -26,7 +26,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
@@ -207,7 +206,7 @@ public class InstallerActivity extends BaseActivity {
     }
 
     private void toast(int res) {
-        Toast.makeText(this, res, Toast.LENGTH_SHORT).show();
+        Flash.auto(this, res);
     }
 
     private View row(int icon, String title, String sub, View.OnClickListener click) {
@@ -584,7 +583,7 @@ public class InstallerActivity extends BaseActivity {
         for (File f : del) total += f.length();
         new Dlg(this)
                 .setTitle(R.string.pk_dupes_sub)
-                .setMessage(getString(R.string.pk_dupes_q, del.size(), Fmt.size(total)))
+                .setMessage(getResources().getQuantityString(R.plurals.pk_dupes_q, (int) (del.size()), del.size(), Fmt.size(total)))
                 .setPositiveButton(R.string.delete, (d, w) -> {
                     busy(true);
                     io.execute(() -> {
@@ -593,7 +592,7 @@ public class InstallerActivity extends BaseActivity {
                         final int done = n;
                         ui.post(() -> {
                             if (destroyed) return;
-                            Toast.makeText(this, getString(R.string.pk_dupes_done, done), Toast.LENGTH_SHORT).show();
+                            Flash.auto(this, R.plurals.pk_dupes_done, getResources().getQuantityString(R.plurals.pk_dupes_done, (int) (done), done));
                             scanFound();
                         });
                     });

@@ -96,5 +96,38 @@ public final class Layout {
             lp.gravity = Gravity.CENTER_HORIZONTAL;
             bar.setLayoutParams(lp);
         }
+        watchNav(a, bar);
+    }
+
+    /** Re-measures the bar after every layout pass (posted, so the numbers are final) and pads the home content under it. */
+    private static void watchNav(final Activity a, final View bar) {
+        if (!(a instanceof HomeActivity)) return;
+        if (bar.getTag(R.id.tag_nav_watch) == null) {
+            bar.setTag(R.id.tag_nav_watch, Boolean.TRUE);
+            bar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (b - t != ob - ot) v.post(() -> clearNav(a, v));
+            });
+        }
+        bar.post(() -> clearNav(a, bar));
+    }
+
+    /** The last block of the home screen must clear the floating bar: bar height + its bottom margin + 16dp. */
+    private static void clearNav(Activity a, View bar) {
+        if (a.isFinishing() || a.isDestroyed()) return;
+        View content = a.findViewById(R.id.content);
+        if (content == null || bar.getHeight() <= 0) return;
+        if (content.getTag(R.id.tag_nav_base) == null) content.setTag(R.id.tag_nav_base, content.getPaddingBottom());
+        int base = (Integer) content.getTag(R.id.tag_nav_base);
+        boolean floats = Blur.floating(a, bar);
+        int bottom = base;
+        if (floats) {
+            int margin = bar.getLayoutParams() instanceof ViewGroup.MarginLayoutParams
+                    ? ((ViewGroup.MarginLayoutParams) bar.getLayoutParams()).bottomMargin : 0;
+            bottom = bar.getHeight() + margin + Ui.dp(a, 16);
+        }
+        if (content.getPaddingBottom() != bottom) {
+            content.setPadding(content.getPaddingLeft(), content.getPaddingTop(), content.getPaddingRight(), bottom);
+        }
+        Blur.ownBottomPadding(a, floats);
     }
 }

@@ -85,6 +85,15 @@ public final class Store {
         sp(c).edit().putBoolean("hidden", on).apply();
     }
 
+    /** True when the vault shortcut button is shown in the headers (hidden by default; long-press a title opens the vault). */
+    public static boolean vaultBtn(Context c) {
+        return sp(c).getBoolean("vault_btn", false);
+    }
+
+    public static void setVaultBtn(Context c, boolean on) {
+        sp(c).edit().putBoolean("vault_btn", on).apply();
+    }
+
     public static boolean reduceMotion(Context c) {
         return sp(c).getBoolean("reduce_motion", false);
     }

@@ -83,6 +83,13 @@ public class HomeActivity extends BaseActivity {
         findViewById(R.id.btnSearch).setVisibility(View.GONE);
         findViewById(R.id.btnSettings).setVisibility(View.GONE);
         NavBar.attach(this, NavBar.HOME);
+        tabBack = new androidx.activity.OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                finishAffinity();   // other tabs may sit below Home now: leave the app, not just this screen
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, tabBack);
         loadCache();
     }
 
@@ -158,9 +165,26 @@ public class HomeActivity extends BaseActivity {
         }
     });
 
+    private androidx.activity.OnBackPressedCallback tabBack;
+
+    /** Alone in the task, Back is the system's own (with its preview); once other tabs sit below, Back leaves the app. */
+    @Override
+    protected void syncBack() {
+        if (tabBack != null) tabBack.setEnabled(!isTaskRoot());
+    }
+
+    /** Brought back to the front by a tab: refresh only what changed (the render signature includes statsSig). */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        syncBack();
+        if (rendered && renderSignature() != renderSig) render();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        syncBack();
         AutoOrganize.sortDownloadsIfDue(this);
         boolean access = Perms.hasAllFiles(this);
         if (access != hadAccess) {
@@ -320,10 +344,11 @@ public class HomeActivity extends BaseActivity {
             UsbPrompt.open(this, vols.get(0).root);
             return;
         }
-        String[] names = new String[vols.size()];
-        for (int i = 0; i < names.length; i++) names[i] = vols.get(i).label;
-        new Dlg(this).setTitle(R.string.usb_pick)
-                .setItems(names, (d, i) -> UsbPrompt.open(this, vols.get(i).root)).show();
+        ActionSheet.Builder b = ActionSheet.with(this).title(getString(R.string.usb_pick));
+        for (final Volumes.Vol v : vols) {
+            b.row(R.drawable.ic_drive, v.label, () -> UsbPrompt.open(this, v.root));
+        }
+        b.show();
     }
 
     private boolean rendered;
@@ -439,7 +464,7 @@ public class HomeActivity extends BaseActivity {
         if (Cats.RECENT.equals(cat)) {
             if (stats != null) sub = getString(R.string.home_tile_sub, stats.newCount, Fmt.size(stats.newSize));
         } else if (Cats.FAV.equals(cat)) {
-            sub = getString(R.string.fm_items_n, existingFavorites().size());
+            sub = getResources().getQuantityString(R.plurals.fm_items_n, (int) (existingFavorites().size()), existingFavorites().size());
         } else if (stats != null) {
             sub = getString(R.string.home_tile_sub, Cats.countOf(stats, cat), Fmt.size(Cats.sizeOf(stats, cat)));
         } else if (Perms.hasAllFiles(this)) {
@@ -831,7 +856,7 @@ public class HomeActivity extends BaseActivity {
             case Cats.FAV:
                 icon = R.drawable.ic_star;
                 color = R.color.warn;
-                sub = getString(R.string.fm_items_n, existingFavorites().size());
+                sub = getResources().getQuantityString(R.plurals.fm_items_n, (int) (existingFavorites().size()), existingFavorites().size());
                 break;
             case Cats.LARGE:
                 icon = R.drawable.ic_chart;

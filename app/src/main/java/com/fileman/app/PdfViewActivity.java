@@ -21,7 +21,6 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -151,7 +150,7 @@ public class PdfViewActivity extends BaseActivity {
         String path = getIntent().getStringExtra("path");
         file = path == null ? null : new File(path);
         if (file == null || !file.isFile()) {
-            Toast.makeText(this, R.string.fm_cannot_open, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_cannot_open);
             finish();
             return;
         }
@@ -287,7 +286,7 @@ public class PdfViewActivity extends BaseActivity {
                 return;
             }
             if (err != 0 || pageCount == 0) {
-                Toast.makeText(this, err != 0 ? err : R.string.v_empty_doc, Toast.LENGTH_LONG).show();
+                Flash.auto(this, err != 0 ? err : R.string.v_empty_doc);
                 finish();
                 return;
             }
@@ -397,7 +396,7 @@ public class PdfViewActivity extends BaseActivity {
         int saved = (int) Store.resume(this, file.getAbsolutePath());
         if (saved > 0 && saved < pageCount) {
             view.scrollToPage(saved);
-            Toast.makeText(this, getString(R.string.rd_resumed_page, saved + 1), Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.rd_resumed_page, getString(R.string.rd_resumed_page, saved + 1));
         }
         subtitle.setText("PDF · " + pageCount + " · " + Fmt.size(file.length()));
         showPill(Math.max(0, saved));

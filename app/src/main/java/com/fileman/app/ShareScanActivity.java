@@ -197,7 +197,7 @@ public class ShareScanActivity extends BaseActivity {
 
     @Override
     protected void onTapPeer() {
-        android.widget.Toast.makeText(this, R.string.tap_peer_idle, android.widget.Toast.LENGTH_LONG).show();
+        Flash.auto(this, R.string.tap_peer_idle);
     }
 
     private void deliver(String text) {
@@ -222,7 +222,7 @@ public class ShareScanActivity extends BaseActivity {
                 .setPositiveButton(R.string.sh_connect, (d, w) -> {
                     String t = ed.getText().toString().trim();
                     if (ShareLink.parse(t) != null) deliver(t);
-                    else android.widget.Toast.makeText(this, R.string.sh_bad_code, android.widget.Toast.LENGTH_SHORT).show();
+                    else Flash.auto(this, R.string.sh_bad_code);
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();

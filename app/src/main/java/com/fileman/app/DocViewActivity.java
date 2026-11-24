@@ -17,7 +17,6 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -88,7 +87,7 @@ public class DocViewActivity extends BaseActivity {
         String path = getIntent().getStringExtra("path");
         file = path == null ? null : new File(path);
         if (file == null || !file.isFile()) {
-            Toast.makeText(this, R.string.fm_cannot_open, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_cannot_open);
             finish();
             return;
         }
@@ -154,7 +153,7 @@ public class DocViewActivity extends BaseActivity {
         web.setFindListener((active, count, done) -> {
             if (!done) return;
             if (count == 0) {
-                Toast.makeText(this, R.string.v_find_none, Toast.LENGTH_SHORT).show();
+                Flash.auto(this, R.string.v_find_none);
                 stopFind();
             } else {
                 subtitle.setText(getString(R.string.v_find_count, active + 1, count));
@@ -286,7 +285,7 @@ public class DocViewActivity extends BaseActivity {
                 }
                 if (h == null) {
                     loading.setVisibility(View.INVISIBLE);
-                    Toast.makeText(this, er != 0 ? er : R.string.v_doc_failed, Toast.LENGTH_LONG).show();
+                    Flash.auto(this, er != 0 ? er : R.string.v_doc_failed);
                     finish();
                     return;
                 }
@@ -346,7 +345,7 @@ public class DocViewActivity extends BaseActivity {
                         startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
                                 android.net.Uri.parse(url)));
                     } catch (Exception e) {
-                        Toast.makeText(this, R.string.fm_cannot_open, Toast.LENGTH_SHORT).show();
+                        Flash.auto(this, R.string.fm_cannot_open);
                     }
                 })
                 .setNegativeButton(R.string.cancel, null)
@@ -360,7 +359,7 @@ public class DocViewActivity extends BaseActivity {
             String name = file.getName();
             pm.print(name, web.createPrintDocumentAdapter(name), new android.print.PrintAttributes.Builder().build());
         } catch (Exception e) {
-            Toast.makeText(this, R.string.v_doc_failed, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.v_doc_failed);
         }
     }
 
@@ -379,7 +378,7 @@ public class DocViewActivity extends BaseActivity {
         zoom = Math.max(60, Math.min(260, zoom + delta));
         Store.setIntPref(this, "doc_zoom", zoom);
         if (baseHtml == null || !baseHtml.contains("<div class=\"sl\" ")) web.getSettings().setTextZoom(zoom);
-        Toast.makeText(this, zoom + "%", Toast.LENGTH_SHORT).show();
+        Flash.auto(this, zoom + "%");
     }
 
     @Override
