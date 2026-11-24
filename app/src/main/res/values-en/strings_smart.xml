@@ -15,7 +15,10 @@
     <string name="sm_scanning">Scanning…</string>
     <string name="sm_partial">The scan stopped at its limit, there may be more items.</string>
     <string name="sm_clean_none">Nothing worth cleaning up was found.</string>
-    <string name="sm_clean_summary">%1$d items can be cleaned</string>
+    <plurals name="sm_clean_summary">
+        <item quantity="one">%1$d item can be cleaned</item>
+        <item quantity="other">%1$d items can be cleaned</item>
+    </plurals>
     <string name="sm_k_dup">Duplicate chat media</string>
     <string name="sm_k_apk">Installers of apps already installed</string>
     <string name="sm_k_stale">Large files unused for months</string>
@@ -25,22 +28,40 @@
     <string name="sm_apk_note">Already installed: %1$s</string>
     <string name="sm_stale_note">Last used: %1$s</string>
     <string name="sm_delete_sel">Delete selected (%1$d · %2$s)</string>
-    <string name="sm_confirm_del">Permanently delete %1$d items? This cannot be undone.</string>
+    <plurals name="sm_confirm_del">
+        <item quantity="one">Permanently delete %1$d item? This cannot be undone.</item>
+        <item quantity="other">Permanently delete %1$d items? This cannot be undone.</item>
+    </plurals>
     <string name="sm_deleted">Deleted %1$d of %2$d</string>
     <string name="sm_org_none">Downloads are already organized.</string>
     <string name="sm_org_summary">%1$d files ready to sort into %2$d folders inside Downloads</string>
     <string name="sm_org_apply">Organize (%1$d)</string>
-    <string name="sm_org_done">Moved %1$d files</string>
+    <plurals name="sm_org_done">
+        <item quantity="one">Moved %1$d file</item>
+        <item quantity="other">Moved %1$d files</item>
+    </plurals>
     <string name="sm_move_to">To: %1$s</string>
     <string name="sm_undo">Undo last change (%1$d)</string>
-    <string name="sm_undone">Restored %1$d files</string>
+    <plurals name="sm_undone">
+        <item quantity="one">Restored %1$d file</item>
+        <item quantity="other">Restored %1$d files</item>
+    </plurals>
     <string name="sm_name_none">No randomly named files found.</string>
-    <string name="sm_name_summary">%1$d files have unclear names, here are suggestions</string>
+    <plurals name="sm_name_summary">
+        <item quantity="one">%1$d file has an unclear name, here is a suggestion</item>
+        <item quantity="other">%1$d files have unclear names, here are suggestions</item>
+    </plurals>
     <string name="sm_name_apply">Rename (%1$d)</string>
-    <string name="sm_name_done">Renamed %1$d files</string>
+    <plurals name="sm_name_done">
+        <item quantity="one">Renamed %1$d file</item>
+        <item quantity="other">Renamed %1$d files</item>
+    </plurals>
     <string name="sm_find_hint">Search for a file…</string>
     <string name="sm_find_btn">Search</string>
-    <string name="sm_find_status">%1$d files indexed · updated %2$s</string>
+    <plurals name="sm_find_status">
+        <item quantity="one">%1$d file indexed · updated %2$s</item>
+        <item quantity="other">%1$d files indexed · updated %2$s</item>
+    </plurals>
     <string name="sm_find_build">Update index</string>
     <string name="sm_find_building">Indexing files… %1$d</string>
     <string name="sm_find_none">No matching results.</string>
@@ -50,7 +71,10 @@
     <string name="sg_r_apk">An installer that needs attention</string>
     <string name="sg_r_archive">Contains an executable: %1$s</string>
     <string name="sm_guard_none">No suspicious files found in downloads.</string>
-    <string name="sm_guard_summary">%1$d files need your review</string>
+    <plurals name="sm_guard_summary">
+        <item quantity="one">%1$d file needs your review</item>
+        <item quantity="other">%1$d files need your review</item>
+    </plurals>
     <string name="sm_lvl_high">Risk</string>
     <string name="sm_lvl_caution">Caution</string>
     <string name="sm_guard_note">Checks downloads and chat files from the last 30 days. Only ZIP archives are inspected.</string>

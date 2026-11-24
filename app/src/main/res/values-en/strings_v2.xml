@@ -30,7 +30,10 @@
     <string name="sh_add_files">Files</string>
     <string name="sh_add_folder">Folder</string>
     <string name="sh_add_more">Add more</string>
-    <string name="sh_added_live">%1$d files added</string>
+    <plurals name="sh_added_live">
+        <item quantity="one">%1$d file added</item>
+        <item quantity="other">%1$d files added</item>
+    </plurals>
     <string name="sh_addr">Address: %1$s</string>
     <string name="sh_back_list">Back to the list</string>
     <string name="sh_bad_code">Invalid code</string>
@@ -56,7 +59,10 @@
     <string name="sh_flash">Flash</string>
     <string name="sh_folder_sub">%1$d of %2$d selected · %3$s</string>
     <string name="sh_from">From %1$s</string>
-    <string name="sh_group_sub">%1$d files · %2$s</string>
+    <plurals name="sh_group_sub">
+        <item quantity="one">%1$d file · %2$s</item>
+        <item quantity="other">%1$d files · %2$s</item>
+    </plurals>
     <string name="sh_hub_note">Fast sharing between devices that have the same app over local Wi-Fi, no internet needed, with parallel connections and direct transfer.</string>
     <string name="sh_install_pk">Install received packages</string>
     <string name="sh_live_ready">Ready, ask the other device to scan the code</string>
@@ -70,12 +76,21 @@
     <string name="sh_manual_hint">Paste the share code</string>
     <string name="sh_manual_sub">Paste the code instead of scanning</string>
     <string name="sh_more">More</string>
-    <string name="sh_more_rows">Only the first %1$d items are shown, use folders to navigate</string>
-    <string name="sh_n_files">%1$d files</string>
+    <plurals name="sh_more_rows">
+        <item quantity="one">Only the first %1$d item is shown, use folders to navigate</item>
+        <item quantity="other">Only the first %1$d items are shown, use folders to navigate</item>
+    </plurals>
+    <plurals name="sh_n_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
     <string name="sh_need_items">Add files first</string>
     <string name="sh_nothing_found">No files found</string>
     <string name="sh_nothing_selected">Nothing selected</string>
-    <string name="sh_notif_done">Transfer of %1$d files complete</string>
+    <plurals name="sh_notif_done">
+        <item quantity="one">Transfer of %1$d file complete</item>
+        <item quantity="other">Transfer of %1$d files complete</item>
+    </plurals>
     <string name="sh_open_folder">Open folder</string>
     <string name="sh_pass">Password: %1$s</string>
     <string name="sh_pause">Pause</string>
@@ -112,14 +127,23 @@
     <string name="sh_streams_hint">More connections usually raise the speed up to a point.</string>
     <string name="sh_streams_sub">%1$d connections</string>
     <string name="sh_sub">Fast transfer between devices</string>
-    <string name="sh_summary">%1$d files · %2$s</string>
+    <plurals name="sh_summary">
+        <item quantity="one">%1$d file · %2$s</item>
+        <item quantity="other">%1$d files · %2$s</item>
+    </plurals>
     <string name="sh_tap_remove">Tap an item to remove it</string>
     <string name="sh_title">Share manager</string>
     <string name="sh_unreachable">Could not reach the sending device</string>
     <string name="sh_upload">Send files to the other device</string>
-    <string name="sh_upload_done">Sent %1$d files</string>
+    <plurals name="sh_upload_done">
+        <item quantity="one">Sent %1$d file</item>
+        <item quantity="other">Sent %1$d files</item>
+    </plurals>
     <string name="sh_upload_line">Sending: %1$d of %2$d files · %3$s of %4$s</string>
-    <string name="sh_upload_started">Started sending %1$d files</string>
+    <plurals name="sh_upload_started">
+        <item quantity="one">Started sending %1$d file</item>
+        <item quantity="other">Started sending %1$d files</item>
+    </plurals>
     <string name="sh_upload_sub">Transfer in the opposite direction</string>
     <string name="sh_wifi_failed">Could not connect to the network, check that the hotspot is on and the code is right</string>
 </resources>

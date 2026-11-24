@@ -12,5 +12,8 @@
     <string name="pdf_retry">Retry</string>
     <string name="pdf_timeout">The conversion took too long and was stopped</string>
     <string name="pdf_failed_msg">The file could not be converted to PDF</string>
-    <string name="fm_deleted_n">%d items deleted</string>
+    <plurals name="fm_deleted_n">
+        <item quantity="one">%d item deleted</item>
+        <item quantity="other">%d items deleted</item>
+    </plurals>
 </resources>

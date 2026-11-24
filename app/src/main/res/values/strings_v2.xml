@@ -30,7 +30,14 @@
     <string name="sh_add_files">ملفات</string>
     <string name="sh_add_folder">مجلد</string>
     <string name="sh_add_more">إضافة المزيد</string>
-    <string name="sh_added_live">أُضيف %1$d ملف</string>
+    <plurals name="sh_added_live">
+        <item quantity="zero">أُضيف %1$d ملف</item>
+        <item quantity="one">أُضيف ملف واحد</item>
+        <item quantity="two">أُضيف ملفان</item>
+        <item quantity="few">أُضيف %1$d ملفات</item>
+        <item quantity="many">أُضيف %1$d ملفًا</item>
+        <item quantity="other">أُضيف %1$d ملف</item>
+    </plurals>
     <string name="sh_addr">العنوان: %1$s</string>
     <string name="sh_back_list">العودة للقائمة</string>
     <string name="sh_bad_code">الكود غير صالح</string>
@@ -56,7 +63,14 @@
     <string name="sh_flash">الفلاش</string>
     <string name="sh_folder_sub">%1$d من %2$d محدد · %3$s</string>
     <string name="sh_from">من %1$s</string>
-    <string name="sh_group_sub">%1$d ملف · %2$s</string>
+    <plurals name="sh_group_sub">
+        <item quantity="zero">%1$d ملف · %2$s</item>
+        <item quantity="one">ملف واحد · %2$s</item>
+        <item quantity="two">ملفان · %2$s</item>
+        <item quantity="few">%1$d ملفات · %2$s</item>
+        <item quantity="many">%1$d ملفًا · %2$s</item>
+        <item quantity="other">%1$d ملف · %2$s</item>
+    </plurals>
     <string name="sh_hub_note">مشاركة سريعة بين الأجهزة التي فيها نفس التطبيق عبر الواي فاي المحلي بدون إنترنت، بعدة اتصالات متوازية ونقل مباشر.</string>
     <string name="sh_install_pk">تثبيت الحزم المستلمة</string>
     <string name="sh_live_ready">جاهز، اطلب من الجهاز الآخر مسح الكود</string>
@@ -70,12 +84,33 @@
     <string name="sh_manual_hint">الصق كود المشاركة</string>
     <string name="sh_manual_sub">لصق الكود بدل المسح</string>
     <string name="sh_more">المزيد</string>
-    <string name="sh_more_rows">عُرض أول %1$d عنصر فقط، استخدم المجلدات للتنقل</string>
-    <string name="sh_n_files">%1$d ملف</string>
+    <plurals name="sh_more_rows">
+        <item quantity="zero">عُرض أول %1$d عنصر فقط، استخدم المجلدات للتنقل</item>
+        <item quantity="one">عُرض أول عنصر واحد فقط، استخدم المجلدات للتنقل</item>
+        <item quantity="two">عُرض أول عنصرين فقط، استخدم المجلدات للتنقل</item>
+        <item quantity="few">عُرض أول %1$d عناصر فقط، استخدم المجلدات للتنقل</item>
+        <item quantity="many">عُرض أول %1$d عنصرًا فقط، استخدم المجلدات للتنقل</item>
+        <item quantity="other">عُرض أول %1$d عنصر فقط، استخدم المجلدات للتنقل</item>
+    </plurals>
+    <plurals name="sh_n_files">
+        <item quantity="zero">%1$d ملف</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">ملفان</item>
+        <item quantity="few">%1$d ملفات</item>
+        <item quantity="many">%1$d ملفًا</item>
+        <item quantity="other">%1$d ملف</item>
+    </plurals>
     <string name="sh_need_items">أضف ملفات أولًا</string>
     <string name="sh_nothing_found">لا توجد ملفات</string>
     <string name="sh_nothing_selected">لم يتم تحديد شيء</string>
-    <string name="sh_notif_done">اكتمل نقل %1$d ملف</string>
+    <plurals name="sh_notif_done">
+        <item quantity="zero">اكتمل نقل %1$d ملف</item>
+        <item quantity="one">اكتمل نقل ملف واحد</item>
+        <item quantity="two">اكتمل نقل ملفين</item>
+        <item quantity="few">اكتمل نقل %1$d ملفات</item>
+        <item quantity="many">اكتمل نقل %1$d ملفًا</item>
+        <item quantity="other">اكتمل نقل %1$d ملف</item>
+    </plurals>
     <string name="sh_open_folder">فتح المجلد</string>
     <string name="sh_pass">كلمة المرور: %1$s</string>
     <string name="sh_pause">إيقاف مؤقت</string>
@@ -112,14 +147,35 @@
     <string name="sh_streams_hint">زيادة الاتصالات ترفع السرعة غالبًا حتى حد معيّن.</string>
     <string name="sh_streams_sub">%1$d اتصالات</string>
     <string name="sh_sub">نقل سريع بين الأجهزة</string>
-    <string name="sh_summary">%1$d ملف · %2$s</string>
+    <plurals name="sh_summary">
+        <item quantity="zero">%1$d ملف · %2$s</item>
+        <item quantity="one">ملف واحد · %2$s</item>
+        <item quantity="two">ملفان · %2$s</item>
+        <item quantity="few">%1$d ملفات · %2$s</item>
+        <item quantity="many">%1$d ملفًا · %2$s</item>
+        <item quantity="other">%1$d ملف · %2$s</item>
+    </plurals>
     <string name="sh_tap_remove">اضغط على عنصر لإزالته</string>
     <string name="sh_title">مدير المشاركة</string>
     <string name="sh_unreachable">تعذّر الوصول إلى الجهاز المرسل</string>
     <string name="sh_upload">إرسال ملفات إلى الجهاز الآخر</string>
-    <string name="sh_upload_done">تم إرسال %1$d ملف</string>
+    <plurals name="sh_upload_done">
+        <item quantity="zero">تم إرسال %1$d ملف</item>
+        <item quantity="one">تم إرسال ملف واحد</item>
+        <item quantity="two">تم إرسال ملفين</item>
+        <item quantity="few">تم إرسال %1$d ملفات</item>
+        <item quantity="many">تم إرسال %1$d ملفًا</item>
+        <item quantity="other">تم إرسال %1$d ملف</item>
+    </plurals>
     <string name="sh_upload_line">الإرسال: %1$d من %2$d ملف · %3$s من %4$s</string>
-    <string name="sh_upload_started">بدأ إرسال %1$d ملف</string>
+    <plurals name="sh_upload_started">
+        <item quantity="zero">بدأ إرسال %1$d ملف</item>
+        <item quantity="one">بدأ إرسال ملف واحد</item>
+        <item quantity="two">بدأ إرسال ملفين</item>
+        <item quantity="few">بدأ إرسال %1$d ملفات</item>
+        <item quantity="many">بدأ إرسال %1$d ملفًا</item>
+        <item quantity="other">بدأ إرسال %1$d ملف</item>
+    </plurals>
     <string name="sh_upload_sub">نقل في الاتجاه المعاكس</string>
     <string name="sh_wifi_failed">تعذّر الاتصال بالشبكة، تأكد أن نقطة الاتصال تعمل وأن الكود صحيح</string>
 </resources>

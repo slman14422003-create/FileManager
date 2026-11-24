@@ -16,6 +16,9 @@
     <string name="dl_full_access">Allow access to all files (system settings)</string>
     <string name="dl_picked">Folder selected: %s</string>
     <string name="dl_pick_failed">Could not get access to that folder</string>
-    <string name="dl_many_files">%d files</string>
+    <plurals name="dl_many_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
     <string name="dl_need_access">To save here, allow the app to access all files in system settings, or choose the Downloads or Documents folder.</string>
 </resources>

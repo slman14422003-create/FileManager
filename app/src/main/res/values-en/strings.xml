@@ -14,7 +14,10 @@
     <string name="create">Create</string>
     <string name="delete">Delete</string>
     <string name="delete_msg_local">Delete “%s”? You can undo for 5 seconds.</string>
-    <string name="delete_msg_local_n">Delete %d items? You can undo for 5 seconds.</string>
+    <plurals name="delete_msg_local_n">
+        <item quantity="one">Delete %d item? You can undo for 5 seconds.</item>
+        <item quantity="other">Delete %d items? You can undo for 5 seconds.</item>
+    </plurals>
     <string name="delete_title">Delete</string>
     <string name="discard">Discard</string>
     <string name="discard_msg">You have unsaved changes. Discard them?</string>
@@ -26,8 +29,14 @@
     <string name="fm_calculating">Calculating…</string>
     <string name="fm_cancelled">Cancelled</string>
     <string name="fm_cannot_open">Could not open the file</string>
-    <string name="fm_clip_copy_n">Copying %d items — go to the target folder</string>
-    <string name="fm_clip_cut_n">Moving %d items — go to the target folder</string>
+    <plurals name="fm_clip_copy_n">
+        <item quantity="one">Copying %d item — go to the target folder</item>
+        <item quantity="other">Copying %d items — go to the target folder</item>
+    </plurals>
+    <plurals name="fm_clip_cut_n">
+        <item quantity="one">Moving %d item — go to the target folder</item>
+        <item quantity="other">Moving %d items — go to the target folder</item>
+    </plurals>
     <string name="fm_clip_hint">Open the target folder, then tap “Paste”</string>
     <string name="fm_compress">Compress to ZIP</string>
     <string name="fm_compressing">Compressing…</string>
@@ -58,7 +67,10 @@
     <string name="fm_exists">An item with the same name already exists</string>
     <string name="fm_extract_folder">Extract to folder</string>
     <string name="fm_extract_here">Extract here</string>
-    <string name="fm_extracted_n">Extracted %d files</string>
+    <plurals name="fm_extracted_n">
+        <item quantity="one">Extracted %d file</item>
+        <item quantity="other">Extracted %d files</item>
+    </plurals>
     <string name="fm_extracting">Extracting…</string>
     <string name="fm_favorite">Add to favorites</string>
     <string name="fm_favorited">Added to favorites</string>
@@ -68,13 +80,19 @@
     <string name="fm_import_files">Add files from the device</string>
     <string name="fm_importing">Copying files…</string>
     <string name="fm_internal">Internal storage</string>
-    <string name="fm_items_n">%d items</string>
+    <plurals name="fm_items_n">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
     <string name="fm_largest">Largest files</string>
     <string name="fm_move">Cut / Move</string>
     <string name="fm_movies">Videos</string>
     <string name="fm_moving">Moving…</string>
     <string name="fm_music">Music</string>
-    <string name="fm_n_files">%d files</string>
+    <plurals name="fm_n_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
     <string name="fm_name_hint">Name</string>
     <string name="fm_new">New</string>
     <string name="fm_new_file">New text file</string>
@@ -216,7 +234,10 @@
     <string name="zip_no_space">Not enough space: extraction needs %1$s but only %2$s is free</string>
     <string name="fm_zip_fast">Fast compression (slightly larger, quicker for big files)</string>
     <string name="zip_too_big">There is not enough free space to preview this file. Extract it to another folder first.</string>
-    <string name="zip_extracted_to">Extracted %1$d files to “%2$s”</string>
+    <plurals name="zip_extracted_to">
+        <item quantity="one">Extracted %1$d file to “%2$s”</item>
+        <item quantity="other">Extracted %1$d files to “%2$s”</item>
+    </plurals>
     <string name="zip_select_all">Select all</string>
     <string name="zip_info">Archive info</string>
     <string name="zip_info_body">Files: %1$d\nOriginal size: %2$s\nCompressed size: %3$s</string>
@@ -293,10 +314,16 @@
     <string name="tl_keep_this">Keep this one, delete the rest</string>
     <string name="tl_delete_this">Delete this copy</string>
     <string name="tl_open_folder">Open folder</string>
-    <string name="tl_confirm_del">Delete %1$d items? This cannot be undone.</string>
+    <plurals name="tl_confirm_del">
+        <item quantity="one">Delete %1$d item? This cannot be undone.</item>
+        <item quantity="other">Delete %1$d items? This cannot be undone.</item>
+    </plurals>
     <string name="tl_deleted">Deleted %1$d of %2$d</string>
     <string name="tl_junk_none">No junk files found</string>
-    <string name="tl_junk_summary">%1$d items · %2$s</string>
+    <plurals name="tl_junk_summary">
+        <item quantity="one">%1$d item · %2$s</item>
+        <item quantity="other">%1$d items · %2$s</item>
+    </plurals>
     <string name="tl_junk_all">Delete all (%1$d)</string>
     <string name="tl_k_empty_dir">Empty folder</string>
     <string name="tl_k_empty_file">Empty file</string>
@@ -600,8 +627,14 @@
     <string name="pk_updates_sub">Only packages newer than what is installed</string>
     <string name="pk_dupes">Clean duplicates (%1$d)</string>
     <string name="pk_dupes_sub">Deletes older versions of the same package and keeps the newest</string>
-    <string name="pk_dupes_q">%1$d files (%2$s) will be deleted; the newest version of each app is kept.</string>
-    <string name="pk_dupes_done">%1$d files deleted</string>
+    <plurals name="pk_dupes_q">
+        <item quantity="one">%1$d file (%2$s) will be deleted; the newest version of each app is kept.</item>
+        <item quantity="other">%1$d files (%2$s) will be deleted; the newest version of each app is kept.</item>
+    </plurals>
+    <plurals name="pk_dupes_done">
+        <item quantity="one">%1$d file deleted</item>
+        <item quantity="other">%1$d files deleted</item>
+    </plurals>
     <string name="pk_share">Share package</string>
     <string name="pk_ad_pkg">Package name</string>
     <string name="pk_ad_first">First installed</string>
@@ -613,13 +646,22 @@
     <string name="sa_of_total">of %s</string>
     <string name="sa_system">System &amp; other</string>
     <string name="sa_analyzing">Analyzing…</string>
-    <string name="sa_card_large_sub">%1$d files · %2$s and up</string>
+    <plurals name="sa_card_large_sub">
+        <item quantity="one">%1$d file · %2$s and up</item>
+        <item quantity="other">%1$d files · %2$s and up</item>
+    </plurals>
     <string name="sa_card_cache_sub">Tap to clean</string>
     <string name="sa_select_hint">Tap to select · long-press to open the folder</string>
     <string name="sa_selected_n">%1$d selected</string>
-    <string name="sa_delete_title">Delete %1$d files?</string>
+    <plurals name="sa_delete_title">
+        <item quantity="one">Delete %1$d file?</item>
+        <item quantity="other">Delete %1$d files?</item>
+    </plurals>
     <string name="sa_delete_msg">This frees %s and cannot be undone.</string>
-    <string name="sa_deleted">Deleted %1$d files, freed %2$s</string>
+    <plurals name="sa_deleted">
+        <item quantity="one">Deleted %1$d file, freed %2$s</item>
+        <item quantity="other">Deleted %1$d files, freed %2$s</item>
+    </plurals>
     <string name="sa_show_more">Show more</string>
     <string name="sa_none_large">No files this large</string>
     <string name="sa_apps_all">Show more apps</string>
@@ -850,7 +892,10 @@
     <string name="lock_wrong">Wrong password</string>
     <string name="lock_open">Open</string>
     <string name="lock_unsupported">This file\'s protection method is not supported</string>
-    <string name="fm_del_failed_n">Could not delete %1$d items. Make sure they are not in use or read-only</string>
+    <plurals name="fm_del_failed_n">
+        <item quantity="one">Could not delete %1$d item. Make sure it is not in use or read-only</item>
+        <item quantity="other">Could not delete %1$d items. Make sure they are not in use or read-only</item>
+    </plurals>
     <string name="fm_deleting_n">Deleting… %1$d</string>
     <string name="fm_usb">USB drive</string>
     <string name="fm_usb_n">USB drive %1$d</string>
@@ -862,7 +907,10 @@
     <string name="as_later">Later</string>
     <string name="as_stop">Turn off suggestions</string>
     <string name="as_cleanup_t">Free up storage</string>
-    <string name="as_cleanup_m">You deleted %1$d items a moment ago. Open the storage analysis to see the biggest files and clean up in one go?</string>
+    <plurals name="as_cleanup_m">
+        <item quantity="one">You deleted %1$d item a moment ago. Open the storage analysis to see the biggest files and clean up in one go?</item>
+        <item quantity="other">You deleted %1$d items a moment ago. Open the storage analysis to see the biggest files and clean up in one go?</item>
+    </plurals>
     <string name="as_cleanup_y">Open analysis</string>
     <string name="as_arc_t">Extracted archives</string>
     <string name="as_arc_m">You extracted %1$d archives a moment ago. The originals are often not needed afterwards. Review them and delete the ones you do not need?</string>
@@ -921,4 +969,9 @@
     <string name="px_err_pw">The passwords do not match</string>
     <string name="px_err_pw_empty">Enter a password</string>
     <string name="px_err_save">Could not save</string>
+    <string name="edit_err_ro_storage">Cannot edit: the storage is read-only</string>
+    <string name="edit_err_no_perm">Cannot edit: no permission to write this file</string>
+    <string name="edit_err_encoding">Cannot edit this file because of its encoding, opened read-only</string>
+    <string name="set_vault_btn">Show vault button</string>
+    <string name="set_vault_btn_sub">The vault button in the header and the "Lock in vault" row in the file menu</string>
 </resources>

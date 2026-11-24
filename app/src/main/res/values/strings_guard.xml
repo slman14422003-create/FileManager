@@ -53,7 +53,14 @@
     <string name="v_add_title">حماية في الخزنة</string>
     <string name="v_add_msg">تُشفَّر الملفات وتُنقل إلى الخزنة وتُمسح النسخة الأصلية نهائيًا من مكانها. لا يُفتح المستند إلا ببصمتك أو قفل الشاشة</string>
     <string name="v_add_go">حماية</string>
-    <string name="v_added_n">تمت حماية %1$d ملف</string>
+    <plurals name="v_added_n">
+        <item quantity="zero">تمت حماية %1$d ملف</item>
+        <item quantity="one">تمت حماية ملف واحد</item>
+        <item quantity="two">تمت حماية ملفين</item>
+        <item quantity="few">تمت حماية %1$d ملفات</item>
+        <item quantity="many">تمت حماية %1$d ملفًا</item>
+        <item quantity="other">تمت حماية %1$d ملف</item>
+    </plurals>
     <string name="v_only_files">اختر ملفات وليس مجلدات</string>
     <string name="v_busy">جارٍ التشفير…</string>
     <string name="v_open">فتح</string>
@@ -72,6 +79,20 @@
     <string name="v_limit_n">%1$d محاولات</string>
     <string name="sd_menu">حذف نهائي (مسح بالكتابة فوقه)</string>
     <string name="sd_title">حذف نهائي</string>
-    <string name="sd_done_n">تم المسح النهائي لـ %d ملف</string>
-    <string name="sd_failed_n">تعذّر مسح %d عنصر</string>
+    <plurals name="sd_done_n">
+        <item quantity="zero">تم المسح النهائي لـ %d ملف</item>
+        <item quantity="one">تم المسح النهائي لـ ملف واحد</item>
+        <item quantity="two">تم المسح النهائي لـ ملفين</item>
+        <item quantity="few">تم المسح النهائي لـ %d ملفات</item>
+        <item quantity="many">تم المسح النهائي لـ %d ملفًا</item>
+        <item quantity="other">تم المسح النهائي لـ %d ملف</item>
+    </plurals>
+    <plurals name="sd_failed_n">
+        <item quantity="zero">تعذّر مسح %d عنصر</item>
+        <item quantity="one">تعذّر مسح عنصر واحد</item>
+        <item quantity="two">تعذّر مسح عنصرين</item>
+        <item quantity="few">تعذّر مسح %d عناصر</item>
+        <item quantity="many">تعذّر مسح %d عنصرًا</item>
+        <item quantity="other">تعذّر مسح %d عنصر</item>
+    </plurals>
 </resources>

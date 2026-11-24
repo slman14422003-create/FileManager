@@ -15,7 +15,14 @@
     <string name="sm_scanning">جارٍ الفحص…</string>
     <string name="sm_partial">توقف الفحص عند الحد الأقصى، قد تكون هناك عناصر أخرى.</string>
     <string name="sm_clean_none">ما لقيت شيئًا يستحق التنظيف.</string>
-    <string name="sm_clean_summary">%1$d عنصر قابل للتنظيف</string>
+    <plurals name="sm_clean_summary">
+        <item quantity="zero">%1$d عنصر قابل للتنظيف</item>
+        <item quantity="one">عنصر واحد قابل للتنظيف</item>
+        <item quantity="two">عنصران قابلان للتنظيف</item>
+        <item quantity="few">%1$d عناصر قابلة للتنظيف</item>
+        <item quantity="many">%1$d عنصرًا قابلًا للتنظيف</item>
+        <item quantity="other">%1$d عنصر قابل للتنظيف</item>
+    </plurals>
     <string name="sm_k_dup">نسخ مكررة في الدردشات</string>
     <string name="sm_k_apk">ملفات تثبيت مثبّتة مسبقًا</string>
     <string name="sm_k_stale">ملفات كبيرة غير مستخدمة منذ شهور</string>
@@ -25,22 +32,64 @@
     <string name="sm_apk_note">مثبّت أصلًا: %1$s</string>
     <string name="sm_stale_note">آخر استخدام: %1$s</string>
     <string name="sm_delete_sel">حذف المحدد (%1$d · %2$s)</string>
-    <string name="sm_confirm_del">حذف %1$d عنصر نهائيًا؟ لا يمكن التراجع عن الحذف.</string>
+    <plurals name="sm_confirm_del">
+        <item quantity="zero">حذف %1$d عنصر نهائيًا؟ لا يمكن التراجع عن الحذف.</item>
+        <item quantity="one">حذف عنصر واحد نهائيًا؟ لا يمكن التراجع عن الحذف.</item>
+        <item quantity="two">حذف عنصرين نهائيًا؟ لا يمكن التراجع عن الحذف.</item>
+        <item quantity="few">حذف %1$d عناصر نهائيًا؟ لا يمكن التراجع عن الحذف.</item>
+        <item quantity="many">حذف %1$d عنصرًا نهائيًا؟ لا يمكن التراجع عن الحذف.</item>
+        <item quantity="other">حذف %1$d عنصر نهائيًا؟ لا يمكن التراجع عن الحذف.</item>
+    </plurals>
     <string name="sm_deleted">تم حذف %1$d من %2$d</string>
     <string name="sm_org_none">التنزيلات مرتبة، ما فيه ملفات تحتاج نقل.</string>
     <string name="sm_org_summary">%1$d ملف جاهز للترتيب في %2$d مجلدات داخل التنزيلات</string>
     <string name="sm_org_apply">ترتيب (%1$d)</string>
-    <string name="sm_org_done">تم نقل %1$d ملف</string>
+    <plurals name="sm_org_done">
+        <item quantity="zero">تم نقل %1$d ملف</item>
+        <item quantity="one">تم نقل ملف واحد</item>
+        <item quantity="two">تم نقل ملفين</item>
+        <item quantity="few">تم نقل %1$d ملفات</item>
+        <item quantity="many">تم نقل %1$d ملفًا</item>
+        <item quantity="other">تم نقل %1$d ملف</item>
+    </plurals>
     <string name="sm_move_to">إلى: %1$s</string>
     <string name="sm_undo">تراجع عن آخر تغيير (%1$d)</string>
-    <string name="sm_undone">تمت إعادة %1$d ملف إلى مكانه</string>
+    <plurals name="sm_undone">
+        <item quantity="zero">تمت إعادة %1$d ملف إلى مكانه</item>
+        <item quantity="one">تمت إعادة ملف واحد إلى مكانه</item>
+        <item quantity="two">تمت إعادة ملفين إلى مكانه</item>
+        <item quantity="few">تمت إعادة %1$d ملفات إلى مكانه</item>
+        <item quantity="many">تمت إعادة %1$d ملفًا إلى مكانه</item>
+        <item quantity="other">تمت إعادة %1$d ملف إلى مكانه</item>
+    </plurals>
     <string name="sm_name_none">ما لقيت ملفات بأسماء عشوائية.</string>
-    <string name="sm_name_summary">%1$d ملف باسم غير واضح، وهذه أسماء مقترحة</string>
+    <plurals name="sm_name_summary">
+        <item quantity="zero">%1$d ملف باسم غير واضح، وهذه أسماء مقترحة</item>
+        <item quantity="one">ملف واحد باسم غير واضح، وهذا اسم مقترح</item>
+        <item quantity="two">ملفان باسمين غير واضحين، وهذان اسمان مقترحان</item>
+        <item quantity="few">%1$d ملفات باسم غير واضح، وهذه أسماء مقترحة</item>
+        <item quantity="many">%1$d ملفًا باسم غير واضح، وهذه أسماء مقترحة</item>
+        <item quantity="other">%1$d ملف باسم غير واضح، وهذه أسماء مقترحة</item>
+    </plurals>
     <string name="sm_name_apply">إعادة تسمية (%1$d)</string>
-    <string name="sm_name_done">تمت إعادة تسمية %1$d ملف</string>
+    <plurals name="sm_name_done">
+        <item quantity="zero">تمت إعادة تسمية %1$d ملف</item>
+        <item quantity="one">تمت إعادة تسمية ملف واحد</item>
+        <item quantity="two">تمت إعادة تسمية ملفين</item>
+        <item quantity="few">تمت إعادة تسمية %1$d ملفات</item>
+        <item quantity="many">تمت إعادة تسمية %1$d ملفًا</item>
+        <item quantity="other">تمت إعادة تسمية %1$d ملف</item>
+    </plurals>
     <string name="sm_find_hint">ابحث عن ملف…</string>
     <string name="sm_find_btn">بحث</string>
-    <string name="sm_find_status">تمت فهرسة %1$d ملف · آخر تحديث %2$s</string>
+    <plurals name="sm_find_status">
+        <item quantity="zero">تمت فهرسة %1$d ملف · آخر تحديث %2$s</item>
+        <item quantity="one">تمت فهرسة ملف واحد · آخر تحديث %2$s</item>
+        <item quantity="two">تمت فهرسة ملفين · آخر تحديث %2$s</item>
+        <item quantity="few">تمت فهرسة %1$d ملفات · آخر تحديث %2$s</item>
+        <item quantity="many">تمت فهرسة %1$d ملفًا · آخر تحديث %2$s</item>
+        <item quantity="other">تمت فهرسة %1$d ملف · آخر تحديث %2$s</item>
+    </plurals>
     <string name="sm_find_build">تحديث الفهرس</string>
     <string name="sm_find_building">جارٍ فهرسة الملفات… %1$d</string>
     <string name="sm_find_none">ما لقيت نتائج مطابقة.</string>
@@ -50,7 +99,14 @@
     <string name="sg_r_apk">ملف تثبيت يحتاج انتباهًا</string>
     <string name="sg_r_archive">يحتوي ملفًا تنفيذيًا: %1$s</string>
     <string name="sm_guard_none">ما لقيت ملفات مشبوهة في التنزيلات.</string>
-    <string name="sm_guard_summary">%1$d ملف يحتاج مراجعتك</string>
+    <plurals name="sm_guard_summary">
+        <item quantity="zero">%1$d ملف يحتاج مراجعتك</item>
+        <item quantity="one">ملف واحد يحتاج مراجعتك</item>
+        <item quantity="two">ملفان يحتاجان مراجعتك</item>
+        <item quantity="few">%1$d ملفات تحتاج مراجعتك</item>
+        <item quantity="many">%1$d ملفًا يحتاج مراجعتك</item>
+        <item quantity="other">%1$d ملف يحتاج مراجعتك</item>
+    </plurals>
     <string name="sm_lvl_high">خطر</string>
     <string name="sm_lvl_caution">تنبيه</string>
     <string name="sm_guard_note">يفحص ملفات التنزيلات والدردشات خلال آخر 30 يومًا. الأرشيفات المفحوصة بصيغة ZIP فقط.</string>

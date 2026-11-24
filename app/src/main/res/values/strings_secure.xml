@@ -2,7 +2,14 @@
 <resources>
     <string name="sx_a_count">%1$d تطبيق محدد</string>
 
-    <string name="sd_summary">%1$d عنصر • %2$s</string>
+    <plurals name="sd_summary">
+        <item quantity="zero">%1$d عنصر • %2$s</item>
+        <item quantity="one">عنصر واحد • %2$s</item>
+        <item quantity="two">عنصران • %2$s</item>
+        <item quantity="few">%1$d عناصر • %2$s</item>
+        <item quantity="many">%1$d عنصرًا • %2$s</item>
+        <item quantity="other">%1$d عنصر • %2$s</item>
+    </plurals>
     <string name="sd_measuring">جارٍ حساب الحجم…</string>
     <string name="sd_passes_title">عدد مرات الكتابة فوق الملف</string>
     <string name="sd_passes_hint">كل مرة تكتب بيانات جديدة فوق كل بايت من الملف. كلما زاد العدد زاد الأمان وطال الوقت.</string>

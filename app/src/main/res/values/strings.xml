@@ -14,7 +14,14 @@
     <string name="create">إنشاء</string>
     <string name="delete">حذف</string>
     <string name="delete_msg_local">هل تريد حذف «%s»؟ يمكنك التراجع خلال 5 ثوانٍ.</string>
-    <string name="delete_msg_local_n">هل تريد حذف %d عنصر؟ يمكنك التراجع خلال 5 ثوانٍ.</string>
+    <plurals name="delete_msg_local_n">
+        <item quantity="zero">هل تريد حذف %d عنصر؟ يمكنك التراجع خلال 5 ثوانٍ.</item>
+        <item quantity="one">هل تريد حذف عنصر واحد؟ يمكنك التراجع خلال 5 ثوانٍ.</item>
+        <item quantity="two">هل تريد حذف عنصرين؟ يمكنك التراجع خلال 5 ثوانٍ.</item>
+        <item quantity="few">هل تريد حذف %d عناصر؟ يمكنك التراجع خلال 5 ثوانٍ.</item>
+        <item quantity="many">هل تريد حذف %d عنصرًا؟ يمكنك التراجع خلال 5 ثوانٍ.</item>
+        <item quantity="other">هل تريد حذف %d عنصر؟ يمكنك التراجع خلال 5 ثوانٍ.</item>
+    </plurals>
     <string name="delete_title">حذف</string>
     <string name="discard">تجاهل</string>
     <string name="discard_msg">لديك تعديلات غير محفوظة، هل تريد تجاهلها؟</string>
@@ -26,8 +33,22 @@
     <string name="fm_calculating">جارٍ الحساب…</string>
     <string name="fm_cancelled">تم الإلغاء</string>
     <string name="fm_cannot_open">تعذّر فتح الملف</string>
-    <string name="fm_clip_copy_n">نسخ %d عنصر — انتقل للمجلد الهدف</string>
-    <string name="fm_clip_cut_n">نقل %d عنصر — انتقل للمجلد الهدف</string>
+    <plurals name="fm_clip_copy_n">
+        <item quantity="zero">نسخ %d عنصر — انتقل للمجلد الهدف</item>
+        <item quantity="one">نسخ عنصر واحد — انتقل للمجلد الهدف</item>
+        <item quantity="two">نسخ عنصرين — انتقل للمجلد الهدف</item>
+        <item quantity="few">نسخ %d عناصر — انتقل للمجلد الهدف</item>
+        <item quantity="many">نسخ %d عنصرًا — انتقل للمجلد الهدف</item>
+        <item quantity="other">نسخ %d عنصر — انتقل للمجلد الهدف</item>
+    </plurals>
+    <plurals name="fm_clip_cut_n">
+        <item quantity="zero">نقل %d عنصر — انتقل للمجلد الهدف</item>
+        <item quantity="one">نقل عنصر واحد — انتقل للمجلد الهدف</item>
+        <item quantity="two">نقل عنصرين — انتقل للمجلد الهدف</item>
+        <item quantity="few">نقل %d عناصر — انتقل للمجلد الهدف</item>
+        <item quantity="many">نقل %d عنصرًا — انتقل للمجلد الهدف</item>
+        <item quantity="other">نقل %d عنصر — انتقل للمجلد الهدف</item>
+    </plurals>
     <string name="fm_clip_hint">افتح المجلد الهدف ثم اضغط «لصق»</string>
     <string name="fm_compress">ضغط إلى ZIP</string>
     <string name="fm_compressing">جارٍ الضغط…</string>
@@ -58,7 +79,14 @@
     <string name="fm_exists">يوجد عنصر بنفس الاسم</string>
     <string name="fm_extract_folder">استخراج إلى مجلد</string>
     <string name="fm_extract_here">استخراج هنا</string>
-    <string name="fm_extracted_n">تم استخراج %d ملف</string>
+    <plurals name="fm_extracted_n">
+        <item quantity="zero">تم استخراج %d ملف</item>
+        <item quantity="one">تم استخراج ملف واحد</item>
+        <item quantity="two">تم استخراج ملفين</item>
+        <item quantity="few">تم استخراج %d ملفات</item>
+        <item quantity="many">تم استخراج %d ملفًا</item>
+        <item quantity="other">تم استخراج %d ملف</item>
+    </plurals>
     <string name="fm_extracting">جارٍ الاستخراج…</string>
     <string name="fm_favorite">إضافة للمفضلة</string>
     <string name="fm_favorited">أُضيف إلى المفضلة</string>
@@ -68,13 +96,27 @@
     <string name="fm_import_files">إضافة ملفات من الجهاز</string>
     <string name="fm_importing">جارٍ نسخ الملفات…</string>
     <string name="fm_internal">التخزين الداخلي</string>
-    <string name="fm_items_n">%d عنصر</string>
+    <plurals name="fm_items_n">
+        <item quantity="zero">%d عنصر</item>
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%d عناصر</item>
+        <item quantity="many">%d عنصرًا</item>
+        <item quantity="other">%d عنصر</item>
+    </plurals>
     <string name="fm_largest">الأكبر حجمًا</string>
     <string name="fm_move">قص / نقل</string>
     <string name="fm_movies">الفيديو</string>
     <string name="fm_moving">جارٍ النقل…</string>
     <string name="fm_music">الموسيقى</string>
-    <string name="fm_n_files">%d ملف</string>
+    <plurals name="fm_n_files">
+        <item quantity="zero">%d ملف</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">ملفان</item>
+        <item quantity="few">%d ملفات</item>
+        <item quantity="many">%d ملفًا</item>
+        <item quantity="other">%d ملف</item>
+    </plurals>
     <string name="fm_name_hint">الاسم</string>
     <string name="fm_new">جديد</string>
     <string name="fm_new_file">ملف نصي جديد</string>
@@ -216,7 +258,14 @@
     <string name="zip_no_space">المساحة غير كافية: يحتاج الاستخراج إلى %1$s والمتاح %2$s</string>
     <string name="fm_zip_fast">ضغط سريع (حجم أكبر قليلًا، أسرع للملفات الكبيرة)</string>
     <string name="zip_too_big">لا توجد مساحة كافية لمعاينة هذا الملف. استخرجه إلى مجلد آخر أولًا.</string>
-    <string name="zip_extracted_to">تم استخراج %1$d ملف إلى «%2$s»</string>
+    <plurals name="zip_extracted_to">
+        <item quantity="zero">تم استخراج %1$d ملف إلى «%2$s»</item>
+        <item quantity="one">تم استخراج ملف واحد إلى «%2$s»</item>
+        <item quantity="two">تم استخراج ملفين إلى «%2$s»</item>
+        <item quantity="few">تم استخراج %1$d ملفات إلى «%2$s»</item>
+        <item quantity="many">تم استخراج %1$d ملفًا إلى «%2$s»</item>
+        <item quantity="other">تم استخراج %1$d ملف إلى «%2$s»</item>
+    </plurals>
     <string name="zip_select_all">تحديد الكل</string>
     <string name="zip_info">معلومات الأرشيف</string>
     <string name="zip_info_body">عدد الملفات: %1$d\nالحجم الأصلي: %2$s\nالحجم المضغوط: %3$s</string>
@@ -293,10 +342,24 @@
     <string name="tl_keep_this">إبقاء هذه وحذف الباقي</string>
     <string name="tl_delete_this">حذف هذه النسخة</string>
     <string name="tl_open_folder">فتح المجلد</string>
-    <string name="tl_confirm_del">حذف %1$d عنصر؟ لا يمكن التراجع.</string>
+    <plurals name="tl_confirm_del">
+        <item quantity="zero">حذف %1$d عنصر؟ لا يمكن التراجع.</item>
+        <item quantity="one">حذف عنصر واحد؟ لا يمكن التراجع.</item>
+        <item quantity="two">حذف عنصرين؟ لا يمكن التراجع.</item>
+        <item quantity="few">حذف %1$d عناصر؟ لا يمكن التراجع.</item>
+        <item quantity="many">حذف %1$d عنصرًا؟ لا يمكن التراجع.</item>
+        <item quantity="other">حذف %1$d عنصر؟ لا يمكن التراجع.</item>
+    </plurals>
     <string name="tl_deleted">تم حذف %1$d من %2$d</string>
     <string name="tl_junk_none">لا توجد ملفات غير مفيدة</string>
-    <string name="tl_junk_summary">%1$d عنصر · %2$s</string>
+    <plurals name="tl_junk_summary">
+        <item quantity="zero">%1$d عنصر · %2$s</item>
+        <item quantity="one">عنصر واحد · %2$s</item>
+        <item quantity="two">عنصران · %2$s</item>
+        <item quantity="few">%1$d عناصر · %2$s</item>
+        <item quantity="many">%1$d عنصرًا · %2$s</item>
+        <item quantity="other">%1$d عنصر · %2$s</item>
+    </plurals>
     <string name="tl_junk_all">حذف الكل (%1$d)</string>
     <string name="tl_k_empty_dir">مجلد فارغ</string>
     <string name="tl_k_empty_file">ملف فارغ</string>
@@ -600,8 +663,22 @@
     <string name="pk_updates_sub">الحزم الأحدث من المثبّت على جهازك فقط</string>
     <string name="pk_dupes">تنظيف النسخ المكررة (%1$d)</string>
     <string name="pk_dupes_sub">يحذف الإصدارات الأقدم من الحزمة نفسها ويُبقي الأحدث</string>
-    <string name="pk_dupes_q">سيُحذف %1$d ملف (%2$s) ويُبقى أحدث إصدار من كل تطبيق.</string>
-    <string name="pk_dupes_done">تم حذف %1$d ملف</string>
+    <plurals name="pk_dupes_q">
+        <item quantity="zero">سيُحذف %1$d ملف (%2$s) ويُبقى أحدث إصدار من كل تطبيق.</item>
+        <item quantity="one">سيُحذف ملف واحد (%2$s) ويُبقى أحدث إصدار من كل تطبيق.</item>
+        <item quantity="two">سيُحذف ملفين (%2$s) ويُبقى أحدث إصدار من كل تطبيق.</item>
+        <item quantity="few">سيُحذف %1$d ملفات (%2$s) ويُبقى أحدث إصدار من كل تطبيق.</item>
+        <item quantity="many">سيُحذف %1$d ملفًا (%2$s) ويُبقى أحدث إصدار من كل تطبيق.</item>
+        <item quantity="other">سيُحذف %1$d ملف (%2$s) ويُبقى أحدث إصدار من كل تطبيق.</item>
+    </plurals>
+    <plurals name="pk_dupes_done">
+        <item quantity="zero">تم حذف %1$d ملف</item>
+        <item quantity="one">تم حذف ملف واحد</item>
+        <item quantity="two">تم حذف ملفين</item>
+        <item quantity="few">تم حذف %1$d ملفات</item>
+        <item quantity="many">تم حذف %1$d ملفًا</item>
+        <item quantity="other">تم حذف %1$d ملف</item>
+    </plurals>
     <string name="pk_share">مشاركة الحزمة</string>
     <string name="pk_ad_pkg">اسم الحزمة</string>
     <string name="pk_ad_first">أول تثبيت</string>
@@ -613,13 +690,34 @@
     <string name="sa_of_total">من %s</string>
     <string name="sa_system">النظام وأخرى</string>
     <string name="sa_analyzing">جارٍ التحليل…</string>
-    <string name="sa_card_large_sub">%1$d ملف · %2$s فأكثر</string>
+    <plurals name="sa_card_large_sub">
+        <item quantity="zero">%1$d ملف · %2$s فأكثر</item>
+        <item quantity="one">ملف واحد · %2$s فأكثر</item>
+        <item quantity="two">ملفان · %2$s فأكثر</item>
+        <item quantity="few">%1$d ملفات · %2$s فأكثر</item>
+        <item quantity="many">%1$d ملفًا · %2$s فأكثر</item>
+        <item quantity="other">%1$d ملف · %2$s فأكثر</item>
+    </plurals>
     <string name="sa_card_cache_sub">اضغط للتنظيف</string>
     <string name="sa_select_hint">اضغط للتحديد · اضغط مطولاً لفتح المجلد</string>
     <string name="sa_selected_n">%1$d محدد</string>
-    <string name="sa_delete_title">حذف %1$d ملف؟</string>
+    <plurals name="sa_delete_title">
+        <item quantity="zero">حذف %1$d ملف؟</item>
+        <item quantity="one">حذف ملف واحد؟</item>
+        <item quantity="two">حذف ملفين؟</item>
+        <item quantity="few">حذف %1$d ملفات؟</item>
+        <item quantity="many">حذف %1$d ملفًا؟</item>
+        <item quantity="other">حذف %1$d ملف؟</item>
+    </plurals>
     <string name="sa_delete_msg">سيتم تحرير %s ولا يمكن التراجع عن الحذف.</string>
-    <string name="sa_deleted">تم حذف %1$d ملف وتحرير %2$s</string>
+    <plurals name="sa_deleted">
+        <item quantity="zero">تم حذف %1$d ملف وتحرير %2$s</item>
+        <item quantity="one">تم حذف ملف واحد وتحرير %2$s</item>
+        <item quantity="two">تم حذف ملفين وتحرير %2$s</item>
+        <item quantity="few">تم حذف %1$d ملفات وتحرير %2$s</item>
+        <item quantity="many">تم حذف %1$d ملفًا وتحرير %2$s</item>
+        <item quantity="other">تم حذف %1$d ملف وتحرير %2$s</item>
+    </plurals>
     <string name="sa_show_more">عرض المزيد</string>
     <string name="sa_none_large">لا توجد ملفات بهذا الحجم</string>
     <string name="sa_apps_all">عرض المزيد من التطبيقات</string>
@@ -850,7 +948,14 @@
     <string name="lock_wrong">كلمة المرور غير صحيحة</string>
     <string name="lock_open">فتح</string>
     <string name="lock_unsupported">طريقة حماية هذا الملف غير مدعومة</string>
-    <string name="fm_del_failed_n">تعذّر حذف %1$d عنصر. تأكد أنها ليست قيد الاستخدام أو للقراءة فقط</string>
+    <plurals name="fm_del_failed_n">
+        <item quantity="zero">تعذّر حذف %1$d عنصر. تأكد أنها ليست قيد الاستخدام أو للقراءة فقط</item>
+        <item quantity="one">تعذّر حذف عنصر واحد. تأكد أنه ليس قيد الاستخدام أو للقراءة فقط</item>
+        <item quantity="two">تعذّر حذف عنصرين. تأكد أنهما ليسا قيد الاستخدام أو للقراءة فقط</item>
+        <item quantity="few">تعذّر حذف %1$d عناصر. تأكد أنها ليست قيد الاستخدام أو للقراءة فقط</item>
+        <item quantity="many">تعذّر حذف %1$d عنصرًا. تأكد أنها ليست قيد الاستخدام أو للقراءة فقط</item>
+        <item quantity="other">تعذّر حذف %1$d عنصر. تأكد أنها ليست قيد الاستخدام أو للقراءة فقط</item>
+    </plurals>
     <string name="fm_deleting_n">جارٍ الحذف… %1$d</string>
     <string name="fm_usb">فلاشة USB</string>
     <string name="fm_usb_n">فلاشة USB %1$d</string>
@@ -862,7 +967,14 @@
     <string name="as_later">لاحقًا</string>
     <string name="as_stop">إيقاف الاقتراحات</string>
     <string name="as_cleanup_t">تنظيف التخزين</string>
-    <string name="as_cleanup_m">حذفت %1$d عنصرًا قبل قليل. تبي أفتح لك تحليل التخزين لتشوف أكبر الملفات وتنظّف دفعة وحدة؟</string>
+    <plurals name="as_cleanup_m">
+        <item quantity="zero">حذفت %1$d عنصرًا قبل قليل. تبي أفتح لك تحليل التخزين لتشوف أكبر الملفات وتنظّف دفعة وحدة؟</item>
+        <item quantity="one">حذفت عنصر واحد قبل قليل. تبي أفتح لك تحليل التخزين لتشوف أكبر الملفات وتنظّف دفعة وحدة؟</item>
+        <item quantity="two">حذفت عنصرين قبل قليل. تبي أفتح لك تحليل التخزين لتشوف أكبر الملفات وتنظّف دفعة وحدة؟</item>
+        <item quantity="few">حذفت %1$d عناصر قبل قليل. تبي أفتح لك تحليل التخزين لتشوف أكبر الملفات وتنظّف دفعة وحدة؟</item>
+        <item quantity="many">حذفت %1$d عنصرًا قبل قليل. تبي أفتح لك تحليل التخزين لتشوف أكبر الملفات وتنظّف دفعة وحدة؟</item>
+        <item quantity="other">حذفت %1$d عنصرًا قبل قليل. تبي أفتح لك تحليل التخزين لتشوف أكبر الملفات وتنظّف دفعة وحدة؟</item>
+    </plurals>
     <string name="as_cleanup_y">فتح التحليل</string>
     <string name="as_arc_t">الأرشيفات المفكوكة</string>
     <string name="as_arc_m">فككت %1$d أرشيف قبل قليل. الأرشيفات الأصلية غالبًا ما تحتاجها بعد الفك، تبي تراجعها وتحذف اللي ما تحتاجه؟</string>
@@ -921,4 +1033,9 @@
     <string name="px_err_pw">كلمتا السر غير متطابقتين</string>
     <string name="px_err_pw_empty">اكتب كلمة السر</string>
     <string name="px_err_save">تعذّر الحفظ</string>
+    <string name="edit_err_ro_storage">لا يمكن التحرير: وحدة التخزين للقراءة فقط</string>
+    <string name="edit_err_no_perm">لا يمكن التحرير: لا يوجد إذن للكتابة في هذا الملف</string>
+    <string name="edit_err_encoding">لا يمكن تحرير هذا الملف بسبب ترميزه، فُتح للقراءة فقط</string>
+    <string name="set_vault_btn">إظهار زر الخزنة</string>
+    <string name="set_vault_btn_sub">زر الخزنة في الترويسة وخيار القفل في الخزنة ضمن قائمة الملفات</string>
 </resources>

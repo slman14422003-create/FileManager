@@ -2,7 +2,10 @@
 <resources>
     <string name="sx_a_count">%1$d apps selected</string>
 
-    <string name="sd_summary">%1$d item(s) • %2$s</string>
+    <plurals name="sd_summary">
+        <item quantity="one">%1$d item • %2$s</item>
+        <item quantity="other">%1$d items • %2$s</item>
+    </plurals>
     <string name="sd_measuring">Measuring…</string>
     <string name="sd_passes_title">Overwrite passes</string>
     <string name="sd_passes_hint">Each pass writes new data over every byte of the file. More passes are safer but take longer.</string>

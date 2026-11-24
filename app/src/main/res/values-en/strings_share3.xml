@@ -15,7 +15,10 @@
     <string name="sx3_contacts_sub">Pick contacts and send them as a vCard file</string>
     <string name="sx3_text_sub">Send some text or what you copied</string>
     <string name="sx3_scanning">Searching: %1$s</string>
-    <string name="sx3_found">%1$d files found so far</string>
+    <plurals name="sx3_found">
+        <item quantity="one">%1$d file found so far</item>
+        <item quantity="other">%1$d files found so far</item>
+    </plurals>
     <string name="sx3_stop">Stop</string>
     <string name="sx3_added">%1$d</string>
     <string name="sx3_scanning_short">Searching…</string>
@@ -24,6 +27,9 @@
     <string name="sp_selected">%1$d selected · %2$s</string>
     <string name="sp_add">Add (%1$d)</string>
     <string name="sp_empty">No files</string>
-    <string name="sp_found">%1$d items</string>
+    <plurals name="sp_found">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
     <string name="sp_hint">Tap to choose what to send</string>
 </resources>
