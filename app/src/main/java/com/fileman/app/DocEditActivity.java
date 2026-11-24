@@ -158,12 +158,30 @@ public class DocEditActivity extends BaseActivity {
         s.setDomStorageEnabled(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setBlockNetworkLoads(true);
+        s.setGeolocationEnabled(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setSaveFormData(false);
         s.setBuiltInZoomControls(false);
         s.setSupportZoom(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setBackgroundColor(Ui.color(this, R.color.bg));
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) {
+                return true;
+            }
+
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, android.webkit.WebResourceRequest r) {
+                String sc = r.getUrl() == null ? null : r.getUrl().getScheme();
+                if (sc == null || sc.equals("about") || sc.equals("data") || sc.equals("blob")) return null;
+                return new android.webkit.WebResourceResponse("text/plain", "utf-8", new java.io.ByteArrayInputStream(new byte[0]));
+            }
+
             @Override
             public void onPageFinished(WebView v, String url) {
                 applyAppTheme();

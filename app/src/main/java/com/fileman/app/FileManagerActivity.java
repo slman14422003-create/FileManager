@@ -418,6 +418,14 @@ public class FileManagerActivity extends BaseActivity {
 
             @Override
             public void onRowLongClick(Entry live, View row) {
+                if (pickDir || saveName != null) {
+                    toast(pickDir ? R.string.pick_dir_hint : R.string.pick_save_hint);
+                    return;
+                }
+                if (pick && !pickMulti && live.dir) {
+                    toast(R.string.pick_hint);
+                    return;
+                }
                 toggleSelect(live);
             }
 
@@ -747,7 +755,7 @@ public class FileManagerActivity extends BaseActivity {
         shown.addAll(next);
         Set<String> alive = new LinkedHashSet<>();
         for (Entry e : shown) alive.add(e.path());
-        if (!pickMulti) selected.retainAll(alive);
+        if (!pick) selected.retainAll(alive);
         updateChrome();   // builds the new snapshot list and submits it
         updateEmptyView();
         requestKids();
@@ -941,7 +949,7 @@ public class FileManagerActivity extends BaseActivity {
 
     private void navigate(File dir, boolean forward) {
         if (rv != null && mode == M_DIR && cur != null && !dir.equals(cur)) Motion.pageIn(rv, forward);
-        if (!pickMulti) clearSelectionQuiet();   // picking several files: the choice survives moving between folders
+        if (!pick) clearSelectionQuiet();   // picking several files: the choice survives moving between folders
         ui.removeCallbacks(searchRun);
         suppressSearch = true;
         searchView.setText("");
@@ -1372,7 +1380,7 @@ public class FileManagerActivity extends BaseActivity {
         // drop selections that no longer exist
         Set<String> alive = new LinkedHashSet<>();
         for (Entry e : shown) alive.add(e.path());
-        if (!pickMulti) selected.retainAll(alive);
+        if (!pick) selected.retainAll(alive);
         updateChrome();   // submits the rows once
         updateEmptyView();
         requestKids();
@@ -2039,7 +2047,7 @@ public class FileManagerActivity extends BaseActivity {
     // ------------------------------------------------------------------ selection
 
     private void onItemClick(Entry e) {
-        if (!selected.isEmpty() && !(pickMulti && e.dir)) {
+        if (!selected.isEmpty() && !(pick && e.dir)) {
             toggleSelect(e);
             return;
         }
