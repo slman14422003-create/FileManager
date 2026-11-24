@@ -2,5 +2,6 @@
 <set xmlns:android="http://schemas.android.com/apk/res/android"
     android:interpolator="@interpolator/ios_out"
     android:zAdjustment="top">
-    <alpha android:duration="150" android:fromAlpha="0" android:toAlpha="1" />
+    <alpha android:duration="@integer/motion_tab_in" android:fromAlpha="0" android:toAlpha="1" />
+    <translate android:duration="@integer/motion_tab_in" android:fromXDelta="4%" android:toXDelta="0" />
 </set>
