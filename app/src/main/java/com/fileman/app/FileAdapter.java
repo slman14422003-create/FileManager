@@ -428,6 +428,7 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
         }
         h.shapeIdx = idx;
         h.card.setBackground(d);
+        d.jumpToCurrentState();
     }
 
     /** Scrolling header views (title, search, path, banners) that sit above the rows inside the same RecyclerView. */

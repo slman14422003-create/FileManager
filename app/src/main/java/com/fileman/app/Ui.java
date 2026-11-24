@@ -543,34 +543,11 @@ public final class Ui {
                                                                          int fillRes, int inset) {
         final boolean selected = fillRes == R.color.accent_soft;
         float big = dp(c, 12);   // inset-grouped list: rounded outer corners, square inside
-        float small = 0f;
-        float top = first ? big : small;
-        float bottom = last ? big : small;
-        float[] radii = {top, top, top, top, bottom, bottom, bottom, bottom};
-        GradientDrawable fill = new GradientDrawable();
-        fill.setColor(color(c, fillRes));
-        fill.setCornerRadii(radii);
-        if (selected) fill.setStroke(Math.max(1, dp(c, 1)), color(c, R.color.accent));   // selected row: soft fill plus a 1dp accent stroke
-        android.graphics.drawable.Drawable base = fill;
-        if (!last && !selected) {
-            GradientDrawable line = new GradientDrawable();
-            line.setColor(color(c, R.color.stroke));
-            android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(
-                    new android.graphics.drawable.Drawable[]{fill, line});
-            ld.setLayerGravity(1, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL);
-            ld.setLayerHeight(1, Math.max(1, Math.round(c.getResources().getDisplayMetrics().density * 0.5f)));
-            ld.setLayerInsetStart(1, dp(c, inset));
-            base = ld;
-        }
-        GradientDrawable press = new GradientDrawable();
-        press.setColor(color(c, R.color.row_press));
-        press.setCornerRadii(radii);
-        android.graphics.drawable.StateListDrawable flash = new android.graphics.drawable.StateListDrawable();
-        flash.setExitFadeDuration(220);   // like UIKit: the row greys instantly and fades back when released
-        flash.addState(new int[]{android.R.attr.state_pressed}, press);
-        flash.addState(new int[]{}, new android.graphics.drawable.ColorDrawable(0));
-        return new android.graphics.drawable.LayerDrawable(
-                new android.graphics.drawable.Drawable[]{base, flash});
+        RowBg.Spec spec = new RowBg.Spec(color(c, fillRes), color(c, R.color.accent), Math.max(1, dp(c, 1)),
+                color(c, R.color.stroke), dp(c, inset),
+                Math.max(1, Math.round(c.getResources().getDisplayMetrics().density * 0.5f)),
+                color(c, R.color.row_press), first ? big : 0f, last ? big : 0f, selected, !last && !selected);
+        return new RowBg(spec);
     }
 
     /** Groups every run of consecutive row cards inside a container. */
