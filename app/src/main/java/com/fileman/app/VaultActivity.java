@@ -14,7 +14,6 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -38,19 +37,19 @@ public class VaultActivity extends BaseActivity {
         final List<File> only = new ArrayList<>();
         for (File f : files) if (f.isFile()) only.add(f);
         if (only.isEmpty()) {
-            Toast.makeText(a, R.string.v_only_files, Toast.LENGTH_SHORT).show();
+            Flash.auto(a, R.string.v_only_files);
             return;
         }
         VaultGate.ask(a, () -> new Dlg(a).setTitle(R.string.v_add_title).setMessage(R.string.v_add_msg)
                 .setPositiveButton(R.string.v_add_go, (d, w) -> {
-                    Toast.makeText(a, R.string.v_busy, Toast.LENGTH_SHORT).show();
+                    Flash.auto(a, R.string.v_busy);
                     new Thread(() -> {
                         int ok = 0;
                         for (File f : only) if (Vault.protect(a, f) != null) ok++;
                         final int n = ok;
                         a.runOnUiThread(() -> {
                             if (!(a instanceof VaultActivity)) VaultGate.close(a);
-                            Toast.makeText(a, a.getString(R.string.v_added_n, n), Toast.LENGTH_SHORT).show();
+                            Flash.auto(a, R.plurals.v_added_n, a.getResources().getQuantityString(R.plurals.v_added_n, (int) (n), n));
                             if (done != null) done.run();
                         });
                     }, "vault-add").start();
@@ -125,8 +124,7 @@ public class VaultActivity extends BaseActivity {
                 if (idle || Hostile.hooking()) {
                     VaultGate.close(VaultActivity.this);
                     renderLocked();
-                    Toast.makeText(VaultActivity.this, idle ? R.string.vk_idle : R.string.vk_hooked,
-                            Toast.LENGTH_LONG).show();
+                    Flash.auto(VaultActivity.this, idle ? R.string.vk_idle : R.string.vk_hooked);
                 } else {
                     io.execute(() -> Vault.clearOldTemps(getApplicationContext(), 10 * 60_000L));
                 }
@@ -187,7 +185,7 @@ public class VaultActivity extends BaseActivity {
                     render();
                 } else {
                     VaultKey.bioEnable(this, this::render,
-                            () -> Toast.makeText(this, R.string.vk_bio_fail, Toast.LENGTH_SHORT).show());
+                            () -> Flash.auto(this, R.string.vk_bio_fail));
                 }
             }));
         }
@@ -231,7 +229,7 @@ public class VaultActivity extends BaseActivity {
             } else {
                 VaultGate.newPassword(this, R.string.vk_panic, pw -> {
                     if (VaultKey.isReal(this, pw)) {
-                        Toast.makeText(this, R.string.vk_panic_same, Toast.LENGTH_LONG).show();
+                        Flash.auto(this, R.string.vk_panic_same);
                     } else {
                         VaultKey.setPanic(this, pw);
                     }
@@ -320,7 +318,7 @@ public class VaultActivity extends BaseActivity {
                     if (!isDestroyed()) Opener.open(this, f);
                 });
             } catch (Throwable t) {
-                ui.post(() -> Toast.makeText(this, R.string.v_open_failed, Toast.LENGTH_LONG).show());
+                ui.post(() -> Flash.auto(this, R.string.v_open_failed));
             }
         });
     }
@@ -334,11 +332,11 @@ public class VaultActivity extends BaseActivity {
                 Vault.decryptTo(getApplicationContext(), it.id, dest);
                 Vault.destroy(getApplicationContext(), it.id);
                 ui.post(() -> {
-                    Toast.makeText(this, getString(R.string.v_restored, dest.getName()), Toast.LENGTH_LONG).show();
+                    Flash.auto(this, R.string.v_restored, getString(R.string.v_restored, dest.getName()));
                     render();
                 });
             } catch (Throwable t) {
-                ui.post(() -> Toast.makeText(this, R.string.v_open_failed, Toast.LENGTH_LONG).show());
+                ui.post(() -> Flash.auto(this, R.string.v_open_failed));
             }
         });
     }
@@ -358,7 +356,7 @@ public class VaultActivity extends BaseActivity {
                 .setPositiveButton(R.string.v_destroy, (d, w) -> io.execute(() -> {
                     Vault.destroy(getApplicationContext(), it.id);
                     ui.post(() -> {
-                        Toast.makeText(this, R.string.v_destroyed, Toast.LENGTH_SHORT).show();
+                        Flash.auto(this, R.string.v_destroyed);
                         render();
                     });
                 }))

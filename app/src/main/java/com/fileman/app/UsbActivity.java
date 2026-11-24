@@ -16,7 +16,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -110,7 +109,7 @@ public class UsbActivity extends BaseActivity {
             if (all == null) {   // drive gone (checked off the UI thread: a removed USB drive can block)
                 ui.post(() -> {
                     if (isFinishing() || isDestroyed() || mine != token) return;
-                    Toast.makeText(this, R.string.usb_removed, Toast.LENGTH_SHORT).show();
+                    Flash.auto(this, R.string.usb_removed);
                     finish();
                 });
                 return;

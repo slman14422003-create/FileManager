@@ -169,7 +169,7 @@ public class ZoomImageView extends AppCompatImageView {
         if (zoomAnim != null) zoomAnim.cancel();
         final float start = currentScale();
         zoomAnim = ValueAnimator.ofFloat(0f, 1f);
-        zoomAnim.setDuration(260);
+        zoomAnim.setDuration(Motion.NORMAL);
         zoomAnim.setInterpolator(Motion.OUT);
         zoomAnim.addUpdateListener(a -> {
             float t = (float) a.getAnimatedValue();

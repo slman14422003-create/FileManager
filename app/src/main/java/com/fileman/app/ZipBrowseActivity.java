@@ -15,7 +15,6 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AlertDialog;
@@ -96,7 +95,7 @@ public class ZipBrowseActivity extends BaseActivity {
         String path = getIntent().getStringExtra("path");
         zip = path == null ? null : new File(path);
         if (zip == null || !zip.isFile()) {
-            Toast.makeText(this, R.string.fm_cannot_open, Toast.LENGTH_SHORT).show();
+            Flash.auto(this, R.string.fm_cannot_open);
             finish();
             return;
         }
@@ -267,7 +266,7 @@ public class ZipBrowseActivity extends BaseActivity {
             if (destroyed) return;
             loading.setVisibility(View.INVISIBLE);
             if (ferr != 0) {
-                Toast.makeText(this, ferr, Toast.LENGTH_LONG).show();
+                Flash.auto(this, ferr);
                 finish();
                 return;
             }
@@ -335,7 +334,7 @@ public class ZipBrowseActivity extends BaseActivity {
     private void refreshChrome() {
         subtitle.setText(query.isEmpty() ? (arc == null ? "" : arc.format + " · ") + Fmt.size(zip.length())
                 : getString(R.string.zip_search_n, shown.size(), query));
-        zipPill.setText(getString(R.string.fm_n_files, fileCount));
+        zipPill.setText(getResources().getQuantityString(R.plurals.fm_n_files, (int) (fileCount), fileCount));
         buildCrumbs();
         empty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
         empty.setText(tree.isEmpty() ? R.string.zip_empty : R.string.zip_folder_empty);
@@ -443,7 +442,7 @@ public class ZipBrowseActivity extends BaseActivity {
             int type = n.dir ? Cats.T_DIR : Cats.typeOfExt(ext);
             String sub = n.subBase;
             if (sub == null) {   // formatting dates and sizes is costly: once per entry, not once per bind
-                sub = n.dir ? getString(R.string.fm_items_n, n.kids)
+                sub = n.dir ? getResources().getQuantityString(R.plurals.fm_items_n, (int) (n.kids), n.kids)
                         : Fmt.size(n.size) + (n.time > 0 ? " · " + Fmt.date(n.time) : "");
                 n.subBase = sub;
             }
@@ -547,7 +546,7 @@ public class ZipBrowseActivity extends BaseActivity {
     /** Unpacks one entry into the cache, then shares it or hands it to another app. */
     private void exportEntry(final Node n, final boolean share) {
         if (n.size > cacheRoom()) {
-            Toast.makeText(this, R.string.zip_too_big, Toast.LENGTH_LONG).show();
+            Flash.auto(this, R.string.zip_too_big);
             return;
         }
         loading.setVisibility(View.VISIBLE);
@@ -567,7 +566,7 @@ public class ZipBrowseActivity extends BaseActivity {
             ui.post(() -> {
                 if (destroyed) return;
                 loading.setVisibility(View.INVISIBLE);
-                if (f == null) Toast.makeText(this, ferr != 0 ? ferr : R.string.zip_failed, Toast.LENGTH_LONG).show();
+                if (f == null) Flash.auto(this, ferr != 0 ? ferr : R.string.zip_failed);
                 else if (share) Opener.share(this, f);
                 else Opener.external(this, f, true);
             });
@@ -598,7 +597,7 @@ public class ZipBrowseActivity extends BaseActivity {
 
     private void preview(final Node n) {
         if (n.size > cacheRoom()) {
-            Toast.makeText(this, R.string.zip_too_big, Toast.LENGTH_LONG).show();
+            Flash.auto(this, R.string.zip_too_big);
             return;
         }
         loading.setVisibility(View.VISIBLE);
@@ -619,7 +618,7 @@ public class ZipBrowseActivity extends BaseActivity {
                 if (destroyed) return;
                 loading.setVisibility(View.INVISIBLE);
                 if (ferr != 0 || f == null) {
-                    Toast.makeText(this, ferr != 0 ? ferr : R.string.zip_failed, Toast.LENGTH_LONG).show();
+                    Flash.auto(this, ferr != 0 ? ferr : R.string.zip_failed);
                 } else {
                     Opener.open(this, f);
                 }
@@ -827,7 +826,7 @@ public class ZipBrowseActivity extends BaseActivity {
                 hideBusy();
                 String msg = ferr != 0 ? getString(ferr)
                         : ftext != null ? ftext
-                        : getString(R.string.zip_extracted_to, fc, dest.getName());
+                        : getResources().getQuantityString(R.plurals.zip_extracted_to, (int) (fc), fc, dest.getName());
                 if (ferr == 0 && ftext == null) {
                     selected.clear();
                     refreshChrome();
@@ -839,7 +838,7 @@ public class ZipBrowseActivity extends BaseActivity {
                             })
                             .setNegativeButton(android.R.string.ok, null).show();
                 } else {
-                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                    Flash.auto(this, msg);
                 }
             });
         });
@@ -915,7 +914,7 @@ public class ZipBrowseActivity extends BaseActivity {
             final boolean ok = SaveCopy.toDownloads(this, zip);
             ui.post(() -> {
                 if (destroyed) return;
-                Toast.makeText(this, ok ? R.string.zip_saved_copy : R.string.zip_save_failed, Toast.LENGTH_LONG).show();
+                Flash.auto(this, ok ? R.string.zip_saved_copy : R.string.zip_save_failed);
             });
         });
     }

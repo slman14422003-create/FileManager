@@ -5,7 +5,6 @@ import android.text.InputType;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.Arrays;
 
@@ -28,7 +27,7 @@ final class VaultGate {
             return;
         }
         if (Hostile.hooking()) {
-            Toast.makeText(a, R.string.vk_hooked, Toast.LENGTH_LONG).show();
+            Flash.auto(a, R.string.vk_hooked);
             if (cancel != null) cancel.run();
             return;
         }
@@ -76,12 +75,12 @@ final class VaultGate {
                     char[] y = Pass.take(p2);
                     int why = Pass.weak(x);
                     if (why != 0) {
-                        Toast.makeText(a, why, Toast.LENGTH_SHORT).show();
+                        Flash.auto(a, why);
                         Pass.wipe(x);
                         Pass.wipe(y);
                         retry.run();
                     } else if (!Arrays.equals(x, y)) {
-                        Toast.makeText(a, R.string.vk_mismatch, Toast.LENGTH_SHORT).show();
+                        Flash.auto(a, R.string.vk_mismatch);
                         Pass.wipe(x);
                         Pass.wipe(y);
                         retry.run();
@@ -103,7 +102,7 @@ final class VaultGate {
             if (made) {
                 ok.run();
             } else {
-                Toast.makeText(a, R.string.v_open_failed, Toast.LENGTH_SHORT).show();
+                Flash.auto(a, R.string.v_open_failed);
                 if (cancel != null) cancel.run();
             }
         }, cancel, true);
@@ -139,16 +138,16 @@ final class VaultGate {
                         Pass.wipe(pw);
                     }
                     if (Vault.isEmpty(a)) {
-                        Toast.makeText(a, R.string.vk_wrong, Toast.LENGTH_SHORT).show();
+                        Flash.auto(a, R.string.vk_wrong);
                         unlock(a, ok, cancel);
                         return;
                     }
                     int left = Vault.recordFailure(a);
                     if (left <= 0) {
-                        Toast.makeText(a, R.string.v_wiped_toast, Toast.LENGTH_LONG).show();
+                        Flash.auto(a, R.string.v_wiped_toast);
                         if (cancel != null) cancel.run();
                     } else {
-                        Toast.makeText(a, a.getString(R.string.v_attempts_left, left), Toast.LENGTH_SHORT).show();
+                        Flash.auto(a, R.string.v_attempts_left, a.getString(R.string.v_attempts_left, left));
                         unlock(a, ok, cancel);
                     }
                 })
@@ -165,7 +164,7 @@ final class VaultGate {
                 .setPositiveButton(R.string.v_destroy, (d, w) -> {
                     Vault.destroyAll(a, "forgot");
                     VaultKey.reset(a);
-                    Toast.makeText(a, R.string.v_destroyed, Toast.LENGTH_SHORT).show();
+                    Flash.auto(a, R.string.v_destroyed);
                     if (cancel != null) cancel.run();
                 })
                 .setNegativeButton(R.string.cancel, null).show());
