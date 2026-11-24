@@ -511,9 +511,9 @@ public class FileManagerActivity extends BaseActivity {
             }
         });
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> drawerRoot.openDrawer(placesPanel));
-        ((ImageButton) findViewById(R.id.btnBack)).setImageResource(R.drawable.ic_menu);
-        findViewById(R.id.btnBack).setContentDescription(getString(R.string.fm_places));
+        listHeader.findViewById(R.id.btnBack).setOnClickListener(v -> drawerRoot.openDrawer(placesPanel));
+        ((ImageButton) listHeader.findViewById(R.id.btnBack)).setImageResource(R.drawable.ic_menu);
+        listHeader.findViewById(R.id.btnBack).setContentDescription(getString(R.string.fm_places));
         action(btnSearch, R.drawable.ic_search, R.string.fm_search, v -> setSearchOpen(!searchOpen, true));
         action(btnA2, R.drawable.ic_sort, R.string.fm_sort, v -> sortMenu());
         btnRefresh.setImageResource(R.drawable.ic_more);
@@ -544,7 +544,7 @@ public class FileManagerActivity extends BaseActivity {
             clip.clear();
             updatePasteBar();
         });
-        findViewById(R.id.permGrant).setOnClickListener(v -> Perms.requestAllFiles(this));
+        listHeader.findViewById(R.id.permGrant).setOnClickListener(v -> Perms.requestAllFiles(this));
 
         searchView.addTextChangedListener(new TextWatcher() {
             @Override
