@@ -235,7 +235,11 @@ final class ApkConverter {
             File dest = unique(outDir, name);
             if (sign) {
                 if (st != null) st.on(R.string.cv_stage_sign);
-                signDebug(c, mergedApk, dest);
+                try {
+                    signDevice(mergedApk, dest);
+                } catch (Throwable keyFailure) {
+                    signDebug(c, mergedApk, dest);
+                }
                 r.signed = true;
             } else {
                 PkgInstaller.copy(new FileInputStream(mergedApk), new FileOutputStream(dest), null);
@@ -243,6 +247,39 @@ final class ApkConverter {
             r.file = dest;
         }
         return r;
+    }
+
+    private static final String SIGN_ALIAS = "fm_apk_sign";
+
+    private static void signDevice(File in, File out) throws Exception {
+        KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        if (!ks.containsAlias(SIGN_ALIAS)) {
+            java.security.KeyPairGenerator g = java.security.KeyPairGenerator.getInstance(
+                    android.security.keystore.KeyProperties.KEY_ALGORITHM_RSA, "AndroidKeyStore");
+            g.initialize(new android.security.keystore.KeyGenParameterSpec.Builder(SIGN_ALIAS,
+                    android.security.keystore.KeyProperties.PURPOSE_SIGN)
+                    .setDigests(android.security.keystore.KeyProperties.DIGEST_SHA1,
+                            android.security.keystore.KeyProperties.DIGEST_SHA256)
+                    .setSignaturePaddings(android.security.keystore.KeyProperties.SIGNATURE_PADDING_RSA_PKCS1)
+                    .setKeySize(2048)
+                    .setCertificateSubject(new javax.security.auth.x500.X500Principal("CN=File Manager Converted APK"))
+                    .build());
+            g.generateKeyPair();
+        }
+        java.security.PrivateKey key = (java.security.PrivateKey) ks.getKey(SIGN_ALIAS, null);
+        X509Certificate cert = (X509Certificate) ks.getCertificate(SIGN_ALIAS);
+        if (key == null || cert == null) throw new IOException("no key");
+        new ApkSigner.Builder(Collections.singletonList(new ApkSigner.SignerConfig.Builder("CERT", key,
+                Collections.singletonList(cert)).build()))
+                .setInputApk(in)
+                .setOutputApk(out)
+                .setCreatedBy("Android Gradle 8.0.2")
+                .setV1SigningEnabled(true)
+                .setV2SigningEnabled(true)
+                .setV3SigningEnabled(true)
+                .build()
+                .sign();
     }
 
     private static void signDebug(Context c, File in, File out) throws Exception {

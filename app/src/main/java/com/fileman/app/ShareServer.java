@@ -196,24 +196,39 @@ final class ShareServer {
             }
             s.setSoTimeout(10000);
             ip = s.getInetAddress() == null ? "" : s.getInetAddress().getHostAddress();
-            DataInputStream in = new DataInputStream(new BufferedInputStream(s.getInputStream(), 8192));
-            DataOutputStream out = new DataOutputStream(new BufferedOutputStream(s.getOutputStream(), 65536));
-            if (in.readInt() != ShareProto.MAGIC) return;
-            in.readUnsignedByte();
-            byte[] got = new byte[16];
-            in.readFully(got);
-            String peerName = in.readUTF();
-            if (peerName.length() > 64) peerName = peerName.substring(0, 64);
-            peerName = peerName.replaceAll("[\\p{Cntrl}]", "_");
-            if (token == null || !MessageDigest.isEqual(got, token)) {
+            java.io.InputStream rawIn = s.getInputStream();
+            java.io.OutputStream rawOut = s.getOutputStream();
+            DataInputStream hello = new DataInputStream(rawIn);
+            if (hello.readInt() != ShareProto.MAGIC) return;
+            if (hello.readUnsignedByte() != ShareProto.VERSION) return;
+            if (token == null) return;
+            byte[] cn = new byte[ShareCrypt.NONCE_LEN];
+            hello.readFully(cn);
+            byte[] sn = ShareCrypt.nonce();
+            rawOut.write(sn);
+            rawOut.flush();
+            DataInputStream in;
+            DataOutputStream out;
+            try {
+                ShareCrypt.Keys keys = ShareCrypt.derive(token, cn, sn);
+                in = new DataInputStream(new BufferedInputStream(
+                        new ShareCrypt.In(new BufferedInputStream(rawIn, 65536), keys.c2s), 8192));
+                out = new DataOutputStream(new ShareCrypt.Out(new BufferedOutputStream(rawOut, 65536), keys.s2c));
+            } catch (java.security.GeneralSecurityException e) {
+                return;
+            }
+            String peerName;
+            try {
+                peerName = in.readUTF();
+            } catch (IOException e) {
                 try {
                     Thread.sleep(500);
                 } catch (InterruptedException ignored) {
                 }
-                out.writeByte(ShareProto.DENIED);
-                out.flush();
                 return;
             }
+            if (peerName.length() > 64) peerName = peerName.substring(0, 64);
+            peerName = peerName.replaceAll("[\\p{Cntrl}]", "_");
             s.setSoTimeout(45000);
             out.writeByte(ShareProto.OK);
             out.writeUTF(deviceName);
@@ -261,7 +276,7 @@ final class ShareServer {
                         out.writeByte(ShareProto.OK);
                         out.writeLong(len);
                         out.flush();
-                        pump(cache, off, len, ch);
+                        pump(cache, off, len, ch, out);
                     } else if (cmd == ShareProto.C_BATCH) {
                         int n = in.readInt();
                         int[] ids = new int[Math.max(0, Math.min(n, 100000))];
@@ -284,7 +299,7 @@ final class ShareServer {
                                 out.writeByte(ShareProto.OK);
                                 out.writeLong(it.size);
                                 out.flush();
-                                pump(src, 0, it.size, ch);
+                                pump(src, 0, it.size, ch, out);
                             } finally {
                                 src.close();
                             }
@@ -331,18 +346,23 @@ final class ShareServer {
         out.flush();
     }
 
-    private void pump(ShareItem.Src src, long off, long len, SocketChannel ch) throws IOException {
+    private void pump(ShareItem.Src src, long off, long len, SocketChannel ch, DataOutputStream out) throws IOException {
         long pos = off;
         long left = len;
+        java.nio.ByteBuffer bb = java.nio.ByteBuffer.allocate(ShareProto.BUF);
         try {
             while (left > 0) {
                 pumping.put(ch, System.currentTimeMillis());
-                long n = src.ch.transferTo(pos, Math.min(left, 1L << 20), ch);
+                bb.clear();
+                bb.limit((int) Math.min(left, bb.capacity()));
+                int n = src.ch.read(bb, pos);
                 if (n <= 0) throw new IOException("short read");
+                out.write(bb.array(), 0, n);
                 pos += n;
                 left -= n;
                 sent.addAndGet(n);
             }
+            out.flush();
         } finally {
             pumping.remove(ch);
         }

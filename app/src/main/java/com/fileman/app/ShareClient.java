@@ -68,11 +68,25 @@ final class ShareClient {
             s.setKeepAlive(true);
             s.connect(new InetSocketAddress(ip, port), 3000);
             s.setSoTimeout(6000);
-            c.in = new DataInputStream(new BufferedInputStream(s.getInputStream(), 8192));
-            c.out = new DataOutputStream(new BufferedOutputStream(s.getOutputStream(), 65536));
-            c.out.writeInt(ShareProto.MAGIC);
-            c.out.writeByte(ShareProto.VERSION);
-            c.out.write(token);
+            if (token == null) throw new IOException("no token");
+            java.io.InputStream rawIn = s.getInputStream();
+            java.io.OutputStream rawOut = s.getOutputStream();
+            byte[] cn = ShareCrypt.nonce();
+            DataOutputStream hello = new DataOutputStream(rawOut);
+            hello.writeInt(ShareProto.MAGIC);
+            hello.writeByte(ShareProto.VERSION);
+            hello.write(cn);
+            hello.flush();
+            byte[] sn = new byte[ShareCrypt.NONCE_LEN];
+            new DataInputStream(rawIn).readFully(sn);
+            try {
+                ShareCrypt.Keys keys = ShareCrypt.derive(token, cn, sn);
+                c.in = new DataInputStream(new BufferedInputStream(
+                        new ShareCrypt.In(new BufferedInputStream(rawIn, 65536), keys.s2c), 8192));
+                c.out = new DataOutputStream(new ShareCrypt.Out(new BufferedOutputStream(rawOut, 65536), keys.c2s));
+            } catch (java.security.GeneralSecurityException e) {
+                throw new IOException("crypto");
+            }
             c.out.writeUTF(myName);
             c.out.flush();
             if (c.in.readUnsignedByte() != ShareProto.OK) throw new IOException("denied");

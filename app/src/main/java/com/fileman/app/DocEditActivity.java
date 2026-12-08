@@ -74,6 +74,7 @@ public class DocEditActivity extends BaseActivity {
     };
 
     private WebView web;
+    private volatile long lastInput;
     private View loading;
     private TextView subtitle;
     private final ActivityResultLauncher<String> pickImage =
@@ -168,6 +169,14 @@ public class DocEditActivity extends BaseActivity {
         s.setSupportZoom(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setBackgroundColor(Ui.color(this, R.color.bg));
+        web.setOnTouchListener((v, ev) -> {
+            lastInput = System.currentTimeMillis();
+            return false;
+        });
+        web.setOnKeyListener((v, code, ev) -> {
+            lastInput = System.currentTimeMillis();
+            return false;
+        });
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -228,10 +237,16 @@ public class DocEditActivity extends BaseActivity {
         try {
             String html = readAsset("editor/" + (excel ? "excel.html" : "word.html"));
             String css = readAsset("editor/editor_theme.css");
+            byte[] nb = new byte[16];
+            new java.security.SecureRandom().nextBytes(nb);
+            String nonce = Base64.encodeToString(nb, Base64.NO_WRAP | Base64.NO_PADDING | Base64.URL_SAFE);
+            html = html.replace("<meta charset=\"utf-8\">", "<meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'nonce-"
+                    + nonce + "'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'\">");
             html = html.replace("<link rel=\"stylesheet\" href=\"editor_theme.css\">", "<style>" + css + "</style>");
+            html = html.replace("<script>", "<script nonce=\"" + nonce + "\">");
             if (excel) {
                 html = html.replace("<script src=\"sheet_engine.js\"></script>",
-                        "<script>" + readAsset("editor/sheet_engine.js") + "</script>");
+                        "<script nonce=\"" + nonce + "\">" + readAsset("editor/sheet_engine.js") + "</script>");
             }
             return html;
         } catch (Exception e) {
@@ -328,6 +343,7 @@ public class DocEditActivity extends BaseActivity {
 
         @JavascriptInterface
         public String pasteText() {
+            if (System.currentTimeMillis() - lastInput > 20000) return "";
             final String[] out = {""};
             final Object lock = new Object();
             final boolean[] done = {false};

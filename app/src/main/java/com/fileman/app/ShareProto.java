@@ -8,7 +8,7 @@ final class ShareProto {
     }
 
     static final int MAGIC = 0x464D5348;
-    static final int VERSION = 2;
+    static final int VERSION = 3;
 
     static final int C_LIST = 1;
     static final int C_GET = 2;

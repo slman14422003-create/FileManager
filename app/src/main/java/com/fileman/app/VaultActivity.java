@@ -285,6 +285,8 @@ public class VaultActivity extends BaseActivity {
         super.onRequestPermissionsResult(code, perms, res);
         if (code == REQ_SMS && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             showSmsCommand();
+        } else if (code == REQ_SMS) {
+            Flash.auto(this, R.string.vk_sms_denied);
         }
     }
 

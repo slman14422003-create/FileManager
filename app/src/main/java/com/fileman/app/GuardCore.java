@@ -62,6 +62,10 @@ final class GuardCore {
     private static final int ID_ALERT = 7100;
     private static final int ID_WIPED = 7101;
     private static final Pattern PKG = Pattern.compile("[A-Za-z0-9_.]{1,200}");
+    private static final Set<String> BUILTIN_TRUSTED = new HashSet<>(java.util.Arrays.asList(
+            "com.google.android.apps.docs", "com.google.android.apps.photos", "com.google.android.apps.nbu.files",
+            "com.nutomic.syncthingandroid", "com.github.catfriend1.syncthingandroid", "com.nextcloud.client",
+            "com.dropbox.android", "com.microsoft.skydrive"));
     private static final String[] BASES = {"", "Download", "Documents", "DCIM", "Pictures"};
     private static final String[] DECOYS = {"passwords.txt", "private_backup.zip"};
     private static final SecureRandom RNG = new SecureRandom();
@@ -346,7 +350,7 @@ final class GuardCore {
             List<Suspect> seen = new ArrayList<>();
             for (ApplicationInfo ai : pm.getInstalledApplications(0)) {
                 String p = ai.packageName;
-                if (p.equals(c.getPackageName()) || trusted.contains(p)) continue;
+                if (p.equals(c.getPackageName()) || trusted.contains(p) || BUILTIN_TRUSTED.contains(p)) continue;
                 boolean sys = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0
                         && (ai.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0;
                 if (sys || !canReadAll(c, pm, ai)) continue;

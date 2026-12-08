@@ -37,6 +37,10 @@ jobs:
     name: Build ${{ inputs.build_type || 'release' }} APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
       publish: ${{ steps.meta.outputs.publish }}
@@ -80,7 +84,7 @@ jobs:
 
       - name: Security guard (network and file exposure)
         run: |
-          SRC=app/src/main/java
+          SRC="app/src/main/java vendor/src/main/java"
           # 1) HTTP / web / download classes may only appear in Net.java (update check); Updater.java only uses its connection type; docedit/DictionaryPacks.java (dictionary pack download) is the only other allowed network client
           if grep -rEn "HttpURLConnection|HttpsURLConnection|okhttp|android\.net\.http|loadUrl\(|DownloadManager" $SRC \
                | grep -v -E "/(Net|Updater|DictionaryPacks)\.java:"; then
@@ -92,15 +96,38 @@ jobs:
                | grep -v -E "/com/reandroid/json/JSONPointer\.java:"; then
             echo "::error title=Network guard::socket code outside the allowed files"; exit 1
           fi
-          # 2) only the launcher and the screens that replace the system installer / Files app (install, open link, file picker) may be exported
+          # 2) only the launcher, the screens that replace the system installer / Files app, the permission-protected NFC service, SMS receiver and documents provider may be exported
+          python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          A = '{http://schemas.android.com/apk/res/android}'
+          app = ET.parse('app/src/main/AndroidManifest.xml').getroot().find('application')
+          allowed = {'.HomeActivity', '.InstallActivity', '.OpenActivity', '.PickActivity', '.TapService', '.WipeSmsReceiver', '.ExternalDocs'}
+          perms = {'.TapService': 'android.permission.BIND_NFC_SERVICE', '.WipeSmsReceiver': 'android.permission.BROADCAST_SMS', '.ExternalDocs': 'android.permission.MANAGE_DOCUMENTS'}
+          bad = []
+          for el in app:
+              if el.tag not in ('activity', 'activity-alias', 'service', 'receiver', 'provider'):
+                  continue
+              name = el.get(A + 'name')
+              exported = el.get(A + 'exported')
+              if exported is None and el.find('intent-filter') is not None:
+                  bad.append(el.tag + ' ' + name + ' has an intent filter but no explicit android:exported')
+              if exported != 'true':
+                  continue
+              if el.tag == 'activity-alias' and name.startswith('.Icon'):
+                  continue
+              if name not in allowed:
+                  bad.append(el.tag + ' ' + name + ' must not be exported')
+              elif name in perms and el.get(A + 'permission') != perms[name]:
+                  bad.append(name + ' must stay protected by ' + perms[name])
+          for m in bad:
+              print('::error title=Export guard::' + m)
+          sys.exit(1 if bad else 0)
+          PY
           M=app/src/main/AndroidManifest.xml
-          EXP="$(grep -B1 'android:exported="true"' $M | grep -o 'android:name="[^"]*"' | grep -v 'android:name="\.Icon' | sort | tr '\n' ' ')"
-          [ "$EXP" = 'android:name=".HomeActivity" android:name=".InstallActivity" android:name=".OpenActivity" android:name=".PickActivity" android:name=".TapService" android:name=".WipeSmsReceiver" ' ] || { echo "::error::only HomeActivity, InstallActivity, OpenActivity, PickActivity, the BIND_NFC_SERVICE-protected TapService and the BROADCAST_SMS-protected WipeSmsReceiver may be exported (found: $EXP)"; exit 1; }
-          # TapService is the NFC tap (HCE) service: Android must bind it, so it is exported, but only the system may bind it
-          grep -A3 'android:name=".TapService"' $M | grep -q 'android:permission="android.permission.BIND_NFC_SERVICE"' || { echo "::error::TapService must stay protected by BIND_NFC_SERVICE"; exit 1; }
           # the install screen must only read the data URI it is opened with (no path/text extras from other apps)
           for X in InstallActivity OpenActivity PickActivity; do
-            if grep -n 'getIntent()\.get\(String\|Parcelable\|Serializable\)\|\bin\.get\(String\|Parcelable\|Serializable\)' $SRC/com/fileman/app/$X.java; then
+            if grep -n 'getIntent()\.get\(String\|Parcelable\|Serializable\)\|\bin\.get\(String\|Parcelable\|Serializable\)' app/src/main/java/com/fileman/app/$X.java; then
               echo "::error::$X must not read string/parcelable extras (it is exported)"; exit 1; fi
           done
           grep -q 'android:usesCleartextTraffic="false"' $M || { echo "::error::cleartext must stay disabled"; exit 1; }
@@ -167,6 +194,13 @@ jobs:
           [ -n "$CERT" ] && echo "CERT_SHA256=$CERT" >> "$GITHUB_ENV"
           echo "permanent=true" >> "$GITHUB_OUTPUT"
 
+      - name: Unit tests
+        run: gradle :app:testDebugUnitTest --stacktrace
+
+      - name: Lint (report only)
+        continue-on-error: true
+        run: gradle :app:lintRelease --continue
+
       - name: Build APK
         env:
           UPDATE_REPO: ${{ github.repository }}
@@ -204,6 +238,31 @@ jobs:
           path: dist/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload R8 mapping
+        if: env.BUILD_TYPE == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileManager-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileManager-lint
+          path: app/build/reports/lint-results-*.html
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Attest build provenance
+        if: ${{ github.event_name != 'pull_request' }}
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*.apk
 
       # Never publish a Release that users cannot install over the previous one.
       - name: Refuse to publish with a temporary key

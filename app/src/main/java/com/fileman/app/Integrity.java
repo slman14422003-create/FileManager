@@ -58,5 +58,22 @@ final class Integrity {
         Handler h = new Handler(Looper.getMainLooper());
         h.post(() -> Flash.auto(c, R.string.integrity_fail));
         h.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 2500);
+        try {
+            ((android.app.Application) c.getApplicationContext()).registerActivityLifecycleCallbacks(
+                    new android.app.Application.ActivityLifecycleCallbacks() {
+                        @Override
+                        public void onActivityCreated(android.app.Activity a, android.os.Bundle b) {
+                            a.finishAndRemoveTask();
+                        }
+
+                        @Override public void onActivityStarted(android.app.Activity a) { }
+                        @Override public void onActivityResumed(android.app.Activity a) { }
+                        @Override public void onActivityPaused(android.app.Activity a) { }
+                        @Override public void onActivityStopped(android.app.Activity a) { }
+                        @Override public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) { }
+                        @Override public void onActivityDestroyed(android.app.Activity a) { }
+                    });
+        } catch (Throwable ignored) {
+        }
     }
 }

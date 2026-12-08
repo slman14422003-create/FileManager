@@ -174,7 +174,8 @@ public class App extends Application {
             if (ex != null) {
                 for (String k : ex.keySet()) {
                     Object v = ex.get(k);
-                    if (v != null && v.toString().contains("/zipview/vault-")) return true;
+                    if ((v instanceof CharSequence || v instanceof android.net.Uri || v instanceof java.io.File)
+                            && v.toString().contains("/zipview/vault-")) return true;
                 }
             }
             if (in.getClipData() != null) {
