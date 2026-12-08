@@ -19,7 +19,7 @@
     <string name="sd_next">Next</string>
     <string name="sd_finish">Done</string>
 
-    <string name="sd_warn">This cannot be undone and the files cannot be recovered with any tool. Nothing goes to the trash.</string>
+    <string name="sd_warn">This cannot be undone and nothing goes to the trash. The file is corrupted at once, but flash storage may keep old copies of blocks because of how it works, so physical destruction is not guaranteed. Use the encrypted vault for sensitive documents.</string>
     <string name="sd_st1">1. Corrupt the file</string>
     <string name="sd_st1_sub">Random data over the start, the end and samples of the file, so it is unusable at once</string>
     <string name="sd_st2">2. Overwrite the file</string>
@@ -31,4 +31,5 @@
     <string name="sd_stopping">Will stop after the current file…</string>
     <string name="sd_stopped">Stopped. Files that were not deleted are already unusable.</string>
     <string name="sd_preparing">Preparing…</string>
+    <string name="vk_sms_denied">The system did not grant the permission to receive messages. On Android 13 and later this permission can be restricted for apps installed outside a store: open App info, then the ⋮ menu, then \"Allow restricted settings\", and enable the permission afterwards.</string>
 </resources>
