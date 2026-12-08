@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Same values as the tokens in Motion.java -->
-    <integer name="motion_fast">120</integer>
-    <integer name="motion_normal">220</integer>
-    <integer name="motion_slow">320</integer>
-    <integer name="motion_tab_in">200</integer>
-    <integer name="motion_tab_out">90</integer>
-</resources>

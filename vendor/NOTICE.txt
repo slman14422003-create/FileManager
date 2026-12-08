@@ -1,8 +1,0 @@
-Third-party sources kept in this module with their original license headers:
-
-com.android.apksig      The Android Open Source Project, Apache License 2.0
-com.reandroid           REAndroid (ARSCLib / APKEditor common), Apache License 2.0 per file headers;
-                        com.reandroid.json derives from JSON.org; com.reandroid.xml.kxml2 derives from kXML (Stefan Haustein)
-com.aefyr.pseudoapksigner  see the header of each file
-
-Each source file carries its own license header. Do not remove them.
