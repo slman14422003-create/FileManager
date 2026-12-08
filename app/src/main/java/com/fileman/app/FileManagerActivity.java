@@ -122,6 +122,8 @@ public class FileManagerActivity extends BaseActivity {
         final String ext;
         /** Formatted modified date, filled on first bind (UI thread only). */
         String dateStr;
+        /** Fmt.dateGen() the cached dateStr was built with (the 12/24-hour setting or language may change). */
+        int dateGen;
         /** Formatted size and thumbnail cache key, filled on first bind (UI thread only). */
         String sizeStr, thumbKey, pathStr;
         /** Row snapshot state (see snap): the live entry it came from and the flags the list shows. */
@@ -139,6 +141,7 @@ public class FileManagerActivity extends BaseActivity {
             ext = o.ext;
             kids = o.kids;
             dateStr = o.dateStr;
+            dateGen = o.dateGen;
             sizeStr = o.sizeStr;
             thumbKey = o.thumbKey;
         }
@@ -266,7 +269,6 @@ public class FileManagerActivity extends BaseActivity {
         }
     };
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private final SimpleDateFormat dateFmt = new SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US);
 
     private SharedPreferences prefs;
     private int sortMode = SORT_NAME;
@@ -410,7 +412,7 @@ public class FileManagerActivity extends BaseActivity {
         if (listHeader.getParent() instanceof ViewGroup) ((ViewGroup) listHeader.getParent()).removeView(listHeader);
         headers = new FileAdapter.Header(this);
         headers.add(listHeader);
-        adapter = new FileAdapter(this, dateFmt, new FileAdapter.Host() {
+        adapter = new FileAdapter(this, new FileAdapter.Host() {
             @Override
             public void onRowClick(Entry live) {
                 onItemClick(live);
@@ -2522,7 +2524,8 @@ public class FileManagerActivity extends BaseActivity {
         busyBox = new BusyBox(this, text);
         busyText = busyBox.text;
         bgHidden = false;
-        OpService.begin(this, text, () -> cancelled = true);
+        endOp(null);   // a window replaced by a newer one must not leave its notification behind
+        opToken = OpService.begin(this, text, () -> cancelled = true);
         busy = new Dlg(this).setTitle(R.string.working).setView(busyBox.view)
                 .setCancelable(false)
                 .setNegativeButton(R.string.cancel, (d, w) -> cancelled = true)
@@ -2541,7 +2544,8 @@ public class FileManagerActivity extends BaseActivity {
         Flash.busy(this, text);
     }
 
-    private boolean bgHidden;
+    private volatile boolean bgHidden;
+    private volatile int opToken;
     private String pendingBusy;
     private final Runnable busyPending = () -> {
         String t = pendingBusy;
@@ -2559,8 +2563,15 @@ public class FileManagerActivity extends BaseActivity {
 
     /** Ends the background notification; when the progress window was hidden the result is announced there. */
     private void opDone(String message) {
-        OpService.end(bgHidden && message != null ? message : null);
+        endOp(bgHidden && message != null ? message : null);
         bgHidden = false;
+    }
+
+    /** Thread-safe and idempotent: may run on a worker even after the screen is gone, so the notification can never be stranded. */
+    private synchronized void endOp(String doneText) {
+        int t = opToken;
+        opToken = 0;
+        if (t != 0) OpService.end(t, doneText);
     }
 
     private volatile long lastBusyPost;
@@ -2646,12 +2657,14 @@ public class FileManagerActivity extends BaseActivity {
                 msg = w.run();
             } catch (Exception e) {
                 err = e;
+            } catch (Throwable t) {
+                err = new IOException(String.valueOf(t));
             }
             final String m = msg;
             final Exception er = err;
+            opDone(er != null ? (er instanceof Cancel ? null : getString(R.string.error)) : m);
             post(() -> {
                 final Runnable fin = () -> {
-                    opDone(er != null ? (er instanceof Cancel ? null : getString(R.string.error)) : m);
                     if (er != null) {
                         if (er instanceof Cancel) Flash.hide();
                         else Flash.err(this, R.string.error);
@@ -3319,7 +3332,7 @@ public class FileManagerActivity extends BaseActivity {
                 info.add(new String[]{getString(R.string.fm_d_path), f.getAbsolutePath()});
                 info.add(new String[]{getString(R.string.fm_d_type),
                         f.isDirectory() ? getString(R.string.fm_folder) : mimeOf(f)});
-                info.add(new String[]{getString(R.string.fm_d_modified), dateFmt.format(new Date(f.lastModified()))});
+                info.add(new String[]{getString(R.string.fm_d_modified), Fmt.date(f.lastModified())});
                 info.add(new String[]{getString(R.string.fm_d_access), (f.canRead() ? "r" : "-")
                         + (f.canWrite() ? "w" : "-") + (f.canExecute() ? "x" : "-")});
             } else {
@@ -3334,10 +3347,10 @@ public class FileManagerActivity extends BaseActivity {
             final String title = files.size() == 1 ? files.get(0).getName() : getString(R.string.fm_details);
             final String copy = files.size() == 1 ? files.get(0).getAbsolutePath() : null;
             final int typeForIcon = files.size() == 1 ? typeOf(new Entry(files.get(0))) : T_DIR;
+            opDone(null);
             post(() -> {
                 hideBusy();
                 Flash.hide();
-                opDone(null);
                 final AlertDialog[] ref = new AlertDialog[1];
                 LinearLayout box = new LinearLayout(this);
                 box.setOrientation(LinearLayout.VERTICAL);

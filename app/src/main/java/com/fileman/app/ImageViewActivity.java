@@ -472,7 +472,7 @@ public class ImageViewActivity extends BaseActivity {
         sb.append(getString(R.string.rd_resolution)).append(": ").append(o.outWidth).append(" × ").append(o.outHeight).append('\n');
         sb.append(getString(R.string.rd_size)).append(": ").append(Fmt.size(f.length())).append('\n');
         sb.append(getString(R.string.rd_date)).append(": ")
-                .append(java.text.DateFormat.getDateTimeInstance().format(new java.util.Date(f.lastModified()))).append('\n');
+                .append(Fmt.date(f.lastModified())).append('\n');
         try {
             ExifInterface ex = new ExifInterface(f.getAbsolutePath());
             String make = ex.getAttribute(ExifInterface.TAG_MAKE);

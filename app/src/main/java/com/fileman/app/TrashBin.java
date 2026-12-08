@@ -70,13 +70,13 @@ final class TrashBin {
         final Context app = c.getApplicationContext();
         final List<File> list = new ArrayList<>(st.hidden);
         PURGE.execute(() -> {
-            OpService.begin(app, app.getString(R.string.fm_deleting), null);
+            final int tok = OpService.begin(app, app.getString(R.string.fm_deleting), null);
             try {
                 Wipe.delete(list, new AtomicBoolean(), (n, rd, total, name) ->
                         OpService.update(app.getString(R.string.fm_deleting_n, n), total > 0 ? rd * 100 / total : -1));
             } finally {
                 Wipe.settled(app, list);
-                OpService.end(null);
+                OpService.end(tok, null);
             }
             if (done != null) done.run();
         });

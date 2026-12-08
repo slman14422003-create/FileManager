@@ -119,7 +119,6 @@ public class GuardActivity extends BaseActivity {
         if (log.isEmpty()) {
             content.addView(Ui.footer(this, getString(R.string.g_log_empty)));
         } else {
-            DateFormat df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT);
             for (String[] e : log) {
                 long ms = 0;
                 try {
@@ -127,7 +126,7 @@ public class GuardActivity extends BaseActivity {
                 } catch (Throwable ignored) {
                 }
                 content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_info, false, e[1],
-                        df.format(new Date(ms)), false, false), null));
+                        Fmt.date(ms), false, false), null));
             }
         }
     }

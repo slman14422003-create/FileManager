@@ -53,6 +53,7 @@ public class App extends Application {
                     .detectAll().penaltyLog().build());
         }
         CrashLog.install(this);
+        Fmt.init(this);
         Lang.init(this);
         Appearance.applyMode(this);
         final Context app = getApplicationContext();

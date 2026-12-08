@@ -8,6 +8,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.core.app.NotificationCompat;
 
@@ -58,6 +60,7 @@ final class Notifs {
     static void progress(Context c, String title, String text, int pct) {
         try {
             if (!allowed(c)) return;
+            if (pct >= 100) return;   // the install is ending: a late post here is what used to leave the notification stuck
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
             if (Build.VERSION.SDK_INT >= 26) {
@@ -82,11 +85,25 @@ final class Notifs {
         }
     }
 
-    static void clearProgress(Context c) {
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private static void cancelProgress(Context c) {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.cancel(PROG_ID);
         } catch (Throwable ignored) {
         }
+    }
+
+    /**
+     * Removes the progress notification now and again shortly after: a progress update still in flight from another
+     * thread can post it once more after the first removal, and as an ongoing notification it could not be swiped away.
+     */
+    static void clearProgress(Context c) {
+        final Context app = c.getApplicationContext();
+        cancelProgress(app);
+        final Runnable again = () -> cancelProgress(app);
+        MAIN.postDelayed(again, 400);
+        MAIN.postDelayed(again, 1500);
     }
 }

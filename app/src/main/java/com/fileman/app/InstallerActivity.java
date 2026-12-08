@@ -1234,7 +1234,6 @@ public class InstallerActivity extends BaseActivity {
         try {
             PackageInfo pi = pm.getPackageInfo(a.pkg, PackageManager.GET_PERMISSIONS);
             ApplicationInfo ai = pi.applicationInfo;
-            java.text.DateFormat df = java.text.DateFormat.getDateTimeInstance();
             detail(sb, R.string.pk_ad_pkg, a.pkg);
             detail(sb, R.string.pk_d_version, (pi.versionName == null ? "" : pi.versionName) + " (" + codeOf(pi) + ")");
             detail(sb, R.string.pk_d_size, Fmt.size(a.size));
@@ -1244,8 +1243,8 @@ public class InstallerActivity extends BaseActivity {
                     detail(sb, R.string.pk_d_splits, getString(R.string.pk_d_splits_sub, ai.splitSourceDirs.length + 1));
                 }
             }
-            detail(sb, R.string.pk_ad_first, df.format(new java.util.Date(pi.firstInstallTime)));
-            detail(sb, R.string.pk_ad_updated, df.format(new java.util.Date(pi.lastUpdateTime)));
+            detail(sb, R.string.pk_ad_first, Fmt.date(pi.firstInstallTime));
+            detail(sb, R.string.pk_ad_updated, Fmt.date(pi.lastUpdateTime));
             String src = null;
             try {
                 src = Build.VERSION.SDK_INT >= 30 ? pm.getInstallSourceInfo(a.pkg).getInstallingPackageName()

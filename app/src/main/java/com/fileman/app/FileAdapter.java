@@ -105,15 +105,13 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
 
     private final Context ctx;
     private final Host host;
-    private final SimpleDateFormat dateFmt;
     private RecyclerView attached;
     private String hlPath;
 
-    FileAdapter(Context ctx, SimpleDateFormat dateFmt, Host host) {
+    FileAdapter(Context ctx, Host host) {
         super(DIFF);
         this.ctx = ctx;
         this.host = host;
-        this.dateFmt = dateFmt;
         setHasStableIds(true);
     }
 
@@ -268,7 +266,11 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
         }
         h.title.setText(e.name);
         bindSub(h, e);
-        if (e.dateStr == null) e.dateStr = dateFmt.format(new Date(e.mod));
+        int dg = Fmt.dateGen();
+        if (e.dateStr == null || e.dateGen != dg) {
+            e.dateStr = Fmt.date(e.mod);
+            e.dateGen = dg;
+        }
         h.date.setText(e.dateStr);
         h.pin.setVisibility(e.pinned ? View.VISIBLE : View.GONE);
         h.fav.setVisibility(e.favorite ? View.VISIBLE : View.GONE);
