@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sm_title">Smart picks</string>
+    <string name="share_smart_title">Smart picks</string>
     <string name="sm_badge">New</string>
     <string name="sm_cam">Latest camera photos and videos</string>
     <string name="sm_shot">Latest screenshots</string>

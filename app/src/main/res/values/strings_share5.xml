@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sm_title">اقتراحات ذكية</string>
+    <string name="share_smart_title">اقتراحات ذكية</string>
     <string name="sm_badge">جديد</string>
     <string name="sm_cam">صور وفيديوهات الكاميرا الأخيرة</string>
     <string name="sm_shot">لقطات الشاشة الأخيرة</string>
