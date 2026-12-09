@@ -437,7 +437,7 @@ public class ShareSendActivity extends BaseActivity {
             return;
         }
         smartHost.setVisibility(View.VISIBLE);
-        smartHost.addView(Ui.sectionTitle(this, getString(R.string.sm_title)));
+        smartHost.addView(Ui.sectionTitle(this, getString(R.string.share_smart_title)));
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         for (final ShareSmart.Pick pk : show) {
