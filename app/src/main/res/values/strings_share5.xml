@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sm_title">اقتراحات ذكية</string>
+    <string name="sm_badge">جديد</string>
+    <string name="sm_cam">صور وفيديوهات الكاميرا الأخيرة</string>
+    <string name="sm_shot">لقطات الشاشة الأخيرة</string>
+    <string name="sm_dl">التنزيلات الأخيرة</string>
+    <string name="sm_files">ملفات</string>
+    <string name="sm_size">الحجم</string>
+    <string name="sm_eta_label">الوقت المتوقع</string>
+    <string name="sm_stats">%1$d عمليات نقل · %2$s إجمالًا · سرعتك المعتادة %3$s</string>
+    <string name="sm_stats_n">%1$d عمليات نقل · %2$s إجمالًا</string>
+    <string name="as_share_t">مشاركة سريعة</string>
+    <string name="as_share_m">تشارك ملفات كثيرًا هذه الأيام. جهّزت لك اقتراحات من الملفات الأخيرة داخل مدير المشاركة.</string>
+    <string name="as_share_y">فتح المشاركة</string>
+</resources>
