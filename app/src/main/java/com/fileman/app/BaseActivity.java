@@ -61,7 +61,30 @@ public abstract class BaseActivity extends AppCompatActivity {
             AiSheet.install(this);
         } catch (Throwable ignored) {
         }
-        if (savedInstanceState == null && !(this instanceof HomeActivity)) Motion.enterScreen(this);
+        if (touchGuarded()) {
+            try {
+                getWindow().getDecorView().setFilterTouchesWhenObscured(true);
+            } catch (Throwable ignored) {
+            }
+        }
+        if (savedInstanceState == null && !(this instanceof HomeActivity)) {
+            if (!Motion.cascade(this)) Motion.enterScreen(this);
+        }
+        if (glassScreen() && !(this instanceof LockActivity)) {
+            final android.view.View d = getWindow().getDecorView();
+            d.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+                d.removeCallbacks(pressRun);
+                d.postDelayed(pressRun, 320);
+            });
+        }
+    }
+
+    private final Runnable pressRun = () -> Motion.pressAll(this);
+
+    private boolean touchGuarded() {
+        return this instanceof InstallActivity || this instanceof InstallerActivity || this instanceof LockActivity
+                || this instanceof VaultActivity || this instanceof GuardActivity || this instanceof SettingsActivity
+                || this instanceof PermissionsActivity || this instanceof UpdateActivity;
     }
 
     /** Screens that handle back themselves enable their callback only while needed, so the system's live back preview works otherwise. */

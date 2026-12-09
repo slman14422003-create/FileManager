@@ -64,6 +64,7 @@ public class ShareSendActivity extends BaseActivity {
     }
 
     private final ExecutorService io = Bg.single("fm-bg");
+    private final ExecutorService iconIo = Bg.single("fm-icons");
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final List<Group> groups = new ArrayList<>();
     private final ShareNet.Hotspot hotspot = new ShareNet.Hotspot();
@@ -171,6 +172,7 @@ public class ShareSendActivity extends BaseActivity {
         if (livePulse != null) livePulse.stop();
         stopAll();
         io.shutdownNow();
+        iconIo.shutdownNow();
     }
 
     private void stopAll() {
@@ -730,6 +732,7 @@ public class ShareSendActivity extends BaseActivity {
         final List<String[]> shown = new ArrayList<>(apps);
         final PackageManager pm = getPackageManager();
         final java.util.Map<String, android.graphics.drawable.Drawable> icons = new java.util.HashMap<>();
+        final Set<String> iconPending = new HashSet<>();
         final TextView count = Ui.body(this, getString(R.string.sx_a_count, 0), 14, R.color.text_secondary);
         final EditText search = Ui.edit(this, getString(R.string.sx_c_search), "");
         final ListView lv = new ListView(this);
@@ -754,18 +757,31 @@ public class ShareSendActivity extends BaseActivity {
             @Override
             public View getView(int i, View v, ViewGroup parent) {
                 final String[] a = shown.get(i);
-                PickRow row = v instanceof PickRow ? (PickRow) v : new PickRow(ShareSendActivity.this, true);
-                android.graphics.drawable.Drawable d = icons.get(a[1]);
-                if (d == null) {
-                    try {
-                        d = pm.getApplicationIcon(a[1]);
-                        icons.put(a[1], d);
-                    } catch (Throwable ignored) {
+                final PickRow row = v instanceof PickRow ? (PickRow) v : new PickRow(ShareSendActivity.this, true);
+                final String key = a[1];
+                row.iconKey = key;
+                android.graphics.drawable.Drawable d = icons.get(key);
+                if (d != null) {
+                    row.bind(a[0], PickRow.copyOf(d), chosen.contains(key));
+                } else {
+                    row.bind(a[0], null, chosen.contains(key));
+                    if (iconPending.add(key)) {
+                        iconIo.execute(() -> {
+                            android.graphics.drawable.Drawable ld = null;
+                            try {
+                                ld = pm.getApplicationIcon(key);
+                            } catch (Throwable ignored) {
+                            }
+                            final android.graphics.drawable.Drawable fd = ld;
+                            ui.post(() -> {
+                                iconPending.remove(key);
+                                if (fd == null || destroyed) return;
+                                icons.put(key, fd);
+                                if (key.equals(row.iconKey)) row.setIcon(PickRow.copyOf(fd));
+                            });
+                        });
                     }
                 }
-                android.graphics.drawable.Drawable dd = d;
-                if (d != null && d.getConstantState() != null) dd = d.getConstantState().newDrawable().mutate();
-                row.bind(a[0], dd, chosen.contains(a[1]));
                 return row;
             }
         };
@@ -1311,8 +1327,7 @@ public class ShareSendActivity extends BaseActivity {
     private void copyCode() {
         if (link == null) return;
         try {
-            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-            if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("fmshare", link.encode()));
+            Safe.copySensitive(this, "fmshare", link.encode());
             Flash.ok(this, R.string.copied);
         } catch (Throwable ignored) {
         }
@@ -1500,10 +1515,28 @@ public class ShareSendActivity extends BaseActivity {
             addView(label, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         }
 
+        String iconKey;
+
+        static android.graphics.drawable.Drawable copyOf(android.graphics.drawable.Drawable d) {
+            if (d != null && d.getConstantState() != null) return d.getConstantState().newDrawable().mutate();
+            return d;
+        }
+
         void bind(CharSequence text, android.graphics.drawable.Drawable ic, boolean on) {
             label.setText(text);
+            icon.animate().cancel();
+            icon.setAlpha(1f);
             if (icon.getParent() != null) icon.setImageDrawable(ic);
             setOn(on);
+        }
+
+        void setIcon(android.graphics.drawable.Drawable ic) {
+            if (icon.getParent() == null) return;
+            icon.setImageDrawable(ic);
+            if (Fx.motion(getContext())) {
+                icon.setAlpha(0f);
+                icon.animate().alpha(1f).setDuration(Fx.dur(getContext(), Motion.NORMAL)).start();
+            }
         }
 
         void setOn(boolean on) {

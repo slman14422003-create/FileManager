@@ -125,7 +125,7 @@ public class InstallerActivity extends BaseActivity {
         pf.addAction(Intent.ACTION_PACKAGE_REMOVED);
         pf.addAction(Intent.ACTION_PACKAGE_REPLACED);
         pf.addDataScheme("package");
-        ContextCompat.registerReceiver(this, pkgRx, pf, ContextCompat.RECEIVER_EXPORTED);
+        ContextCompat.registerReceiver(this, pkgRx, pf, ContextCompat.RECEIVER_NOT_EXPORTED);
         ContextCompat.registerReceiver(this, rx, new IntentFilter(PkgInstaller.action(this)),
                 ContextCompat.RECEIVER_NOT_EXPORTED);
 

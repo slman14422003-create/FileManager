@@ -148,7 +148,7 @@ final class Volumes {
                 changed.run();
             }
         };
-        if (Build.VERSION.SDK_INT >= 33) c.registerReceiver(r, f, Context.RECEIVER_EXPORTED);
+        if (Build.VERSION.SDK_INT >= 33) c.registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED);
         else c.registerReceiver(r, f);
         return r;
     }

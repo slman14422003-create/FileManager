@@ -3,4 +3,5 @@
     android:interpolator="@interpolator/ios_out"
     android:zAdjustment="bottom">
     <translate android:duration="@integer/motion_normal" android:fromXDelta="30%" android:toXDelta="0" />
+    <alpha android:duration="@integer/motion_normal" android:fromAlpha="0.82" android:toAlpha="1" />
 </set>

@@ -377,6 +377,7 @@ final class ActionSheet {
         if (hasHead) Dlg.attachDrag(head, root, ref, base);
         d.setCanceledOnTouchOutside(true);
         d.show();
+        Motion.pressWindow(d);
 
         if (Fx.motion(c)) {
             root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {

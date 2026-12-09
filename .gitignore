@@ -14,4 +14,3 @@ signing/
 /.cxx
 /captures
 
-!app/src/main/assets/debug23.keystore

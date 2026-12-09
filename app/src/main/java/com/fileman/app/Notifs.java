@@ -47,6 +47,7 @@ final class Notifs {
                     .setContentText(text)
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
                     .setContentIntent(pi)
+                    .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                     .setAutoCancel(true);
             nm.notify((int) (System.currentTimeMillis() & 0x7FFFFFF), b.build());
         } catch (Throwable ignored) {
@@ -77,6 +78,7 @@ final class Notifs {
                     .setContentTitle(title)
                     .setContentText(text)
                     .setContentIntent(pi)
+                    .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
                     .setProgress(100, Math.max(0, pct), pct < 0);

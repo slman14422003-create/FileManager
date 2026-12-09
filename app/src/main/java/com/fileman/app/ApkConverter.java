@@ -235,11 +235,7 @@ final class ApkConverter {
             File dest = unique(outDir, name);
             if (sign) {
                 if (st != null) st.on(R.string.cv_stage_sign);
-                try {
-                    signDevice(mergedApk, dest);
-                } catch (Throwable keyFailure) {
-                    signDebug(c, mergedApk, dest);
-                }
+                signDevice(mergedApk, dest);
                 r.signed = true;
             } else {
                 PkgInstaller.copy(new FileInputStream(mergedApk), new FileOutputStream(dest), null);
@@ -280,43 +276,6 @@ final class ApkConverter {
                 .setV3SigningEnabled(true)
                 .build()
                 .sign();
-    }
-
-    private static void signDebug(Context c, File in, File out) throws Exception {
-        char[] pw = "android".toCharArray();
-        KeyStore ks = KeyStore.getInstance("BKS");
-        try (InputStream is = c.getAssets().open("debug23.keystore")) {
-            ks.load(is, pw);
-        }
-        String alias = ks.aliases().nextElement();
-        new ApkSigner.Builder(Collections.singletonList(new ApkSigner.SignerConfig.Builder("CERT",
-                ((KeyStore.PrivateKeyEntry) ks.getEntry(alias, new KeyStore.PasswordProtection(pw))).getPrivateKey(),
-                Collections.singletonList((X509Certificate) ks.getCertificate(alias))).build()))
-                .setInputApk(in)
-                .setOutputApk(out)
-                .setCreatedBy("Android Gradle 8.0.2")
-                .setV1SigningEnabled(true)
-                .setV2SigningEnabled(true)
-                .setV3SigningEnabled(true)
-                .build()
-                .sign();
-    }
-
-    static String debugCertSha(Context c) {
-        try {
-            char[] pw = "android".toCharArray();
-            KeyStore ks = KeyStore.getInstance("BKS");
-            try (InputStream is = c.getAssets().open("debug23.keystore")) {
-                ks.load(is, pw);
-            }
-            String alias = ks.aliases().nextElement();
-            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(ks.getCertificate(alias).getEncoded());
-            StringBuilder sb = new StringBuilder();
-            for (byte b : d) sb.append(String.format(Locale.US, "%02X", b));
-            return sb.toString();
-        } catch (Throwable t) {
-            return "";
-        }
     }
 
     private static void sanitize(ApkModule merged) throws IOException {

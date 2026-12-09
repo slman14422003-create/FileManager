@@ -151,6 +151,7 @@ public final class OpService extends Service {
                     .setContentTitle(c.getString(R.string.app_name))
                     .setContentText(msg)
                     .setContentIntent(open(c))
+                    .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                     .setAutoCancel(true)
                     .setTimeoutAfter(DONE_TIMEOUT_MS)
                     .build();
@@ -182,6 +183,7 @@ public final class OpService extends Service {
                 .setContentText(text)
                 .setOnlyAlertOnce(true)
                 .setOngoing(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setContentIntent(open(c))
                 .addAction(0, c.getString(R.string.cancel), pc);
         if (pct >= 0) b.setProgress(100, Math.min(100, pct), false);

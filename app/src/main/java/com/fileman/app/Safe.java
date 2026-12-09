@@ -34,6 +34,19 @@ final class Safe {
         }
     }
 
+    static void copySensitive(Context c, String label, CharSequence text) {
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm == null) return;
+            android.content.ClipData d = android.content.ClipData.newPlainText(label, text);
+            android.os.PersistableBundle b = new android.os.PersistableBundle();
+            b.putBoolean("android.content.extra.IS_SENSITIVE", true);
+            d.getDescription().setExtras(b);
+            cm.setPrimaryClip(d);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static boolean inside(String path, String dir) {
         return path.equals(dir) || path.startsWith(dir + File.separator);
     }

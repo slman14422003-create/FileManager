@@ -158,6 +158,7 @@ final class LangSheet {
         Dlg.attachDrag(gripBox, root, ref, base);
         d.setCanceledOnTouchOutside(true);
         d.show();
+        Motion.pressWindow(d);
         return d;
     }
 }

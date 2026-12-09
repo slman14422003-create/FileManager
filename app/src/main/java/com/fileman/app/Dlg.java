@@ -120,6 +120,7 @@ public class Dlg extends AlertDialog.Builder {
         final DialogInterface.OnClickListener pl = positiveListener;
         d.setOnShowListener(dialog -> {
             style(d, sheet, center);
+            Motion.pressWindow(d);
             if (g == null) return;
             final Button pos = d.getButton(AlertDialog.BUTTON_POSITIVE);
             if (pos == null) return;

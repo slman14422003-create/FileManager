@@ -242,6 +242,7 @@ final class SelectionSheet {
         d.setCanceledOnTouchOutside(true);
         d.setOnDismissListener(x -> open[0] = false);
         d.show();
+        Motion.pressWindow(d);
         return d;
     }
 

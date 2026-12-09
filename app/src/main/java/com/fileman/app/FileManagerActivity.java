@@ -403,7 +403,11 @@ public class FileManagerActivity extends BaseActivity {
         crumbRow = findViewById(R.id.crumbRow);
         rv = findViewById(R.id.list);
         if (android.os.Build.VERSION.SDK_INT >= 35) rv.setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
-        rv.setLayoutManager(new LinearLayoutManager(this));
+        LinearLayoutManager rvLm = new LinearLayoutManager(this);
+        rvLm.setItemPrefetchEnabled(true);
+        rv.setLayoutManager(rvLm);
+        rv.setHasFixedSize(true);
+        rv.setItemViewCacheSize(14);
         styleAnimator();
         rv.setItemAnimator(animator);
         if (loadingBar instanceof ProgressBar) Ui.tint(this, (ProgressBar) loadingBar);

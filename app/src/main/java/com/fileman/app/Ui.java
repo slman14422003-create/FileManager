@@ -38,7 +38,7 @@ public final class Ui {
     public static void press(Context c, View v) {
         if (v == null || v.getTag(R.id.tag_press) != null) return;   // once per (recycled) view
         v.setTag(R.id.tag_press, Boolean.TRUE);
-        if (v.getStateListAnimator() != null) return;
+        if (v.getStateListAnimator() != null || !Fx.motion(c)) return;
         v.setStateListAnimator(android.animation.AnimatorInflater.loadStateListAnimator(c, R.animator.press_scale));
     }
 
@@ -55,7 +55,7 @@ public final class Ui {
         v.setTranslationY(dp(v.getContext(), 14));
         v.animate().alpha(1f).translationY(0f)
                 .setStartDelay(Math.min(Math.max(index, 0), 9) * 28L)
-                .setDuration(Motion.NORMAL)
+                .setDuration(Fx.dur(v.getContext(), Motion.NORMAL))
                 .setInterpolator(Motion.OUT)
                 .start();
     }
