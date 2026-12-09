@@ -1,0 +1,220 @@
+package com.fileman.app;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import eightbitlab.com.blurview.BlurView;
+
+/** Floating capsule tab bar: Home, Files, Search, Settings. Added to the screen's root column. */
+final class NavBar {
+    static final int HOME = 0, FILES = 1, SEARCH = 2, SETTINGS = 3;
+
+    private NavBar() {
+    }
+
+    private static final android.animation.ArgbEvaluator ARGB = new android.animation.ArgbEvaluator();
+
+    /** The four tab views of one bar, so a tab can be switched without opening another screen. */
+    private static final class Tabs {
+        final LinearLayout[] items = new LinearLayout[4];
+        final ImageView[] icons = new ImageView[4];
+        final TextView[] labels = new TextView[4];
+        final int[] pillA = new int[4];
+        final int[] tint = new int[4];
+        final android.animation.ValueAnimator[] anims = new android.animation.ValueAnimator[4];
+        int cur;
+
+        private void paint(int i, int alpha, int color) {
+            pillA[i] = alpha;
+            tint[i] = color;
+            items[i].getBackground().setAlpha(alpha);
+            icons[i].setImageTintList(ColorStateList.valueOf(color));
+            labels[i].setTextColor(color);
+        }
+
+        /** Moves the selected pill: its alpha and the icon tint ease over FAST instead of snapping. */
+        void apply(Activity a, int idx) {
+            cur = idx;
+            final int on = Ui.color(a, R.color.accent);
+            final int off = Ui.color(a, R.color.text_secondary);
+            final boolean animate = Fx.motion(a);
+            final long d = Fx.dur(a, Motion.FAST);
+            for (int i = 0; i < 4; i++) {
+                final int k = i;
+                boolean sel = i == idx;
+                items[i].setSelected(sel);
+                if (anims[i] != null) {
+                    anims[i].cancel();
+                    anims[i] = null;
+                }
+                final int fromA = pillA[i];
+                final int fromC = tint[i];
+                final int toA = sel ? 255 : 0;
+                final int toC = sel ? on : off;
+                if (!animate || d <= 0 || (fromA == toA && fromC == toC)) {
+                    paint(i, toA, toC);
+                    continue;
+                }
+                android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f);
+                va.setDuration(d);
+                va.setInterpolator(Motion.OUT);
+                va.addUpdateListener(an -> {
+                    float f = (float) an.getAnimatedValue();
+                    int c = (Integer) ARGB.evaluate(f, fromC, toC);
+                    paint(k, Math.round(fromA + (toA - fromA) * f), c);
+                });
+                va.addListener(new android.animation.AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(android.animation.Animator an) {
+                        paint(k, toA, toC);
+                    }
+                });
+                anims[i] = va;
+                va.start();
+            }
+        }
+    }
+
+    static void select(View bar, Activity a, int idx) {
+        java.lang.ref.WeakReference<Tabs> r = TABS.get(bar);
+        Tabs t = r != null ? r.get() : null;
+        if (t != null) t.apply(a, idx);
+    }
+
+    /** Weak on both sides: the bar's click listeners already keep its Tabs alive, so a closed screen is never pinned here. */
+    private static final java.util.Map<View, java.lang.ref.WeakReference<Tabs>> TABS = new java.util.WeakHashMap<>();
+
+    static View attach(final Activity a, final int selected) {
+        LinearLayout host = Blur.bottomHost(a);
+        if (host == null) return null;
+
+        BlurView bar = new BlurView(a);
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5));
+        bar.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        int[] iconRes = {R.drawable.ic_home, R.drawable.ic_folder, R.drawable.ic_search, R.drawable.ic_settings};
+        int[] labelRes = {R.string.nav_home, R.string.nav_files, R.string.nav_search, R.string.nav_settings};
+        final Tabs tabs = new Tabs();
+        tabs.cur = selected;
+        int on = Ui.color(a, R.color.accent);
+        int off = Ui.color(a, R.color.text_secondary);
+        for (int i = 0; i < 4; i++) {
+            final int idx = i;
+            boolean sel = i == selected;
+            int tint = sel ? on : off;
+            LinearLayout item = new LinearLayout(a);
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setGravity(Gravity.CENTER);
+            item.setContentDescription(a.getString(labelRes[i]));
+            item.setBackgroundResource(R.drawable.bg_nav_pill);
+            item.setSelected(sel);
+            android.graphics.drawable.Drawable pill = item.getBackground().mutate();
+            pill.setAlpha(sel ? 255 : 0);
+            tabs.pillA[i] = sel ? 255 : 0;
+            tabs.tint[i] = tint;
+
+            ImageView icon = new ImageView(a);
+            icon.setImageResource(iconRes[i]);
+            icon.setImageTintList(ColorStateList.valueOf(tint));
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            item.addView(icon, new LinearLayout.LayoutParams(Ui.dp(a, 24), Ui.dp(a, 24)));
+
+            TextView t = new TextView(a);
+            t.setText(labelRes[i]);
+            t.setTextSize(10.5f);
+            t.setSingleLine(true);
+            t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            t.setTextColor(tint);
+            t.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tp.topMargin = Ui.dp(a, 2);
+            item.addView(t, tp);
+
+            tabs.items[i] = item;
+            tabs.icons[i] = icon;
+            tabs.labels[i] = t;
+            Ui.press(a, item);
+            item.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                go(a, idx, tabs.cur, tabs);
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Ui.dp(a, 54), 1f);
+            lp.setMargins(Ui.dp(a, 2), 0, Ui.dp(a, 2), 0);
+            row.addView(item, lp);
+        }
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.setMargins(Ui.dp(a, 20), Ui.dp(a, 6), Ui.dp(a, 20), Ui.dp(a, 10));
+        TABS.put(bar, new java.lang.ref.WeakReference<>(tabs));
+        host.addView(bar, blp);
+        Layout.markNav(bar);
+        Layout.refreshNav(a);
+        Blur.glass(a, bar, 100, Blur.ALPHA_CAPSULE, true);
+        // switching tabs keeps the bar where it is (no flicker); only a fresh entry slides it in
+        if (!a.getIntent().getBooleanExtra(Motion.EXTRA_FADE, false) && Fx.motion(a)) {
+            bar.setAlpha(0f);
+            bar.setTranslationY(Ui.dp(a, 16));
+            bar.animate().alpha(1f).translationY(0f).setDuration(Fx.dur(a, Motion.NORMAL))
+                    .setInterpolator(Motion.OUT).start();
+        }
+        return bar;
+    }
+
+    private static void go(Activity a, int idx, int selected, Tabs tabs) {
+        if (idx == selected) return;
+        if (a instanceof FileManagerActivity && (idx == FILES || idx == SEARCH)
+                && (selected == FILES || selected == SEARCH)) {
+            tabs.apply(a, idx);
+            ((FileManagerActivity) a).tabSwitch(idx == SEARCH);
+            return;
+        }
+        Intent i;
+        switch (idx) {
+            case HOME:
+                i = new Intent(a, HomeActivity.class);
+                break;
+            case FILES:
+                i = new Intent(a, FileManagerActivity.class);
+                break;
+            case SEARCH:
+                i = new Intent(a, FileManagerActivity.class);
+                i.putExtra("search", true);
+                break;
+            default:
+                i = new Intent(a, SettingsActivity.class);
+                break;
+        }
+        launch(a, i, idx > selected);
+    }
+
+    /** Brings the already-running tab to the front (it is created only the first time), with the tab slide. */
+    private static void launch(Activity a, Intent i, boolean forward) {
+        i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        i.putExtra(Motion.EXTRA_FADE, true);
+        a.startActivity(i);
+        if (Fx.motion(a)) {   // a higher tab slides in from the end side, a lower one from the start side
+            a.overridePendingTransition(forward ? R.anim.tab_in : R.anim.tab_in_rev, R.anim.tab_out);
+        } else {
+            a.overridePendingTransition(0, 0);
+        }
+    }
+
+    /** Back from Files (root) or Settings: Home is below every other tab, so it slides in from the start side. */
+    static void home(Activity a) {
+        launch(a, new Intent(a, HomeActivity.class), false);
+    }
+}
