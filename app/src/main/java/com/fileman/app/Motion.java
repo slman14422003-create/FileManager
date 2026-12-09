@@ -75,7 +75,7 @@ final class Motion {
             for (int i = 0; i < n; i++) {
                 View ch = col.getChildAt(i);
                 if (ch.getVisibility() != View.VISIBLE) continue;
-                float rest = ch.getAlpha();
+                float rest = 1f;
                 ch.animate().cancel();
                 ch.setAlpha(0f);
                 ch.setTranslationY(rise);
