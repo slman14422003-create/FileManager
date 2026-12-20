@@ -102,6 +102,15 @@ public final class Store {
         sp(c).edit().putBoolean("reduce_motion", on).apply();
     }
 
+    /** 0 = automatic by device, 1 = full, 2 = balanced, 3 = light. */
+    public static int motionLevel(Context c) {
+        return sp(c).getInt("motion_level", 0);
+    }
+
+    public static void setMotionLevel(Context c, int level) {
+        sp(c).edit().putInt("motion_level", level).apply();
+    }
+
     // ------------------------------------------------------------------ favorites (quick access)
 
     public static Set<String> favorites(Context c) {

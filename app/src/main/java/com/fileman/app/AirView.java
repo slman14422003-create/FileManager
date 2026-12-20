@@ -79,6 +79,10 @@ public final class AirView extends View {
     }
 
     public AirView palette(int ringArgb, int discArgb, int glyphArgb) {
+        // the old white-on-gradient convention maps to the theme accent: pulses sit on the plain page now
+        int accent = Ui.color(getContext(), R.color.accent);
+        if (ringArgb == 0xFFFFFFFF) ringArgb = accent;
+        if ((discArgb & 0x00FFFFFF) == 0x00FFFFFF) discArgb = accent;
         ringColor = ringArgb;
         discColor = discArgb;
         glyphColor = glyphArgb;

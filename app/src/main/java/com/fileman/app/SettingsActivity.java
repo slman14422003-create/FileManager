@@ -37,7 +37,8 @@ public class SettingsActivity extends BaseActivity {
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                NavBar.home(SettingsActivity.this);
+                if (page != P_ROOT) open(P_ROOT);
+                else NavBar.home(SettingsActivity.this);
             }
         });
         findViewById(R.id.btnRefresh).setVisibility(View.GONE);
@@ -82,7 +83,7 @@ public class SettingsActivity extends BaseActivity {
     private String renderedSig;
 
     private String signature() {
-        return Store.language(this) + "|" + Store.themeMode(this) + "|" + Appearance.current(this).name + "|"
+        return page + "|" + Store.motionLevel(this) + "|" + Store.language(this) + "|" + Store.themeMode(this) + "|" + Appearance.current(this).name + "|"
                 + Store.showHidden(this) + "|" + Store.vaultBtn(this) + "|" + Assistant.enabled(this) + "|" + Blur.enabled(this) + "|"
                 + SaveTarget.label(this) + "|" + DisplaySize.level(this) + "|"
                 + getResources().getConfiguration().toString().hashCode();
@@ -95,43 +96,153 @@ public class SettingsActivity extends BaseActivity {
         return getString(R.string.lang_system);
     }
 
+    private static final int P_ROOT = 0, P_APPEAR = 1, P_SECURITY = 2, P_FILES = 3, P_SYSTEM = 4;
+    private int page = P_ROOT;
+
+    @Override
+    protected boolean swipeBackEnabled() {
+        return page != P_ROOT && super.swipeBackEnabled();
+    }
+
+    private void open(int p) {
+        page = p;
+        renderedSig = null;
+        render();
+        Motion.pageIn(content, p != P_ROOT);
+        View sc = (View) content.getParent().getParent();
+        if (sc instanceof android.widget.ScrollView) sc.scrollTo(0, 0);
+    }
+
     private void render() {
         renderedSig = signature();
         content.removeAllViews();
+        TextView title = findViewById(R.id.title);
+        TextView sub = findViewById(R.id.subtitle);
+        switch (page) {
+            case P_APPEAR:
+                title.setText(R.string.set_cat_appearance);
+                sub.setVisibility(View.GONE);
+                renderAppearance();
+                break;
+            case P_SECURITY:
+                title.setText(R.string.set_cat_security);
+                sub.setVisibility(View.GONE);
+                renderSecurity();
+                break;
+            case P_FILES:
+                title.setText(R.string.set_cat_files);
+                sub.setVisibility(View.GONE);
+                renderFiles();
+                break;
+            case P_SYSTEM:
+                title.setText(R.string.set_cat_system);
+                sub.setVisibility(View.GONE);
+                renderSystem();
+                break;
+            default:
+                title.setText(R.string.settings);
+                sub.setText(R.string.settings_sub);
+                sub.setVisibility(View.VISIBLE);
+                renderRoot();
+        }
+    }
+
+    /** The first page, like the iPhone's Settings: one coloured badge per area, each opens its own page. */
+    private void renderRoot() {
         content.addView(Ui.hero(this, getString(R.string.app_name),
                 getString(R.string.set_version, BuildConfig.VERSION_NAME)));
+        LinearLayout g = new LinearLayout(this);
+        g.setOrientation(LinearLayout.VERTICAL);
+        g.setPadding(0, Ui.dp(this, 14), 0, 0);
+        g.addView(Ui.rowView(this, g, new Row(R.drawable.ic_palette, true, getString(R.string.set_cat_appearance),
+                getString(Appearance.modeName(Store.themeMode(this))) + " \u00b7 " + languageName(), false, true)
+                .tint(Ui.color(this, R.color.accent)), v -> open(P_APPEAR)));
+        g.addView(Ui.rowView(this, g, new Row(R.drawable.ic_lock, true, getString(R.string.set_cat_security),
+                AppLockUi.status(this), false, true).tint(Ui.color(this, R.color.ok)), v -> open(P_SECURITY)));
+        g.addView(Ui.rowView(this, g, new Row(R.drawable.ic_folder, true, getString(R.string.set_cat_files),
+                SaveTarget.label(this), false, true).tint(Ui.color(this, R.color.warn)), v -> open(P_FILES)));
+        g.addView(Ui.rowView(this, g, new Row(R.drawable.ic_settings, true, getString(R.string.set_cat_system),
+                getString(R.string.set_version, BuildConfig.VERSION_NAME), false, true)
+                .tint(Ui.color(this, R.color.violet)), v -> open(P_SYSTEM)));
+        Ui.group(this, g);
+        content.addView(g);
+    }
 
+    private String motionName() {
+        switch (Store.motionLevel(this)) {
+            case 1:
+                return getString(R.string.motion_full_short);
+            case 2:
+                return getString(R.string.motion_balanced_short);
+            case 3:
+                return getString(R.string.motion_light_short);
+            default:
+                return getString(R.string.motion_auto_short);
+        }
+    }
+
+    private void pickMotion() {
+        final int cur = Store.motionLevel(this);
+        final int[] names = {R.string.motion_auto, R.string.motion_full, R.string.motion_balanced, R.string.motion_light};
+        ActionSheet.Builder b = ActionSheet.with(this).title(getString(R.string.set_motion))
+                .subtitle(getString(R.string.set_motion_sub));
+        for (int i = 0; i < names.length; i++) {
+            final int level = i;
+            b.row(new ActionSheet.Row(R.drawable.ic_star, getString(names[i])).checked(cur == level).onClick(() -> {
+                Store.setMotionLevel(this, level);
+                Fx.resetTier();
+                for (android.app.Activity act : App.openActivities()) act.recreate();
+            }));
+        }
+        b.show();
+    }
+
+    private void renderAppearance() {
         content.addView(Ui.sectionTitle(this, getString(R.string.theme_title)));
         content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_palette, true,
                 getString(R.string.theme_title),
-                getString(Appearance.modeName(Store.themeMode(this))) + " · "
-                        + getString(Appearance.current(this).name), false, true),
+                getString(Appearance.modeName(Store.themeMode(this))) + " \u00b7 "
+                        + getString(Appearance.current(this).name), false, true).tint(Ui.color(this, R.color.accent)),
                 v -> startActivity(new Intent(this, ThemeActivity.class))));
-
         content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_brand_mark, true,
-                getString(R.string.ic_title), getString(R.string.ic_sub), false, true),
+                getString(R.string.ic_title), getString(R.string.ic_sub), false, true).tint(Ui.color(this, R.color.violet)),
                 v -> startActivity(new Intent(this, IconActivity.class))));
-
-        content.addView(Ui.sectionTitle(this, getString(R.string.lk_row)));
-        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_lock, true,
-                getString(R.string.lk_row), AppLockUi.status(this), false, true),
-                v -> AppLockUi.open(this, this::recreate)));
-        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_lock_fill, true,
-                getString(R.string.v_title), getString(R.string.v_sub), false, true),
-                v -> startActivity(new Intent(this, VaultActivity.class))));
-
-        content.addView(Ui.sectionTitle(this, getString(R.string.g_title)));
-        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_lock_fill, true,
-                getString(R.string.g_title), getString(R.string.g_row_sub), false, true),
-                v -> startActivity(new Intent(this, GuardActivity.class))));
 
         content.addView(Ui.sectionTitle(this, getString(R.string.ds_title)));
         content.addView(displayCard());
 
         content.addView(Ui.sectionTitle(this, getString(R.string.set_general)));
         content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_language, false,
-                getString(R.string.set_language), languageName(), false, true), v -> pickLanguage()));
+                getString(R.string.set_language), languageName(), false, true).tint(Ui.color(this, R.color.info)),
+                v -> pickLanguage()));
 
+        Ui.Toggle calm = Ui.toggle(this, content, R.string.set_reduce, R.string.set_reduce_sub, Store.reduceMotion(this));
+        calm.withIcon(R.drawable.ic_star);
+        calm.onChange((b, on) -> {
+            Store.setReduceMotion(this, on);
+            for (android.app.Activity act : App.openActivities()) act.recreate();
+        });
+        content.addView(calm.view);
+        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_star, false,
+                getString(R.string.set_motion), motionName(), false, true).tint(Ui.color(this, R.color.warn)),
+                v -> pickMotion()));
+    }
+
+    private void renderSecurity() {
+        content.addView(Ui.sectionTitle(this, getString(R.string.lk_row)));
+        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_lock, true,
+                getString(R.string.lk_row), AppLockUi.status(this), false, true).tint(Ui.color(this, R.color.ok)),
+                v -> AppLockUi.open(this, this::recreate)));
+        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_lock_fill, true,
+                getString(R.string.v_title), getString(R.string.v_sub), false, true).tint(Ui.color(this, R.color.info)),
+                v -> startActivity(new Intent(this, VaultActivity.class))));
+
+        content.addView(Ui.sectionTitle(this, getString(R.string.g_title)));
+        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_lock_fill, true,
+                getString(R.string.g_title), getString(R.string.g_row_sub), false, true).tint(Ui.color(this, R.color.bad)),
+                v -> startActivity(new Intent(this, GuardActivity.class))));
+
+        content.addView(Ui.sectionTitle(this, getString(R.string.set_general)));
         Ui.Toggle hidden = Ui.toggle(this, content, R.string.set_hidden, R.string.set_hidden_sub,
                 Store.showHidden(this));
         hidden.withIcon(R.drawable.ic_folder);
@@ -143,27 +254,15 @@ public class SettingsActivity extends BaseActivity {
         vaultBtn.withIcon(R.drawable.ic_lock);
         vaultBtn.onChange((b, on) -> Store.setVaultBtn(this, on));
         content.addView(vaultBtn.view);
+    }
 
-        Ui.Toggle calm = Ui.toggle(this, content, R.string.set_reduce, R.string.set_reduce_sub, Store.reduceMotion(this));
-        calm.withIcon(R.drawable.ic_star);
-        calm.onChange((b, on) -> {
-            Store.setReduceMotion(this, on);
-            for (android.app.Activity act : App.openActivities()) act.recreate();
-        });
-        content.addView(calm.view);
+    private void renderFiles() {
+        content.addView(Ui.sectionTitle(this, getString(R.string.dl_section)));
+        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_download, false,
+                getString(R.string.dl_title), SaveTarget.label(this), false, true).tint(Ui.color(this, R.color.info)),
+                v -> pickDownloads()));
 
-        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_file_text, false,
-                getString(R.string.set_crash), getString(R.string.set_crash_sub), false, true), v -> {
-            String log = CrashLog.read(this);
-            if (log == null) {
-                Flash.auto(this, R.string.set_crash_none);
-                return;
-            }
-            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-            if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", log));
-            Flash.auto(this, R.string.set_crash_done);
-        }));
-
+        content.addView(Ui.sectionTitle(this, getString(R.string.set_cat_files)));
         Ui.Toggle smart = Ui.toggle(this, content, R.string.set_smart, R.string.set_smart_sub,
                 Assistant.enabled(this));
         smart.withIcon(R.drawable.ic_star);
@@ -174,26 +273,37 @@ public class SettingsActivity extends BaseActivity {
         tap.withIcon(R.drawable.ic_nfc);
         tap.onChange((b, on) -> ShareActivity.tapToggled(tap, on));
         content.addView(tap.view);
+    }
 
-
-        content.addView(Ui.sectionTitle(this, getString(R.string.dl_section)));
-        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_download, false,
-                getString(R.string.dl_title), SaveTarget.label(this), false, true), v -> pickDownloads()));
-
+    private void renderSystem() {
         content.addView(Ui.sectionTitle(this, getString(R.string.set_access)));
         content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_shield, false,
-                getString(R.string.perm_title), getString(R.string.perm_subtitle), false, true),
+                getString(R.string.perm_title), getString(R.string.perm_subtitle), false, true).tint(Ui.color(this, R.color.ok)),
                 v -> startActivity(new Intent(this, PermissionsActivity.class))));
 
         content.addView(Ui.sectionTitle(this, getString(R.string.set_updates)));
         content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_download, false,
                 getString(R.string.upd_check), getString(R.string.set_version, BuildConfig.VERSION_NAME),
-                false, true), v -> startActivity(new Intent(this, UpdateActivity.class))));
+                false, true).tint(Ui.color(this, R.color.accent)), v -> startActivity(new Intent(this, UpdateActivity.class))));
+
+        content.addView(Ui.sectionTitle(this, getString(R.string.set_general)));
+        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_file_text, false,
+                getString(R.string.set_crash), getString(R.string.set_crash_sub), false, true)
+                .tint(Ui.color(this, R.color.warn)), v -> {
+            String log = CrashLog.read(this);
+            if (log == null) {
+                Flash.auto(this, R.string.set_crash_none);
+                return;
+            }
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", log));
+            Flash.auto(this, R.string.set_crash_done);
+        }));
 
         content.addView(Ui.sectionTitle(this, getString(R.string.set_about)));
         content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_info, false,
                 getString(R.string.app_name), getString(R.string.set_version, BuildConfig.VERSION_NAME),
-                false, false), null));
+                false, false).tint(Ui.color(this, R.color.violet)), null));
     }
 
     @Override

@@ -80,7 +80,9 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
         final View card, iconBox, textBox;
         final ImageView icon, thumb;
         final TextView title, sub, date;
-        final View pin, fav, check;
+        final View pin, fav;
+        final ImageView check;
+        boolean checkOn;
         final Drawable[] bg = new Drawable[8];
         int shapeIdx = -1, iconRes, chipArgb;
         boolean chipSet;
@@ -97,7 +99,7 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
             date = v.findViewById(R.id.date);
             pin = v.findViewById(R.id.pin);
             fav = v.findViewById(R.id.fav);
-            check = v.findViewById(R.id.check);
+            check = (ImageView) v.findViewById(R.id.check);
             iconBox = (View) icon.getParent();
             textBox = (View) title.getParent();
         }
@@ -218,8 +220,8 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
         }
         FileManagerActivity.Entry e = getItem(pos);
         if ((mask & P_SEL) != 0) {
-            boolean was = h.check.getVisibility() == View.VISIBLE;
-            h.check.setVisibility(e.selected ? View.VISIBLE : View.GONE);
+            boolean was = h.check.getVisibility() == View.VISIBLE && h.checkOn;
+            bindCheck(h, e.selected);
             if (e.selected && !was) popCheck(h.check);
             applyShape(h, e.selected, pos);
         }
@@ -274,7 +276,7 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
         h.date.setText(e.dateStr);
         h.pin.setVisibility(e.pinned ? View.VISIBLE : View.GONE);
         h.fav.setVisibility(e.favorite ? View.VISIBLE : View.GONE);
-        h.check.setVisibility(e.selected ? View.VISIBLE : View.GONE);
+        bindCheck(h, e.selected);
         float a = e.hidden ? 0.6f : 1f;
         h.iconBox.setAlpha(a);
         h.textBox.setAlpha(a);
@@ -283,6 +285,44 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
             hlPath = null;
             h.itemView.post(() -> flash(h));
         }
+    }
+
+    private boolean selMode;
+    private android.graphics.drawable.Drawable.ConstantState selOnState;
+    private int selOnColor;
+
+    /** Selection mode shows an empty ring at the start of every row, like the Files app; a chosen row fills it. */
+    void setSelectionMode(boolean on) {
+        if (selMode == on) return;
+        selMode = on;
+        int n = getItemCount();
+        if (n > 0) notifyItemRangeChanged(0, n, P_SEL);
+    }
+
+    private void bindCheck(VH h, boolean selected) {
+        if (!selMode && !selected) {
+            h.check.setVisibility(View.GONE);
+            h.checkOn = false;
+            return;
+        }
+        h.check.setVisibility(View.VISIBLE);
+        if (selected) {
+            int accent = Ui.color(ctx, R.color.accent);
+            if (selOnState == null || selOnColor != accent) {
+                android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+                g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                g.setColor(accent);
+                android.graphics.drawable.Drawable tick = androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.ic_sel_tick);
+                android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(
+                        new android.graphics.drawable.Drawable[]{g, tick});
+                selOnState = ld.getConstantState();
+                selOnColor = accent;
+            }
+            h.check.setImageDrawable(selOnState.newDrawable().mutate());
+        } else {
+            h.check.setImageResource(R.drawable.ic_sel_off);
+        }
+        h.checkOn = selected;
     }
 
     /** The check mark of a newly selected row pops from 0.6 to 1 on a spring. */

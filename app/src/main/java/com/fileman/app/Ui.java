@@ -51,10 +51,16 @@ public final class Ui {
             v.setTranslationY(0f);
             return;
         }
+        int tier = Fx.tier(v.getContext());
+        if (tier == Fx.TIER_LITE) {
+            v.setAlpha(1f);
+            v.setTranslationY(0f);
+            return;
+        }
         v.setAlpha(0f);
         v.setTranslationY(dp(v.getContext(), 14));
         v.animate().alpha(1f).translationY(0f)
-                .setStartDelay(Math.min(Math.max(index, 0), 9) * 28L)
+                .setStartDelay(Math.min(Math.max(index, 0), tier == Fx.TIER_FULL ? 6 : 3) * 28L)
                 .setDuration(Fx.dur(v.getContext(), Motion.NORMAL))
                 .setInterpolator(Motion.OUT)
                 .start();
@@ -115,6 +121,14 @@ public final class Ui {
     }
 
     /** iOS Settings style icon chip: 28dp rounded square (7dp radius) in a system colour with a white 16dp glyph. */
+    private static final int[] CHIP_COLORS = {R.color.info, R.color.ok, R.color.warn, R.color.violet, R.color.bad, R.color.lime, R.color.accent};
+
+    /** A stable system colour per icon, so a list of rows gets the varied badges of the iPhone Settings. */
+    public static int autoChip(Context c, int iconRes) {
+        int i = (int) ((iconRes * 2654435761L >>> 7) % CHIP_COLORS.length);
+        return color(c, CHIP_COLORS[i]);
+    }
+
     public static void iconChip(Context c, ImageView iv, final int argb) {
         iv.setImageTintList(ColorStateList.valueOf(0xFFFFFFFF));
         iv.setBackground(chipBox(c, argb));
@@ -437,10 +451,10 @@ public final class Ui {
         TextView t = new TextView(c);
         t.setText(text);
         t.setTextColor(color(c, R.color.text_secondary));
-        t.setTextSize(12);
+        t.setTextSize(13);
         t.setAllCaps(false);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        t.setPaddingRelative(dp(c, 32), dp(c, 22), dp(c, 32), dp(c, 6));
+        t.setPaddingRelative(dp(c, 32), dp(c, 24), dp(c, 32), dp(c, 7));
         return t;
     }
 
@@ -463,7 +477,7 @@ public final class Ui {
         b.setAllCaps(false);
         b.setBackgroundResource(primary ? R.drawable.btn_primary : R.drawable.btn_secondary);
         b.setTextColor(color(c, primary ? R.color.on_accent : R.color.text_primary));
-        b.setTextSize(16);
+        b.setTextSize(17);
         b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         b.setMinHeight(dp(c, 52));
         press(c, b);
@@ -528,8 +542,8 @@ public final class Ui {
                                                             final boolean last, final int fillRes) {
         View ic = card.findViewById(R.id.icon);
         int in = 14;
-        if (card.findViewById(R.id.thumb) != null) in = 60;
-        else if (ic != null && ic.getVisibility() == View.VISIBLE) in = 50;
+        if (card.findViewById(R.id.thumb) != null) in = 70;
+        else if (ic != null && ic.getVisibility() == View.VISIBLE) in = 56;
         final int inset = in;
         long h = 0xcbf29ce484222325L;
         long[] parts = {color(c, fillRes), color(c, R.color.stroke), color(c, R.color.accent), color(c, R.color.row_press),
@@ -659,7 +673,7 @@ public final class Ui {
             ImageView icon = view.findViewById(R.id.icon);
             if (icon != null) {
                 icon.setImageResource(iconRes);
-                iconChip(view.getContext(), icon, color(view.getContext(), R.color.info));
+                iconChip(view.getContext(), icon, autoChip(view.getContext(), iconRes));
                 icon.setVisibility(View.VISIBLE);
             }
             return this;
@@ -715,7 +729,7 @@ public final class Ui {
         ImageView icon = t.view.findViewById(R.id.icon);
         if (icon != null) {
             icon.setImageResource(iconRes);
-            iconChip(c, icon, color(c, R.color.info));
+            iconChip(c, icon, iconColor != 0 ? iconColor : autoChip(c, iconRes));
             icon.setVisibility(View.VISIBLE);
         }
         return t;

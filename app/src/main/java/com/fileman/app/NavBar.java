@@ -31,6 +31,8 @@ final class NavBar {
         final TextView[] labels = new TextView[4];
         final int[] pillA = new int[4];
         final int[] tint = new int[4];
+        final int[] line = new int[4];
+        final int[] fill = new int[4];
         final android.animation.ValueAnimator[] anims = new android.animation.ValueAnimator[4];
         int cur;
 
@@ -53,6 +55,7 @@ final class NavBar {
                 final int k = i;
                 boolean sel = i == idx;
                 items[i].setSelected(sel);
+                if (fill[i] != 0) icons[i].setImageResource(sel ? fill[i] : line[i]);   // the chosen tab is filled, like iOS
                 if (anims[i] != null) {
                     anims[i].cancel();
                     anims[i] = null;
@@ -99,6 +102,12 @@ final class NavBar {
         if (host == null) return null;
 
         BlurView bar = new BlurView(a);
+        BlurView searchCap = new BlurView(a);
+        LinearLayout searchRow = new LinearLayout(a);
+        searchRow.setGravity(Gravity.CENTER);
+        searchRow.setPadding(Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5));
+        searchCap.addView(searchRow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -109,6 +118,10 @@ final class NavBar {
         int[] labelRes = {R.string.nav_home, R.string.nav_files, R.string.nav_search, R.string.nav_settings};
         final Tabs tabs = new Tabs();
         tabs.cur = selected;
+        tabs.line[HOME] = R.drawable.ic_home;
+        tabs.fill[HOME] = R.drawable.ic_home_fill;
+        tabs.line[FILES] = R.drawable.ic_folder;
+        tabs.fill[FILES] = R.drawable.ic_folder_fill;
         int on = Ui.color(a, R.color.accent);
         int off = Ui.color(a, R.color.text_secondary);
         for (int i = 0; i < 4; i++) {
@@ -127,7 +140,7 @@ final class NavBar {
             tabs.tint[i] = tint;
 
             ImageView icon = new ImageView(a);
-            icon.setImageResource(iconRes[i]);
+            icon.setImageResource(tabs.fill[i] != 0 && sel ? tabs.fill[i] : iconRes[i]);
             icon.setImageTintList(ColorStateList.valueOf(tint));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             item.addView(icon, new LinearLayout.LayoutParams(Ui.dp(a, 24), Ui.dp(a, 24)));
@@ -152,26 +165,40 @@ final class NavBar {
                 v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                 go(a, idx, tabs.cur, tabs);
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Ui.dp(a, 54), 1f);
-            lp.setMargins(Ui.dp(a, 2), 0, Ui.dp(a, 2), 0);
-            row.addView(item, lp);
+            if (i == SEARCH) {   // iOS 26: search is its own round glass button next to the bar
+                t.setVisibility(View.GONE);
+                searchRow.addView(item, new LinearLayout.LayoutParams(Ui.dp(a, 54), Ui.dp(a, 54)));
+            } else {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Ui.dp(a, 54), 1f);
+                lp.setMargins(Ui.dp(a, 2), 0, Ui.dp(a, 2), 0);
+                row.addView(item, lp);
+            }
         }
+        LinearLayout wrap = new LinearLayout(a);
+        wrap.setOrientation(LinearLayout.HORIZONTAL);
+        wrap.setGravity(Gravity.CENTER_VERTICAL);
+        wrap.addView(bar, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        sp.setMarginStart(Ui.dp(a, 10));
+        wrap.addView(searchCap, sp);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         blp.setMargins(Ui.dp(a, 20), Ui.dp(a, 6), Ui.dp(a, 20), Ui.dp(a, 10));
-        TABS.put(bar, new java.lang.ref.WeakReference<>(tabs));
-        host.addView(bar, blp);
-        Layout.markNav(bar);
+        TABS.put(wrap, new java.lang.ref.WeakReference<>(tabs));
+        host.addView(wrap, blp);
+        Layout.markNav(wrap);
         Layout.refreshNav(a);
         Blur.glass(a, bar, 100, Blur.ALPHA_CAPSULE, true);
+        Blur.glass(a, searchCap, 100, Blur.ALPHA_CAPSULE, true);
         // switching tabs keeps the bar where it is (no flicker); only a fresh entry slides it in
         if (!a.getIntent().getBooleanExtra(Motion.EXTRA_FADE, false) && Fx.motion(a)) {
-            bar.setAlpha(0f);
-            bar.setTranslationY(Ui.dp(a, 16));
-            bar.animate().alpha(1f).translationY(0f).setDuration(Fx.dur(a, Motion.NORMAL))
+            wrap.setAlpha(0f);
+            wrap.setTranslationY(Ui.dp(a, 16));
+            wrap.animate().alpha(1f).translationY(0f).setDuration(Fx.dur(a, Motion.NORMAL))
                     .setInterpolator(Motion.OUT).start();
         }
-        return bar;
+        return wrap;
     }
 
     private static void go(Activity a, int idx, int selected, Tabs tabs) {

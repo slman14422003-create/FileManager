@@ -206,7 +206,7 @@ public class Dlg extends AlertDialog.Builder {
     private static GradientDrawable glass(Context c) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(Blur.surface(c, Ui.color(c, R.color.surface), 0xE0));
-        g.setCornerRadius(Ui.dp(c, 26));
+        g.setCornerRadius(Ui.dp(c, 32));
         return g;
     }
 

@@ -63,7 +63,7 @@ final class Blur {
     /** Live glass is off with reduced motion, on low-RAM devices and while battery saver is on (bars are then solid). */
     static boolean enabled(Context c) {
         Context app = c.getApplicationContext();
-        return !Store.reduceMotion(app) && !weakDevice(app) && !powerSaving(app);
+        return !Store.reduceMotion(app) && !weakDevice(app) && !powerSaving(app) && Fx.tier(app) == Fx.TIER_FULL;
     }
 
     private static boolean weakDevice(Context c) {

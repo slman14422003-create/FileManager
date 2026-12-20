@@ -239,7 +239,7 @@ final class ActionSheet {
         panel.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Blur.surface(c, Ui.color(c, R.color.surface), 0xE0));
-        bg.setCornerRadius(Ui.dp(c, 26));
+        bg.setCornerRadius(Ui.dp(c, 34));
         panel.setBackground(bg);
         panel.setPadding(Ui.dp(c, 14), Ui.dp(c, 12), Ui.dp(c, 14), Ui.dp(c, 14));
         panel.setElevation(Ui.dpf(c, 10));

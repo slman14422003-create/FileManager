@@ -69,7 +69,7 @@ public class RowAdapter extends BaseAdapter {
     public static void bind(Context ctx, View v, Row r) {
         Ui.press(ctx, v.findViewById(R.id.card));
         ImageView icon = v.findViewById(R.id.icon);
-        int chip = r.iconColor != 0 ? r.iconColor : Ui.color(ctx, R.color.info);
+        int chip = r.iconColor != 0 ? r.iconColor : Ui.autoChip(ctx, r.icon);
         Long iconKey = ((long) r.icon << 32) | (chip & 0xFFFFFFFFL);
         if (!iconKey.equals(icon.getTag())) {   // recycled rows often keep the same icon: no relayout then
             icon.setTag(iconKey);

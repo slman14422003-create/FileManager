@@ -400,6 +400,7 @@ public class FileManagerActivity extends BaseActivity {
         crumbScroll = findViewById(R.id.crumbScroll);
         backCrumb = findViewById(R.id.backCrumb);
         searchView = findViewById(R.id.search);
+        findViewById(R.id.searchCancel).setOnClickListener(v -> setSearchOpen(false, true));
         crumbRow = findViewById(R.id.crumbRow);
         rv = findViewById(R.id.list);
         if (android.os.Build.VERSION.SDK_INT >= 35) rv.setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
@@ -432,7 +433,8 @@ public class FileManagerActivity extends BaseActivity {
                     toast(R.string.pick_hint);
                     return;
                 }
-                toggleSelect(live);
+                if (selected.isEmpty()) contextMenu(live);   // a long press opens the menu; once selecting, it toggles
+                else toggleSelect(live);
             }
 
             @Override
@@ -459,6 +461,7 @@ public class FileManagerActivity extends BaseActivity {
                 .setIsolateViewTypes(true)
                 .setStableIdMode(ConcatAdapter.Config.StableIdMode.ISOLATED_STABLE_IDS)
                 .build(), headers, adapter));
+        new androidx.recyclerview.widget.ItemTouchHelper(swipeCallback()).attachToRecyclerView(rv);
         undoBar = new UndoBar(this);
         rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
@@ -1586,6 +1589,7 @@ public class FileManagerActivity extends BaseActivity {
             }
         }
         boolean sel = !selected.isEmpty();
+        if (adapter != null) adapter.setSelectionMode(sel);
         if (fab != null) fab.setVisibility(mode == M_DIR && !sel ? View.VISIBLE : View.GONE);
         if (sel && selBar.getVisibility() != View.VISIBLE) {
             selBar.setTranslationY(Ui.dp(this, 24));
@@ -2068,6 +2072,111 @@ public class FileManagerActivity extends BaseActivity {
         } else {
             openFile(e);
         }
+    }
+
+    /** Long press, like the iOS context menu: the most used actions for this one item. */
+    private void contextMenu(final Entry e) {
+        final String p = e.path();
+        ActionSheet.Builder b = ActionSheet.with(this).title(e.name);
+        if (!e.dir) b.subtitle(Fmt.size(e.size));
+        if (!e.dir) b.row(R.drawable.ic_open, getString(R.string.ctx_open), () -> openFile(e));
+        b.row(R.drawable.ic_check, getString(R.string.ctx_select), () -> toggleSelect(e));
+        if (!e.dir) b.row(R.drawable.ic_share, getString(R.string.share), () -> share(java.util.Collections.singletonList(e.f)));
+        b.row(R.drawable.ic_copy, getString(R.string.fm_copy), () -> {
+            selected.clear();
+            selected.add(p);
+            toClipboard(false);
+        });
+        b.row(R.drawable.ic_open, getString(R.string.fm_move), () -> {
+            selected.clear();
+            selected.add(p);
+            toClipboard(true);
+        });
+        b.row(R.drawable.ic_edit, getString(R.string.fm_rename), () -> renameDialog(e.f));
+        b.row(new ActionSheet.Row(R.drawable.ic_delete, getString(R.string.delete)).danger().onClick(() -> {
+            selected.clear();
+            selected.add(p);
+            deleteSelected();
+        }));
+        b.show();
+    }
+
+    /** Swipe a row toward the start to delete it, toward the end to share it (files), with the action colour revealed. */
+    private androidx.recyclerview.widget.ItemTouchHelper.SimpleCallback swipeCallback() {
+        final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        final Drawable trash = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_delete).mutate();
+        final Drawable send = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_share).mutate();
+        trash.setTint(0xFFFFFFFF);
+        send.setTint(0xFFFFFFFF);
+        final int pad = Ui.dp(this, 28);
+        final int half = Ui.dp(this, 11);
+        return new androidx.recyclerview.widget.ItemTouchHelper.SimpleCallback(0,
+                androidx.recyclerview.widget.ItemTouchHelper.START | androidx.recyclerview.widget.ItemTouchHelper.END) {
+            @Override
+            public boolean onMove(RecyclerView r, RecyclerView.ViewHolder a, RecyclerView.ViewHolder b) {
+                return false;
+            }
+
+            @Override
+            public int getSwipeDirs(RecyclerView r, RecyclerView.ViewHolder vh) {
+                if (vh.getBindingAdapter() != adapter || pick || pickDir || saveName != null || !selected.isEmpty()) return 0;
+                Entry e = adapter.entryAt(vh.getBindingAdapterPosition());
+                if (e == null) return 0;
+                return e.dir ? androidx.recyclerview.widget.ItemTouchHelper.START
+                        : (androidx.recyclerview.widget.ItemTouchHelper.START | androidx.recyclerview.widget.ItemTouchHelper.END);
+            }
+
+            @Override
+            public float getSwipeThreshold(RecyclerView.ViewHolder vh) {
+                return 0.35f;
+            }
+
+            @Override
+            public void onSwiped(RecyclerView.ViewHolder vh, int direction) {
+                int pos = vh.getBindingAdapterPosition();
+                Entry e = pos < 0 ? null : adapter.entryAt(pos);
+                if (pos >= 0) adapter.notifyItemChanged(pos);   // the row snaps back; the action asks or opens its own sheet
+                if (e == null) return;
+                if (direction == androidx.recyclerview.widget.ItemTouchHelper.START) {
+                    selected.clear();
+                    selected.add(e.path());
+                    deleteSelected();
+                } else {
+                    share(java.util.Collections.singletonList(e.f));
+                }
+            }
+
+            @Override
+            public void onChildDraw(Canvas c, RecyclerView r, RecyclerView.ViewHolder vh, float dX, float dY,
+                                    int state, boolean active) {
+                if (state == androidx.recyclerview.widget.ItemTouchHelper.ACTION_STATE_SWIPE && dX != 0f) {
+                    View v = vh.itemView;
+                    boolean rtl = r.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+                    boolean toStart = rtl ? dX > 0 : dX < 0;
+                    paint.setColor(Ui.color(FileManagerActivity.this, toStart ? R.color.bad : R.color.accent));
+                    float l;
+                    float rt;
+                    if (dX > 0) {
+                        l = v.getLeft() + v.getPaddingLeft();
+                        rt = v.getLeft() + dX;
+                    } else {
+                        l = v.getRight() + dX;
+                        rt = v.getRight() - v.getPaddingRight();
+                    }
+                    if (rt > l) {
+                        c.drawRect(l, v.getTop(), rt, v.getBottom(), paint);
+                        if (rt - l > Ui.dp(FileManagerActivity.this, 56)) {
+                            Drawable d = toStart ? trash : send;
+                            int cx = Math.round(dX > 0 ? l + pad : rt - pad);
+                            int cy = (v.getTop() + v.getBottom()) / 2;
+                            d.setBounds(cx - half, cy - half, cx + half, cy + half);
+                            d.draw(c);
+                        }
+                    }
+                }
+                super.onChildDraw(c, r, vh, dX, dY, state, active);
+            }
+        };
     }
 
     private void toggleSelect(Entry e) {

@@ -224,7 +224,7 @@ public class ShareReceiveActivity extends BaseActivity {
         ha.start();
         TextView hn = new TextView(this);
         hn.setText(R.string.sh_recv_note);
-        hn.setTextColor(0xE6FFFFFF);
+        hn.setTextColor(Ui.color(this, R.color.text_secondary));
         hn.setTextSize(14);
         hn.setGravity(Gravity.CENTER);
         hero.addView(hn, new LinearLayout.LayoutParams(-1, -2));
@@ -729,14 +729,15 @@ public class ShareReceiveActivity extends BaseActivity {
             AirView okAir = new AirView(this);
             okAir.palette(0xFFFFFFFF, Ui.color(this, R.color.ok), 0xFFFFFFFF);
             okAir.setMode(AirView.DONE);
-            int dside = getResources().getDimensionPixelSize(R.dimen.share_dl_air);
-            LinearLayout okCol = ShareUi.column(this, 12);
+            int dside = getResources().getDimensionPixelSize(R.dimen.share_done_air);
+            LinearLayout okCol = ShareUi.column(this, 6);
             okCol.addView(okAir, new LinearLayout.LayoutParams(dside, dside));
             content.addView(ShareUi.stage(this, ShareUi.DONE, okCol));
             Fx.done(content);
         }
         content.addView(doneCard);
         Ui.successPop(doneCard);
+        addReceivedList();
         if (dl.filesFailed.get() > 0) content.addView(Ui.footer(this, getString(R.string.sh_failed_n, dl.filesFailed.get())));
         content.addView(Ui.footer(this, saveDir.getAbsolutePath()));
         content.addView(button(R.string.sh_open_folder, true, v ->
@@ -764,6 +765,54 @@ public class ShareReceiveActivity extends BaseActivity {
                 Notifs.installResult(this, getString(R.string.sh_title), getResources().getQuantityString(R.plurals.sh_notif_done, (int) (dl.filesDone.get()), dl.filesDone.get()), !bad);
             } catch (Throwable ignored) {
             }
+        }
+    }
+
+    /** The received files under the summary: thumbnails for pictures and videos, a tap opens the file. */
+    private void addReceivedList() {
+        final List<File> got = new ArrayList<>();
+        synchronized (dl.results) {
+            got.addAll(dl.results);
+        }
+        if (got.isEmpty()) return;
+        content.addView(Ui.sectionTitle(this, getString(R.string.sh_got_files)));
+        final int shown = Math.min(got.size(), 30);
+        for (int i = 0; i < shown; i++) {
+            final File f = got.get(i);
+            View v = getLayoutInflater().inflate(R.layout.item_file, content, false);
+            final ImageView thumb = v.findViewById(R.id.thumb);
+            final ImageView icon = v.findViewById(R.id.icon);
+            String ext = Cats.extOf(f.getName());
+            final int type = Cats.typeOfExt(ext);
+            icon.setImageResource(Cats.iconForExt(ext, type));
+            Ui.iconChip(this, icon, Ui.color(this, Cats.colorFor(type)));
+            thumb.setBackground(Ui.outlineBox(this, Ui.dp(this, 8)));
+            thumb.setClipToOutline(true);
+            ((TextView) v.findViewById(R.id.title)).setText(f.getName());
+            ((TextView) v.findViewById(R.id.sub)).setText(Fmt.size(f.length()));
+            ((TextView) v.findViewById(R.id.date)).setText(Fmt.date(f.lastModified()));
+            Ui.press(this, v);
+            Ui.shapeRow(this, v, i == 0, i == shown - 1);
+            v.setOnClickListener(x -> Opener.open(this, f));
+            content.addView(v);
+            if (type == Cats.T_IMG || type == Cats.T_VID) {
+                try {
+                    io.execute(() -> {
+                        final android.graphics.Bitmap b = QuickThumb.decode(f, type == Cats.T_VID, 192);
+                        if (b == null) return;
+                        ui.post(() -> {
+                            if (destroyed) return;
+                            thumb.setImageBitmap(b);
+                            thumb.setVisibility(View.VISIBLE);
+                            icon.setVisibility(View.INVISIBLE);
+                        });
+                    });
+                } catch (java.util.concurrent.RejectedExecutionException ignored) {
+                }
+            }
+        }
+        if (got.size() > shown) {
+            content.addView(Ui.footer(this, getString(R.string.sh_got_more, got.size() - shown)));
         }
     }
 

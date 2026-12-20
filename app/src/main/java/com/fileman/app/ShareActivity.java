@@ -184,10 +184,22 @@ public class ShareActivity extends BaseActivity {
         return getString(R.string.sm_stats, n, Fmt.size(ShareSmart.totalBytes(this)), Fmt.size(sp) + "/s");
     }
 
+    /** Starts or stops the NFC session of the screen that owns the toggle right away. */
+    private static void refreshTap(Context c) {
+        while (c instanceof android.content.ContextWrapper) {
+            if (c instanceof BaseActivity) {
+                ((BaseActivity) c).tapRefresh();
+                return;
+            }
+            c = ((android.content.ContextWrapper) c).getBaseContext();
+        }
+    }
+
     static void tapToggled(final Ui.Toggle tap, boolean on) {
         Context c = tap.view.getContext();
         if (!on) {
             TapShare.setEnabled(c, false);
+            refreshTap(c);
             return;
         }
         if (!TapShare.supported(c)) {
@@ -198,6 +210,8 @@ public class ShareActivity extends BaseActivity {
             return;
         }
         TapShare.setEnabled(c, true);
+        refreshTap(c);   // the session only started on resume before, so a fresh toggle did nothing until the screen was reopened
+        if (TapShare.nfcOn(c)) Flash.auto(c, R.string.tap_ready);
         if (!TapShare.nfcOn(c)) {
             new Dlg(c).setTitle(R.string.tap_nfc_off_title).setMessage(R.string.tap_nfc_off)
                     .setPositiveButton(R.string.tap_open_nfc, (d, w) -> {

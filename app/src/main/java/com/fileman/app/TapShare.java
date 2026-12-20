@@ -215,6 +215,7 @@ final class TapShare {
             if (nfc == null || !nfc.isEnabled()) return;
             mode = m;
             running = true;
+            if (m != READ) setPreferred(true);
             if (m == READ) {
                 emulating = false;
                 touch = null;
@@ -232,9 +233,28 @@ final class TapShare {
         void stop() {
             running = false;
             h.removeCallbacksAndMessages(null);
+            setPreferred(false);
             disableReader();
             emulating = false;
             touch = null;
+        }
+
+        private boolean preferred;
+
+        /** Routes the share AID to our service while this screen is in front, so no other app wins the tap. */
+        private void setPreferred(boolean on) {
+            try {
+                android.nfc.cardemulation.CardEmulation ce = android.nfc.cardemulation.CardEmulation.getInstance(
+                        nfc != null ? nfc : NfcAdapter.getDefaultAdapter(act));
+                if (on) {
+                    preferred = ce.setPreferredService(act, new android.content.ComponentName(act, TapService.class));
+                } else if (preferred) {
+                    ce.unsetPreferredService(act);
+                    preferred = false;
+                }
+            } catch (Throwable ignored) {
+                preferred = false;
+            }
         }
 
         private void enableReader() {

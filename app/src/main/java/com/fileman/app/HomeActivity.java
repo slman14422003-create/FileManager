@@ -82,6 +82,15 @@ public class HomeActivity extends BaseActivity {
         // search and settings moved to the bottom bar (easier to reach with a thumb)
         findViewById(R.id.btnSearch).setVisibility(View.GONE);
         findViewById(R.id.btnSettings).setVisibility(View.GONE);
+        findViewById(R.id.btnMore).setOnClickListener(v -> ActionSheet.with(this)
+                .row(R.drawable.ic_ai, getString(R.string.tl_title), () -> startActivity(new Intent(this, ToolsActivity.class)))
+                .row(R.drawable.ic_package, getString(R.string.home_installer), () -> startActivity(new Intent(this, InstallerActivity.class)))
+                .row(R.drawable.ic_lock_fill, getString(R.string.v_title), () -> startActivity(new Intent(this, VaultActivity.class)))
+                .row(R.drawable.ic_refresh, getString(R.string.refresh), () -> {
+                    statsAt = 0;
+                    startScan();
+                })
+                .show());
         NavBar.attach(this, NavBar.HOME);
         tabBack = new androidx.activity.OnBackPressedCallback(false) {
             @Override
@@ -261,6 +270,7 @@ public class HomeActivity extends BaseActivity {
         ui.removeCallbacksAndMessages(null);
         io.shutdownNow();
         fast.shutdownNow();
+        thumbPool.shutdownNow();
     }
 
     // ------------------------------------------------------------------ scan
@@ -385,13 +395,12 @@ public class HomeActivity extends BaseActivity {
 
         if (!access) content.addView(permissionCard());
 
-        content.addView(searchBar());
+        if (access && stats != null && !stats.recent.isEmpty()) content.addView(recentStrip());
 
         File internal = Environment.getExternalStorageDirectory();
         final File dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
 
         content.addView(storageCard(internal));
-        content.addView(smartGrid(dl));
 
         final List<Volumes.Vol> vols = new ArrayList<>();
         for (Volumes.Vol v : Volumes.removable(this)) if (v.mounted) vols.add(v);
@@ -404,20 +413,18 @@ public class HomeActivity extends BaseActivity {
         }
 
         content.addView(Ui.sectionTitle(this, getString(R.string.home_sec_categories)));
-        LinearLayout cats = rowGroup();
-        String[] more = {Cats.AUD, Cats.APK, Cats.ARC, Cats.RECENT, Cats.FAV};
-        for (String k : more) cats.addView(catRow(cats, k));
-        Ui.group(this, cats);
-        content.addView(cats);
+        content.addView(smartGrid(dl));
+
+        content.addView(shareCard());
 
         content.addView(Ui.sectionTitle(this, getString(R.string.home_tools)));
         LinearLayout tools = rowGroup();
         tools.addView(Ui.rowView(this, tools, new Row(R.drawable.ic_package, false, getString(R.string.home_installer),
                 getString(R.string.pk_beta), false, true).tint(Ui.color(this, R.color.lime)),
                 v -> startActivity(new Intent(this, InstallerActivity.class))));
-        tools.addView(Ui.rowView(this, tools, new Row(R.drawable.ic_wifi, false, getString(R.string.sh_title),
-                getString(R.string.sh_sub), false, true).tint(Ui.color(this, R.color.info)),
-                v -> startActivity(new Intent(this, ShareActivity.class))));
+        tools.addView(Ui.rowView(this, tools, new Row(R.drawable.ic_ai, false, getString(R.string.tl_title),
+                getString(R.string.tl_subtitle), false, true).tint(Ui.color(this, R.color.violet)),
+                v -> startActivity(new Intent(this, ToolsActivity.class))));
         Ui.group(this, tools);
         content.addView(tools);
 
@@ -428,6 +435,138 @@ public class HomeActivity extends BaseActivity {
             entered = true;
             for (int i = 0; i < Math.min(content.getChildCount(), 8); i++) Ui.enter(content.getChildAt(i), i);
         }
+    }
+
+    private final ExecutorService thumbPool = Bg.single("fm-thumb");
+
+    /** Six most recent files as a row of thumbnails above everything else, like the Files app. */
+    private View recentStrip() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        TextView head = Ui.sectionTitle(this, getString(Cats.titleOf(Cats.RECENT)));
+        head.setOnClickListener(v -> openCategory(Cats.RECENT));
+        box.addView(head);
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        int pad = sideMargin();
+        row.setPaddingRelative(pad, 0, pad, 0);
+        int n = Math.min(6, stats.recent.size());
+        for (int i = 0; i < n; i++) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 96), ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(Ui.dp(this, 12));
+            row.addView(recentCard(stats.recent.get(i)), lp);
+        }
+        hs.addView(row, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        box.addView(hs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return box;
+    }
+
+    private View recentCard(final File f) {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        android.widget.FrameLayout tile = new android.widget.FrameLayout(this);
+        tile.setBackground(Ui.outlineBox(this, Ui.dp(this, 16)));
+        tile.setClipToOutline(true);
+        final ImageView thumb = new ImageView(this);
+        thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        thumb.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        tile.addView(thumb, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        final ImageView icon = new ImageView(this);
+        String ext = Cats.extOf(f.getName());
+        final int type = Cats.typeOfExt(ext);
+        icon.setImageResource(Cats.iconForExt(ext, type));
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        Ui.iconChip(this, icon, Ui.color(this, Cats.colorFor(type)));
+        icon.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        tile.addView(icon, new android.widget.FrameLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44), Gravity.CENTER));
+        c.addView(tile, new LinearLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96)));
+        TextView name = new TextView(this);
+        name.setText(f.getName());
+        name.setTextSize(12);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        name.setTextColor(Ui.color(this, R.color.text_primary));
+        name.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2);
+        np.topMargin = Ui.dp(this, 6);
+        c.addView(name, np);
+        TextView sz = new TextView(this);
+        sz.setText(Fmt.size(f.length()));
+        sz.setTextSize(11);
+        sz.setSingleLine(true);
+        sz.setTextColor(Ui.color(this, R.color.text_secondary));
+        sz.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        c.addView(sz);
+        Ui.press(this, c);
+        c.setOnClickListener(v -> Opener.open(this, f));
+        if (type == Cats.T_IMG || type == Cats.T_VID) {
+            try {
+                thumbPool.execute(() -> {
+                    final android.graphics.Bitmap b = QuickThumb.decode(f, type == Cats.T_VID, 256);
+                    if (b == null) return;
+                    ui.post(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        thumb.setImageBitmap(b);
+                        icon.setVisibility(View.GONE);
+                    });
+                });
+            } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            }
+        }
+        return c;
+    }
+
+    /** Nearby sharing as one wide card, the way AirDrop sits in the iOS share sheet. */
+    private View shareCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_card);
+        int p = Ui.dp(this, 14);
+        card.setPadding(p, p, p, p);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(sideMargin(), Ui.dp(this, 14), sideMargin(), Ui.dp(this, 6));
+        card.setLayoutParams(lp);
+        AirView av = new AirView(this);
+        int accent = Ui.color(this, R.color.accent);
+        av.palette(accent, accent, 0xFFFFFFFF);
+        av.disc(0.42f);
+        av.icon(R.drawable.ic_wifi);
+        av.setMode(AirView.IDLE);
+        card.addView(av, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
+        if (Fx.fancy(this)) av.start();
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        cp.setMarginStart(Ui.dp(this, 12));
+        TextView t = new TextView(this);
+        t.setText(R.string.sh_title);
+        t.setTextSize(17);
+        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTextColor(Ui.color(this, R.color.text_primary));
+        t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        col.addView(t);
+        TextView s = new TextView(this);
+        s.setText(R.string.sh_sub);
+        s.setTextSize(13);
+        s.setMaxLines(2);
+        s.setTextColor(Ui.color(this, R.color.text_secondary));
+        s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        col.addView(s);
+        card.addView(col, cp);
+        ImageView chev = new ImageView(this);
+        chev.setImageResource(R.drawable.ic_chevron);
+        chev.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.color(this, R.color.text_hint)));
+        card.addView(chev, new LinearLayout.LayoutParams(Ui.dp(this, 18), Ui.dp(this, 18)));
+        card.setContentDescription(getString(R.string.sh_title));
+        Ui.press(this, card);
+        card.setOnClickListener(v -> startActivity(new Intent(this, ShareActivity.class)));
+        return card;
     }
 
     private LinearLayout rowGroup() {
@@ -489,9 +628,17 @@ public class HomeActivity extends BaseActivity {
         tiles.add(smartTile(R.drawable.ic_file_text, R.color.info, getString(Cats.titleOf(Cats.DOC)),
                 catCount(Cats.DOC), catSize(Cats.DOC), v -> openCategory(Cats.DOC)));
         boolean haveDl = dlCount >= 0;
-        tiles.add(smartTile(R.drawable.ic_download, R.color.warn, getString(R.string.fm_downloads),
+        tiles.add(smartTile(R.drawable.ic_download, R.color.accent, getString(R.string.fm_downloads),
                 haveDl ? String.valueOf(dlCount) : (Perms.hasAllFiles(this) ? "\u2026" : ""),
                 haveDl ? Fmt.size(dlSize) : "", v -> openFolder(dl)));
+        tiles.add(smartTile(R.drawable.ic_music, R.color.violet, getString(Cats.titleOf(Cats.AUD)),
+                catCount(Cats.AUD), catSize(Cats.AUD), v -> openCategory(Cats.AUD)));
+        tiles.add(smartTile(R.drawable.ic_package, R.color.lime, getString(Cats.titleOf(Cats.APK)),
+                catCount(Cats.APK), catSize(Cats.APK), v -> openCategory(Cats.APK)));
+        tiles.add(smartTile(R.drawable.ic_archive, R.color.warn, getString(Cats.titleOf(Cats.ARC)),
+                catCount(Cats.ARC), catSize(Cats.ARC), v -> openCategory(Cats.ARC)));
+        tiles.add(smartTile(R.drawable.ic_star, R.color.bad, getString(Cats.titleOf(Cats.FAV)),
+                String.valueOf(existingFavorites().size()), "", v -> openCategory(Cats.FAV)));
         final int cols = Layout.isWide(this) ? Layout.columns(this, 2, 4) : 2;
         LinearLayout grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
@@ -535,7 +682,7 @@ public class HomeActivity extends BaseActivity {
 
         TextView c = new TextView(this);
         c.setText(count);
-        c.setTextSize(24);
+        c.setTextSize(26);
         c.setTypeface(Typeface.DEFAULT_BOLD);
         c.setSingleLine(true);
         c.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
@@ -547,7 +694,8 @@ public class HomeActivity extends BaseActivity {
 
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextSize(13.5f);
+        t.setTextSize(15);
+        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         t.setSingleLine(true);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         t.setTextColor(Ui.color(this, R.color.text_primary));
@@ -555,7 +703,7 @@ public class HomeActivity extends BaseActivity {
 
         TextView s = new TextView(this);
         s.setText(size);
-        s.setTextSize(11);
+        s.setTextSize(13);
         s.setSingleLine(true);
         s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         s.setTextColor(Ui.color(this, R.color.text_secondary));

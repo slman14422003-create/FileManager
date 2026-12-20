@@ -67,7 +67,9 @@ final class Motion {
             if (root == null) return false;
             ViewGroup col = findColumn(root, 0);
             if (col == null) return false;
-            int n = Math.min(col.getChildCount(), 10);
+            int tier = Fx.tier(a);
+            if (tier == Fx.TIER_LITE) return false;
+            int n = Math.min(col.getChildCount(), tier == Fx.TIER_FULL ? 7 : 4);
             if (n < 2) return false;
             float rise = Ui.dp(a, 14);
             long dur = Fx.dur(a, NORMAL);
