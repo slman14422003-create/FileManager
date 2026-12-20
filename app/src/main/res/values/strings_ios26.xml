@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_got_files">الملفات المستلمة</string>
+    <string name="sh_got_more">و%d ملفاً آخر داخل المجلد</string>
+    <string name="tap_ready">جاهز: قرّب ظهر الجهازين من بعضهما والشاشتان مفتوحتان</string>
+    <string name="set_cat_appearance">المظهر واللغة</string>
+    <string name="set_cat_security">الأمان والخصوصية</string>
+    <string name="set_cat_files">الملفات والمشاركة</string>
+    <string name="set_cat_system">النظام</string>
+    <string name="set_motion">مستوى الحركة</string>
+    <string name="set_motion_sub">يحدد النوابض والزجاج والحركات المتتابعة</string>
+    <string name="motion_auto">تلقائي حسب قدرة الجهاز</string>
+    <string name="motion_full">كامل: نوابض وزجاج</string>
+    <string name="motion_balanced">متوازن: نوابض هادئة بلا زجاج</string>
+    <string name="motion_light">خفيف: تلاشٍ سريع فقط</string>
+    <string name="motion_auto_short">تلقائي</string>
+    <string name="motion_full_short">كامل</string>
+    <string name="motion_balanced_short">متوازن</string>
+    <string name="motion_light_short">خفيف</string>
+    <string name="ctx_open">فتح</string>
+    <string name="ctx_select">تحديد</string>
+</resources>

@@ -46,10 +46,10 @@
             android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="?attr/cTextPrimary"
-            android:textSize="28sp"
+            android:textSize="34sp"
             android:textStyle="bold"
-            app:autoSizeMaxTextSize="28sp"
-            app:autoSizeMinTextSize="16sp"
+            app:autoSizeMaxTextSize="34sp"
+            app:autoSizeMinTextSize="18sp"
             app:autoSizeStepGranularity="1sp"
             app:autoSizeTextType="uniform" />
 
@@ -62,7 +62,7 @@
             android:maxLines="2"
             android:textAlignment="viewStart"
             android:textColor="?attr/cTextSecondary"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 
     <ImageButton

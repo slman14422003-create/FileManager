@@ -4,6 +4,8 @@
     <integer name="motion_fast">120</integer>
     <integer name="motion_normal">220</integer>
     <integer name="motion_slow">320</integer>
+    <integer name="motion_push">380</integer>
+    <integer name="motion_pop">320</integer>
     <integer name="motion_tab_in">200</integer>
     <integer name="motion_tab_out">90</integer>
 </resources>

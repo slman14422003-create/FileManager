@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_got_files">Received files</string>
+    <string name="sh_got_more">and %d more in the folder</string>
+    <string name="tap_ready">Ready: hold the backs of both phones together with the screens on</string>
+    <string name="set_cat_appearance">Appearance &amp; language</string>
+    <string name="set_cat_security">Security &amp; privacy</string>
+    <string name="set_cat_files">Files &amp; sharing</string>
+    <string name="set_cat_system">System</string>
+    <string name="set_motion">Motion level</string>
+    <string name="set_motion_sub">Controls springs, glass and staggered motion</string>
+    <string name="motion_auto">Automatic for this device</string>
+    <string name="motion_full">Full: springs and glass</string>
+    <string name="motion_balanced">Balanced: calm springs, no glass</string>
+    <string name="motion_light">Light: quick fades only</string>
+    <string name="motion_auto_short">Automatic</string>
+    <string name="motion_full_short">Full</string>
+    <string name="motion_balanced_short">Balanced</string>
+    <string name="motion_light_short">Light</string>
+    <string name="ctx_open">Open</string>
+    <string name="ctx_select">Select</string>
+</resources>

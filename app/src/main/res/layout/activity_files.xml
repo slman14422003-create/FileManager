@@ -151,30 +151,50 @@
 
 
 
-    <EditText
-        android:id="@+id/search"
+    <LinearLayout
+        android:id="@+id/searchRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/gutter"
         android:layout_marginTop="4dp"
         android:layout_marginEnd="@dimen/gutter"
-        android:background="@drawable/bg_search"
-        android:drawableStart="@drawable/ic_search"
-        android:drawablePadding="10dp"
-        android:drawableTint="?attr/cTextHint"
-        android:hint="@string/fm_search_hint"
-        android:importantForAutofill="no"
-        android:inputType="text"
-        android:maxLines="1"
-        android:minHeight="44dp"
-        android:paddingStart="16dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="10dp"
-        android:textColor="?attr/cTextPrimary"
-        android:textColorHint="?attr/cTextHint"
-        android:textSize="14sp"
-        android:visibility="gone" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <com.fileman.app.SearchField
+            android:id="@+id/search"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_search"
+            android:drawableStart="@drawable/ic_search"
+            android:drawablePadding="10dp"
+            android:drawableTint="?attr/cTextHint"
+            android:hint="@string/fm_search_hint"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            android:minHeight="44dp"
+            android:paddingStart="14dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="10dp"
+            android:textColor="?attr/cTextPrimary"
+            android:textColorHint="?attr/cTextHint"
+            android:textSize="17sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/searchCancel"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="12dp"
+            android:gravity="center"
+            android:text="@string/cancel"
+            android:textColor="?attr/cAccent"
+            android:textSize="17sp" />
+    </LinearLayout>
 
     <!-- path (home > drive > folders) with the used-space pill on the far side -->
     <LinearLayout
