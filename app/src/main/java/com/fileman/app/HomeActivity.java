@@ -578,45 +578,6 @@ public class HomeActivity extends BaseActivity {
         return g;
     }
 
-    /** One row of the grouped list for a category: system-colour chip, name, "count . size" and a chevron. */
-    private View catRow(ViewGroup parent, final String cat) {
-        int icon;
-        int color;
-        switch (cat) {
-            case Cats.AUD:
-                icon = R.drawable.ic_music;
-                color = R.color.violet;
-                break;
-            case Cats.APK:
-                icon = R.drawable.ic_package;
-                color = R.color.lime;
-                break;
-            case Cats.RECENT:
-                icon = R.drawable.ic_clock;
-                color = R.color.info;
-                break;
-            case Cats.FAV:
-                icon = R.drawable.ic_star;
-                color = R.color.warn;
-                break;
-            default:
-                icon = R.drawable.ic_archive;
-                color = R.color.warn;
-                break;
-        }
-        String sub = "";
-        if (Cats.RECENT.equals(cat)) {
-            if (stats != null) sub = getString(R.string.home_tile_sub, stats.newCount, Fmt.size(stats.newSize));
-        } else if (Cats.FAV.equals(cat)) {
-            sub = getResources().getQuantityString(R.plurals.fm_items_n, (int) (existingFavorites().size()), existingFavorites().size());
-        } else if (stats != null) {
-            sub = getString(R.string.home_tile_sub, Cats.countOf(stats, cat), Fmt.size(Cats.sizeOf(stats, cat)));
-        } else if (Perms.hasAllFiles(this)) {
-            sub = "\u2026";
-        }
-        return Ui.rowView(this, parent, new Row(icon, false, getString(Cats.titleOf(cat)), sub, false, true)
-                .tint(Ui.color(this, color)), v -> openCategory(cat));
-    }
 
     /** The four smart tiles (Images, Videos, Documents, Downloads) in a 2 x 2 grid; wide windows use more columns. */
     private View smartGrid(final File dl) {
@@ -911,39 +872,6 @@ public class HomeActivity extends BaseActivity {
         }
     }
 
-    /** Tappable search field at the top of the home screen. */
-    private View searchBar() {
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        bar.setBackgroundResource(R.drawable.bg_search);
-        bar.setPaddingRelative(Ui.dp(this, 14), 0, Ui.dp(this, 14), 0);
-        ImageView ic = new ImageView(this);
-        ic.setImageResource(R.drawable.ic_search);
-        ic.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.color(this, R.color.text_secondary)));
-        bar.addView(ic, new LinearLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20)));
-        TextView t = new TextView(this);
-        t.setText(R.string.home_search_hint);
-        t.setTextSize(14);
-        t.setTextColor(Ui.color(this, R.color.text_hint));
-        t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tlp.setMarginStart(Ui.dp(this, 10));
-        bar.addView(t, tlp);
-        bar.setContentDescription(getString(R.string.fm_search));
-        Ui.press(this, bar);
-        bar.setOnClickListener(v -> {
-            Intent i = new Intent(this, FileManagerActivity.class);
-            i.putExtra("search", true);
-            startActivity(i);
-        });
-        int side = Math.max(Ui.dp(this, 16), Layout.gutter(this));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 44));
-        lp.setMargins(side, Ui.dp(this, 4), side, 0);
-        bar.setLayoutParams(lp);
-        return bar;
-    }
 
     /** One grid cell: an iOS Settings-style rounded square in the category's own colour, white glyph, the name and a detail line. */
     private View homeTile(int icon, int colorRes, String title, String sub, View.OnClickListener click) {

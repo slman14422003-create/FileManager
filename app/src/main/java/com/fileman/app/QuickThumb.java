@@ -9,7 +9,12 @@ import java.io.File;
 
 /** Small thumbnails of pictures and videos for the home strip and the received-files list, with a tiny cache. */
 final class QuickThumb {
-    private static final LruCache<String, Bitmap> CACHE = new LruCache<>(48);
+    private static final LruCache<String, Bitmap> CACHE = new LruCache<String, Bitmap>(6 * 1024 * 1024) {
+        @Override
+        protected int sizeOf(String key, Bitmap b) {
+            return b.getByteCount();
+        }
+    };
 
     private QuickThumb() {
     }

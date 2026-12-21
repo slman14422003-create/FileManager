@@ -53,6 +53,8 @@ final class Blur {
         boolean divided;
         LinearLayout bottom;
         final List<View> scrollers = new ArrayList<>();
+        View main;
+        Runnable rescan;
         int tint;
         int appliedTop = -1;
         int appliedBottom = -1;
@@ -212,6 +214,7 @@ final class Blur {
         st.top = topGlass;
         st.divider = divider;
         st.bottom = bottom;
+        st.main = main;
         collect(main, st.scrollers, 0);
         if (st.scrollers.isEmpty()) st.scrollers.add(main);
         for (View v : st.scrollers) {
@@ -220,6 +223,12 @@ final class Blur {
             if (v instanceof ViewGroup) ((ViewGroup) v).setClipToPadding(false);
         }
         watchDivider(st);
+        // scroll containers that appear later (a page swapped in, a list inside a sheet) still get their clear edge
+        st.rescan = () -> rescan(st);
+        host.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            host.removeCallbacks(st.rescan);
+            host.postDelayed(st.rescan, 120);
+        });
         View.OnLayoutChangeListener l = (v, x1, y1, x2, y2, x3, y3, x4, y4) -> v.post(() -> applyPadding(st));
         if (topGlass != null) topGlass.addOnLayoutChangeListener(l);
         bottom.addOnLayoutChangeListener(l);
@@ -254,12 +263,59 @@ final class Blur {
         st.target.getViewTreeObserver().addOnScrollChangedListener(check::run);
     }
 
+    /** Pads scroll containers that were not there at install time, and lets go of ones that are gone. */
+    private static void rescan(State st) {
+        if (st.main == null || st.target == null) return;
+        List<View> found = new ArrayList<>();
+        collect(st.main, found, 0);
+        boolean changed = false;
+        if (st.scrollers.contains(st.main) && !found.isEmpty() && !found.contains(st.main)) {
+            Object o = st.main.getTag(R.id.tag_pad);
+            if (o instanceof int[]) {
+                int[] p = (int[]) o;
+                st.main.setPadding(p[0], p[1], p[2], p[3]);
+            }
+            st.scrollers.remove(st.main);
+            changed = true;
+        }
+        for (View v : found) {
+            if (st.scrollers.contains(v)) continue;
+            v.setTag(R.id.tag_pad, new int[]{v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), v.getPaddingBottom()});
+            if (v instanceof ViewGroup) ((ViewGroup) v).setClipToPadding(false);
+            st.scrollers.add(v);
+            changed = true;
+        }
+        for (int i = st.scrollers.size() - 1; i >= 0; i--) {
+            View v = st.scrollers.get(i);
+            if (v != st.main && !v.isAttachedToWindow()) {
+                st.scrollers.remove(i);
+                changed = true;
+            }
+        }
+        if (changed) {
+            st.appliedTop = -1;
+            applyPadding(st);
+        }
+    }
+
+    /** What the edge report shows about this screen's glass layer. */
+    static String diag(Activity a) {
+        State s = state(a);
+        if (s == null) return "glass layer: none\n";
+        int padded = 0;
+        for (View v : s.scrollers) if (v.getTag(R.id.tag_pad) instanceof int[]) padded++;
+        return "glass layer: " + (s.bottom != null ? "floating bars" : "plain column")
+                + ", bottom " + (s.bottom != null ? s.bottom.getHeight() : 0)
+                + ", top " + (s.top != null ? s.top.getHeight() : 0)
+                + ", scroll containers " + s.scrollers.size() + " (padded " + padded + ")\n";
+    }
+
     private static void collect(View v, List<View> out, int depth) {
         if (v instanceof ScrollView || v instanceof AbsListView || v instanceof RecyclerView || v instanceof NestedScrollView) {
             out.add(v);
             return;
         }
-        if (depth > 4 || !(v instanceof ViewGroup)) return;
+        if (depth > 8 || !(v instanceof ViewGroup)) return;
         ViewGroup g = (ViewGroup) v;
         for (int i = 0; i < g.getChildCount(); i++) collect(g.getChildAt(i), out, depth + 1);
     }
@@ -392,6 +448,7 @@ final class Blur {
     /** Blurs the screen behind a dialog or sheet window. */
     @SuppressWarnings("deprecation")
     static void dialogWindow(Window w, Context c, boolean strong) {
+        Edges.dialog(w);   // on every device, blur or not: the sheet stays clear of the navigation buttons
         if (w == null || !windowBlur(c)) return;
         try {
             w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);

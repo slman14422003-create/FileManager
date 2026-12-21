@@ -26,6 +26,7 @@ final class Immersive {
             Window w = a.getWindow();
             if (w == null) return;
             WindowCompat.setDecorFitsSystemWindows(w, false);
+            Edges.immersiveContent(a);
             w.setStatusBarColor(Color.TRANSPARENT);
             w.setNavigationBarColor(Color.TRANSPARENT);
             if (Build.VERSION.SDK_INT >= 29) {

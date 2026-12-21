@@ -34,6 +34,20 @@ final class Safe {
         }
     }
 
+    /** Files this app itself makes for sharing (extracted installers, backups): only its exchange folders qualify. */
+    static boolean ownExchange(Context c, File f) {
+        try {
+            String p = f.getCanonicalPath();
+            String cache = c.getCacheDir().getCanonicalPath() + File.separator;
+            for (String d : new String[]{"apk", "inst", "share", "incoming", "zipview"}) {
+                if (p.startsWith(cache + d + File.separator)) return true;
+            }
+            return p.startsWith(c.getFilesDir().getCanonicalPath() + File.separator + "apks" + File.separator);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     static void copySensitive(Context c, String label, CharSequence text) {
         try {
             android.content.ClipboardManager cm = (android.content.ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);

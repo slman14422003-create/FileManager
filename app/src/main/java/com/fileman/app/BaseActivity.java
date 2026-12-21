@@ -57,7 +57,6 @@ public abstract class BaseActivity extends AppCompatActivity {
             if (shell != null) shell.setVisibility(android.view.View.INVISIBLE);
         }
         Layout.constrain(this, constrainContent());
-        swipe = new SwipeBack(this);
         try {
             AiSheet.install(this);
         } catch (Throwable ignored) {
@@ -92,45 +91,16 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected void syncBack() {
     }
 
-    private SwipeBack swipe;
-    private boolean noCloseAnim;
-
-    /** Edge swipe back works on ordinary screens; roots, viewers, the lock and the file list (its drawer owns the edge) opt out. */
-    protected boolean swipeBackEnabled() {
-        return glassScreen() && !isTaskRoot() && !(this instanceof LockActivity) && !(this instanceof HomeActivity)
-                && !(this instanceof FileManagerActivity);
-    }
-
-    /** Set by {@link SwipeBack} while its own slide-out runs, so the system close animation does not play twice. */
-    void swipeFinishing(boolean on) {
-        noCloseAnim = on;
-    }
-
     @Override
     public void finish() {
-        if (noCloseAnim && android.os.Build.VERSION.SDK_INT >= 34) {
-            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0);
-        }
         super.finish();
-        if (Store.reduceMotion(this) || noCloseAnim) overridePendingTransition(0, 0);
+        if (Store.reduceMotion(this)) overridePendingTransition(0, 0);
     }
 
     private final Runnable syncRun = this::syncBack;
 
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
-        if (swipe != null) {
-            boolean was = swipe.isDragging();
-            if (swipe.handle(ev)) {
-                if (!was) {   // the swipe just began: the views under the finger get a cancel
-                    android.view.MotionEvent c = android.view.MotionEvent.obtain(ev);
-                    c.setAction(android.view.MotionEvent.ACTION_CANCEL);
-                    super.dispatchTouchEvent(c);
-                    c.recycle();
-                }
-                return true;
-            }
-        }
         boolean r = super.dispatchTouchEvent(ev);
         int a = ev.getActionMasked();
         if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) {

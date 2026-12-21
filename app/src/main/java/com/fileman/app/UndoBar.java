@@ -70,7 +70,7 @@ final class UndoBar {
         bar.addView(b);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        lp.bottomMargin = Ui.dp(a, 96);
+        lp.bottomMargin = Edges.barClearance(a);
         lp.setMarginStart(Ui.dp(a, 16));
         lp.setMarginEnd(Ui.dp(a, 16));
         ((FrameLayout) root).addView(bar, lp);

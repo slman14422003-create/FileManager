@@ -356,9 +356,10 @@ public class FileManagerActivity extends BaseActivity {
         refresh();
     };
 
-    // at most 1/8 of the app heap: bigger lists keep their thumbnails when scrolling back
+    // at most 1/8 of the app heap and never above 32 MB (largeHeap can be 512 MB): bigger lists keep their
+    // thumbnails when scrolling back, without one cache crowding out everything else on a modest phone
     private final LruCache<String, Bitmap> thumbs = new LruCache<String, Bitmap>(
-            (int) (Runtime.getRuntime().maxMemory() / 8)) {
+            (int) Math.min(Runtime.getRuntime().maxMemory() / 8, 32L * 1024 * 1024)) {
         @Override
         protected int sizeOf(String key, Bitmap b) {
             return b.getByteCount();

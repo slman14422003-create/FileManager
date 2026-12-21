@@ -1141,6 +1141,7 @@ public class InstallerActivity extends BaseActivity {
 
     private void shareFile(File f, String title) {
         try {
+            if (!Safe.ownExchange(this, f) && !Safe.mayExpose(this, f)) throw new SecurityException("not shareable");
             Uri u = FileProvider.getUriForFile(this, getPackageName() + ".files", f);
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType("application/vnd.android.package-archive");
@@ -1379,6 +1380,7 @@ public class InstallerActivity extends BaseActivity {
                     return;
                 }
                 try {
+                    if (!Safe.ownExchange(this, fo) && !Safe.mayExpose(this, fo)) throw new SecurityException("not shareable");
                     Uri u = FileProvider.getUriForFile(this, getPackageName() + ".files", fo);
                     Intent send = new Intent(Intent.ACTION_SEND);
                     send.setType(fo.getName().endsWith(".apk") ? "application/vnd.android.package-archive"

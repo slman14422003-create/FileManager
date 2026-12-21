@@ -24,7 +24,7 @@ public final class Layout {
     }
 
     public static final int COMPACT = 0, MEDIUM = 1, EXPANDED = 2;
-    private static final String NAV_TAG = "fm_nav";
+    static final String NAV_TAG = "fm_nav";
 
     /** Width class of the window this context is drawn in. */
     public static int sizeClass(Context c) {

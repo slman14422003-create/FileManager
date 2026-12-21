@@ -99,11 +99,6 @@ public class SettingsActivity extends BaseActivity {
     private static final int P_ROOT = 0, P_APPEAR = 1, P_SECURITY = 2, P_FILES = 3, P_SYSTEM = 4;
     private int page = P_ROOT;
 
-    @Override
-    protected boolean swipeBackEnabled() {
-        return page != P_ROOT && super.swipeBackEnabled();
-    }
-
     private void open(int p) {
         page = p;
         renderedSig = null;
@@ -300,6 +295,10 @@ public class SettingsActivity extends BaseActivity {
             Flash.auto(this, R.string.set_crash_done);
         }));
 
+        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_info, false,
+                getString(R.string.edges_row), getString(R.string.edges_row_sub), false, true)
+                .tint(Ui.color(this, R.color.info)), v -> Edges.showReport(this)));
+
         content.addView(Ui.sectionTitle(this, getString(R.string.set_about)));
         content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_info, false,
                 getString(R.string.app_name), getString(R.string.set_version, BuildConfig.VERSION_NAME),
@@ -313,6 +312,12 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private View nav;
+
+    /** "90%", with the word for the default beside the default step. */
+    private String displayName(int level) {
+        String pct = Math.round(DisplaySize.scaleAt(level) * 100f) + "%";
+        return level == DisplaySize.DEFAULT ? pct + "  \u00b7  " + getString(R.string.ds_l0) : pct;
+    }
 
     private View displayCard() {
         final LinearLayout card = Ui.formCard(this);
@@ -362,14 +367,13 @@ public class SettingsActivity extends BaseActivity {
         card.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        final int[] names = {R.string.ds_l0, R.string.ds_l1, R.string.ds_l2, R.string.ds_l3, R.string.ds_l4};
-        name.setText(names[DisplaySize.level(this)]);
-        final int start = DisplaySize.level(this);
+        name.setText(displayName(DisplaySize.level(this)));
+        final float nowScale = DisplaySize.scale(this);
         bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(android.widget.SeekBar b, int p, boolean user) {
-                name.setText(names[p]);
-                preview.setTextSize(15 * (1f + 0.08f * p));
+                name.setText(displayName(p));
+                preview.setTextSize(15 * DisplaySize.scaleAt(p) / nowScale);   // relative to what is on screen now
                 if (user) b.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
             }
 
