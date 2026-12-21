@@ -11,10 +11,10 @@
         <item name="cBrandEnd">#FFC7C7CC</item>
     </style>
     <style name="Palette.Ocean" parent="Palette">
-        <item name="cAccent">#FF0A84FF</item>
-        <item name="cAccentText">#FF4DA3FF</item>
-        <item name="cAccentSoft">#380A84FF</item>
-        <item name="cOnAccent">#FFFFFFFF</item>
+        <item name="cAccent">#FF2F97FF</item>
+        <item name="cAccentText">#FF7ABAFF</item>
+        <item name="cAccentSoft">#382F97FF</item>
+        <item name="cOnAccent">#FF1C1C1E</item>
         <item name="cBrandStart">#FF3395FF</item>
         <item name="cBrandMid">#FF0A84FF</item>
         <item name="cBrandEnd">#FF1F5FE0</item>
@@ -38,10 +38,10 @@
         <item name="cBrandEnd">#FFF2603A</item>
     </style>
     <style name="Palette.Rose" parent="Palette">
-        <item name="cAccent">#FFFF4D6D</item>
-        <item name="cAccentText">#FFFF8FA3</item>
-        <item name="cAccentSoft">#38FF4D6D</item>
-        <item name="cOnAccent">#FFFFFFFF</item>
+        <item name="cAccent">#FFFF5B79</item>
+        <item name="cAccentText">#FFFF97AB</item>
+        <item name="cAccentSoft">#38FF5B79</item>
+        <item name="cOnAccent">#FF1C1C1E</item>
         <item name="cBrandStart">#FFFF6B88</item>
         <item name="cBrandMid">#FFFF4D6D</item>
         <item name="cBrandEnd">#FFE11D48</item>
@@ -74,10 +74,10 @@
         <item name="cBrandEnd">#FFE0A800</item>
     </style>
     <style name="Palette.Crimson" parent="Palette">
-        <item name="cAccent">#FFFF453A</item>
-        <item name="cAccentText">#FFFF8A80</item>
-        <item name="cAccentSoft">#38FF453A</item>
-        <item name="cOnAccent">#FFFFFFFF</item>
+        <item name="cAccent">#FFFF5A51</item>
+        <item name="cAccentText">#FFFF9B93</item>
+        <item name="cAccentSoft">#38FF5A51</item>
+        <item name="cOnAccent">#FF1C1C1E</item>
         <item name="cBrandStart">#FFFF6B61</item>
         <item name="cBrandMid">#FFFF453A</item>
         <item name="cBrandEnd">#FFDC2626</item>

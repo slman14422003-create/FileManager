@@ -20,18 +20,18 @@
         <item name="cBrandEnd">#FF1F4FD8</item>
     </style>
     <style name="Palette.Emerald" parent="Palette">
-        <item name="cAccent">#FF16A34A</item>
-        <item name="cAccentText">#FF15803D</item>
-        <item name="cAccentSoft">#1F16A34A</item>
-        <item name="cOnAccent">#FFFFFFFF</item>
+        <item name="cAccent">#FF159C47</item>
+        <item name="cAccentText">#FF147B3B</item>
+        <item name="cAccentSoft">#1F159C47</item>
+        <item name="cOnAccent">#FF1C1C1E</item>
         <item name="cBrandStart">#FF22C55E</item>
         <item name="cBrandMid">#FF16A34A</item>
         <item name="cBrandEnd">#FF0F7A38</item>
     </style>
     <style name="Palette.Sunset" parent="Palette">
-        <item name="cAccent">#FFF97316</item>
-        <item name="cAccentText">#FFC2570C</item>
-        <item name="cAccentSoft">#1FF97316</item>
+        <item name="cAccent">#FFD36212</item>
+        <item name="cAccentText">#FFAC4E0C</item>
+        <item name="cAccentSoft">#1FD36212</item>
         <item name="cOnAccent">#FFFFFFFF</item>
         <item name="cBrandStart">#FFFB923C</item>
         <item name="cBrandMid">#FFF2603A</item>
@@ -65,9 +65,9 @@
         <item name="cBrandEnd">#FF0E7490</item>
     </style>
     <style name="Palette.Gold" parent="Palette">
-        <item name="cAccent">#FFCA8A04</item>
-        <item name="cAccentText">#FFA16207</item>
-        <item name="cAccentSoft">#1FCA8A04</item>
+        <item name="cAccent">#FFB37A04</item>
+        <item name="cAccentText">#FF955A07</item>
+        <item name="cAccentSoft">#1FB37A04</item>
         <item name="cOnAccent">#FFFFFFFF</item>
         <item name="cBrandStart">#FFFACC15</item>
         <item name="cBrandMid">#FFCA8A04</item>
@@ -92,9 +92,9 @@
         <item name="cBrandEnd">#FF3730A3</item>
     </style>
     <style name="Palette.Aurora" parent="Palette">
-        <item name="cAccent">#FF0EA5E9</item>
+        <item name="cAccent">#FF0C8CC6</item>
         <item name="cAccentText">#FF0369A1</item>
-        <item name="cAccentSoft">#1F0EA5E9</item>
+        <item name="cAccentSoft">#1F0C8CC6</item>
         <item name="cOnAccent">#FFFFFFFF</item>
         <item name="cBrandStart">#FF14B8A6</item>
         <item name="cBrandMid">#FF3B82F6</item>

@@ -10,7 +10,7 @@
     <color name="stroke_soft">#E5E5EA</color>
     <color name="text_primary">#000000</color>
     <color name="text_secondary">#6C6C70</color>
-    <color name="text_hint">#AEAEB2</color>
+    <color name="text_hint">#FF88888C</color>
     <color name="accent">#007AFF</color>
     <color name="accent_text">#007AFF</color>
     <color name="accent_soft">#1F007AFF</color>
@@ -37,7 +37,7 @@
     <color name="gray_stroke">#61616A</color>
     <color name="gray_text_primary">#F5F5F7</color>
     <color name="gray_text_secondary">#C0C0C8</color>
-    <color name="gray_text_hint">#8F8F99</color>
+    <color name="gray_text_hint">#FF95959F</color>
     <color name="gray_field">#3D767680</color>
 
     <color name="elevated_bg">#1C1C1E</color>
@@ -49,7 +49,7 @@
     <color name="elevated_stroke_soft">#3A3A3C</color>
     <color name="elevated_text_primary">#FFFFFF</color>
     <color name="elevated_text_secondary">#98989F</color>
-    <color name="elevated_text_hint">#6C6C70</color>
+    <color name="elevated_text_hint">#FF77777C</color>
     <color name="elevated_neutral_soft">#3A3A3C</color>
 
     <color name="amoled_bg">#000000</color>
@@ -85,6 +85,6 @@
     <color name="sand_stroke_soft">#EAE4D8</color>
     <color name="sand_text_primary">#1F1B16</color>
     <color name="sand_text_secondary">#6F675A</color>
-    <color name="sand_text_hint">#A89F90</color>
+    <color name="sand_text_hint">#FF948C7D</color>
     <color name="sand_neutral_soft">#ECE6DB</color>
 </resources>

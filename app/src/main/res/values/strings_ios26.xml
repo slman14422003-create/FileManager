@@ -19,4 +19,8 @@
     <string name="motion_light_short">خفيف</string>
     <string name="ctx_open">فتح</string>
     <string name="ctx_select">تحديد</string>
+    <string name="edges_title">تشخيص الحواف</string>
+    <string name="edges_copy">نسخ</string>
+    <string name="edges_row">تشخيص الحواف</string>
+    <string name="edges_row_sub">قياسات الأشرطة والحواف لهذا الجهاز لإرفاقها بأي بلاغ</string>
 </resources>

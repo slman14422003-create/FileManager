@@ -19,4 +19,8 @@
     <string name="motion_light_short">Light</string>
     <string name="ctx_open">Open</string>
     <string name="ctx_select">Select</string>
+    <string name="edges_title">Edge diagnostics</string>
+    <string name="edges_copy">Copy</string>
+    <string name="edges_row">Edge diagnostics</string>
+    <string name="edges_row_sub">Bar and edge measurements for this device, to attach to a bug report</string>
 </resources>

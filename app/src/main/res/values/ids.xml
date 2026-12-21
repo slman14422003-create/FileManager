@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="tag_insets" type="id" />
+    <item name="tag_edges_pad" type="id" />
     <item name="tag_shape" type="id" />
     <item name="tag_press" type="id" />
     <item name="tag_thumb_job" type="id" />
