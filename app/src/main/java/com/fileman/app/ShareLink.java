@@ -58,8 +58,7 @@ final class ShareLink {
             l.port = Integer.parseInt(String.valueOf(u.getQueryParameter("o")));
             if (l.port < 1 || l.port > 65535) return null;
             String n = u.getQueryParameter("n");
-            l.name = n == null ? "" : n.replaceAll("[\\p{Cntrl}]", "_");
-            if (l.name.length() > 64) l.name = l.name.substring(0, 64);
+            l.name = ShareProto.cleanName(n);
             String s = u.getQueryParameter("s");
             l.ssid = s == null ? "" : s;
             String p = u.getQueryParameter("p");

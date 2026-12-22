@@ -99,6 +99,11 @@ final class ShareServer {
                 pool.execute(() -> serve(ch));
             } catch (IOException e) {
                 if (!running) return;
+                try {
+                    Thread.sleep(100);   // a lasting accept error must not spin the CPU
+                } catch (InterruptedException stop) {
+                    return;
+                }
             }
         }
     }
@@ -227,8 +232,7 @@ final class ShareServer {
                 }
                 return;
             }
-            if (peerName.length() > 64) peerName = peerName.substring(0, 64);
-            peerName = peerName.replaceAll("[\\p{Cntrl}]", "_");
+            peerName = ShareProto.cleanName(peerName);
             s.setSoTimeout(45000);
             out.writeByte(ShareProto.OK);
             out.writeUTF(deviceName);

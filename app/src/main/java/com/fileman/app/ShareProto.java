@@ -53,6 +53,13 @@ final class ShareProto {
         return out;
     }
 
+    /** A name the other device chose for itself: no control or invisible direction characters, never longer than 64. */
+    static String cleanName(String name) {
+        if (name == null) return "";
+        String n = name.replaceAll("[\\p{Cntrl}\\p{Cf}]", "_");
+        return n.length() > 64 ? n.substring(0, 64) : n;
+    }
+
     static String cleanRel(String rel) {
         if (rel == null) return null;
         String r = rel.replace('\\', '/');

@@ -119,7 +119,8 @@ final class UriFiles {
         File out = new File(dir, name);
         try (InputStream in = c.getContentResolver().openInputStream(u)) {
             if (in == null) throw new IOException("no stream");
-            long cap = Math.max(0L, c.getCacheDir().getUsableSpace() - (64L << 20));
+            // another app feeds this stream: bound it, so it cannot fill the whole storage through our cache
+            long cap = Math.min(4L << 30, Math.max(0L, c.getCacheDir().getUsableSpace() - (64L << 20)));
             long total = 0;
             boolean ok = false;
             try (OutputStream os = new FileOutputStream(out)) {

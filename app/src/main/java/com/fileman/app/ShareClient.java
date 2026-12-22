@@ -90,7 +90,7 @@ final class ShareClient {
             c.out.writeUTF(myName);
             c.out.flush();
             if (c.in.readUnsignedByte() != ShareProto.OK) throw new IOException("denied");
-            c.peer = c.in.readUTF();
+            c.peer = ShareProto.cleanName(c.in.readUTF());
             s.setSoTimeout(25000);
             return c;
         } catch (IOException | RuntimeException e) {
@@ -147,11 +147,15 @@ final class ShareClient {
         int n = c.in.readInt();
         if (n < 0 || n > ShareProto.MAX_ITEMS) throw new IOException("list");
         List<ShareItem> out = new ArrayList<>(Math.min(n, 100000));
+        long chars = 0;
         for (int i = 0; i < n; i++) {
             ShareItem it = new ShareItem();
             c.in.readInt();
             it.id = i + 1;   // the server numbers items by position; never trust a repeated or odd id
             it.rel = c.in.readUTF();
+            chars += it.rel.length();
+            // the other device chooses these: without limits a hostile one could fill the memory with names alone
+            if (it.rel.length() > 1024 || chars > (16L << 20)) throw new IOException("list");
             it.size = c.in.readLong();
             it.mtime = c.in.readLong();
             out.add(it);

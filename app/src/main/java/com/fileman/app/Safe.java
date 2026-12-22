@@ -48,6 +48,22 @@ final class Safe {
         }
     }
 
+    /**
+     * Folders another app must never be granted as a whole tree, as the system picker refuses them too: the root of a
+     * volume, the Download folder itself, and anything in Android (other apps' files).
+     */
+    static boolean treeRefused(File dir) {
+        try {
+            String p = dir.getCanonicalPath();
+            String ext = android.os.Environment.getExternalStorageDirectory().getCanonicalPath();
+            if (p.equals("/storage") || p.equals(ext) || p.matches("/storage/[^/]+") || p.matches("/storage/emulated/\\d+")) return true;
+            if (p.equals(ext + "/Download")) return true;
+            return p.matches("(" + java.util.regex.Pattern.quote(ext) + "|/storage/[^/]+)/Android(/.*)?");
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
     static void copySensitive(Context c, String label, CharSequence text) {
         try {
             android.content.ClipboardManager cm = (android.content.ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);

@@ -115,7 +115,7 @@ public class PickActivity extends Activity {
 
     private void finishTree(String dirPath) {
         File dir = dirPath == null ? null : new File(dirPath);
-        if (dir == null || !dir.isDirectory() || !Safe.mayExpose(this, dir)) {
+        if (dir == null || !dir.isDirectory() || !Safe.mayExpose(this, dir) || Safe.treeRefused(dir)) {
             fail();
             return;
         }
