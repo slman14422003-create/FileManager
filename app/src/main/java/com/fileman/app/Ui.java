@@ -531,7 +531,10 @@ public final class Ui {
         View card = v.findViewById(R.id.card);
         if (card == null) return;
         // recycled rows usually keep the same shape: one tag check per bind, drawables come from the per-theme cache
-        final Long shapeKey = ((long) color(c, fillRes) << 32) ^ ((long) color(c, R.color.stroke) * 31L) ^ (long) (fillRes * 4 + (first ? 1 : 0) + (last ? 2 : 0));
+        final View ringNow = card.findViewById(R.id.check);
+        final boolean ringOn = ringNow != null && ringNow.getVisibility() == View.VISIBLE;
+        final Long shapeKey = ((long) color(c, fillRes) << 32) ^ ((long) color(c, R.color.stroke) * 31L)
+                ^ (long) (fillRes * 8 + (ringOn ? 4 : 0) + (first ? 1 : 0) + (last ? 2 : 0));
         if (shapeKey.equals(card.getTag(R.id.tag_shape))) return;
         card.setTag(R.id.tag_shape, shapeKey);
         card.setBackground(rowBackground(c, card, first, last, fillRes));
@@ -542,7 +545,8 @@ public final class Ui {
                                                             final boolean last, final int fillRes) {
         View ic = card.findViewById(R.id.icon);
         int in = 14;
-        if (card.findViewById(R.id.thumb) != null) in = 70;
+        View ring = card.findViewById(R.id.check);
+        if (card.findViewById(R.id.thumb) != null) in = ring != null && ring.getVisibility() == View.VISIBLE ? 106 : 70;
         else if (ic != null && ic.getVisibility() == View.VISIBLE) in = 56;
         final int inset = in;
         long h = 0xcbf29ce484222325L;

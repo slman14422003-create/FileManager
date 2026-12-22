@@ -192,6 +192,11 @@ final class Motion {
         boolean skip = t.getBoolean(0, false) || t.getBoolean(1, false);
         t.recycle();
         if (skip) return;
+        if (Fx.tier(a) == Fx.TIER_LITE) {   // weak phones: a short fade costs far less than two sliding screens
+            a.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, R.anim.tab_in, R.anim.tab_out);
+            a.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, R.anim.tab_in, R.anim.tab_out);
+            return;
+        }
         a.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, R.anim.act_open_enter, R.anim.act_open_exit);
         a.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, R.anim.act_close_enter, R.anim.act_close_exit);
     }

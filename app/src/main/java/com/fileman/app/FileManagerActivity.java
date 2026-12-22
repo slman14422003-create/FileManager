@@ -2155,17 +2155,15 @@ public class FileManagerActivity extends BaseActivity {
                     boolean rtl = r.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
                     boolean toStart = rtl ? dX > 0 : dX < 0;
                     paint.setColor(Ui.color(FileManagerActivity.this, toStart ? R.color.bad : R.color.accent));
-                    float l;
-                    float rt;
-                    if (dX > 0) {
-                        l = v.getLeft() + v.getPaddingLeft();
-                        rt = v.getLeft() + dX;
-                    } else {
-                        l = v.getRight() + dX;
-                        rt = v.getRight() - v.getPaddingRight();
-                    }
+                    View card = v.findViewById(R.id.card);
+                    float left = v.getLeft() + (card == null ? v.getPaddingLeft() : card.getLeft());
+                    float right = card == null ? v.getRight() - v.getPaddingRight() : v.getLeft() + card.getRight();
+                    float top = v.getTop() + (card == null ? 0 : card.getTop());
+                    float bottom = card == null ? v.getBottom() : v.getTop() + card.getBottom();
+                    float l = dX > 0 ? left : Math.max(left, right + dX);
+                    float rt = dX > 0 ? Math.min(right, left + dX) : right;
                     if (rt > l) {
-                        c.drawRect(l, v.getTop(), rt, v.getBottom(), paint);
+                        c.drawRect(l, top, rt, bottom, paint);
                         if (rt - l > Ui.dp(FileManagerActivity.this, 56)) {
                             Drawable d = toStart ? trash : send;
                             int cx = Math.round(dX > 0 ? l + pad : rt - pad);

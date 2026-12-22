@@ -73,7 +73,7 @@ final class StatusIcon extends View {
 
     static int colorFor(Context c, int type) {
         int res = type == OK ? R.color.ok : type == ERR ? R.color.bad : R.color.accent;
-        return c.getResources().getColor(res, c.getTheme());
+        return Ui.color(c, res);
     }
 
     @Override

@@ -341,7 +341,7 @@ final class Flash {
             this.type = type;
             this.small = small;
             density = c.getResources().getDisplayMetrics().density;
-            surface = c.getResources().getColor(R.color.surface, c.getTheme());
+            surface = Ui.color(c, R.color.surface);
             setOrientation(HORIZONTAL);
             setGravity(Gravity.CENTER_VERTICAL);
             setMinimumWidth(small ? 0 : dp(170));
@@ -362,7 +362,7 @@ final class Flash {
             addView(icon, ilp);
 
             text = new TextView(c);
-            text.setTextColor(c.getResources().getColor(R.color.text_primary, c.getTheme()));
+            text.setTextColor(Ui.color(c, R.color.text_primary));
             text.setTextSize(TypedValue.COMPLEX_UNIT_SP, small ? 13f : 14.5f);
             text.setTypeface(Typeface.DEFAULT_BOLD);
             text.setMaxLines(3);

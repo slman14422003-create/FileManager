@@ -29,6 +29,7 @@ public class SettingsActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) page = savedInstanceState.getInt("settings_page", P_ROOT);
         setContentView(R.layout.activity_detail);
         useGroupedBackground();
         ((TextView) findViewById(R.id.title)).setText(R.string.settings);
@@ -98,6 +99,12 @@ public class SettingsActivity extends BaseActivity {
 
     private static final int P_ROOT = 0, P_APPEAR = 1, P_SECURITY = 2, P_FILES = 3, P_SYSTEM = 4;
     private int page = P_ROOT;
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt("settings_page", page);
+    }
 
     private void open(int p) {
         page = p;
