@@ -434,8 +434,7 @@ public class FileManagerActivity extends BaseActivity {
                     toast(R.string.pick_hint);
                     return;
                 }
-                if (selected.isEmpty()) contextMenu(live);   // a long press opens the menu; once selecting, it toggles
-                else toggleSelect(live);
+                toggleSelect(live);
             }
 
             @Override
@@ -2075,44 +2074,15 @@ public class FileManagerActivity extends BaseActivity {
         }
     }
 
-    /** Long press, like the iOS context menu: the most used actions for this one item. */
-    private void contextMenu(final Entry e) {
-        final String p = e.path();
-        ActionSheet.Builder b = ActionSheet.with(this).title(e.name);
-        if (!e.dir) b.subtitle(Fmt.size(e.size));
-        if (!e.dir) b.row(R.drawable.ic_open, getString(R.string.ctx_open), () -> openFile(e));
-        b.row(R.drawable.ic_check, getString(R.string.ctx_select), () -> toggleSelect(e));
-        if (!e.dir) b.row(R.drawable.ic_share, getString(R.string.share), () -> share(java.util.Collections.singletonList(e.f)));
-        b.row(R.drawable.ic_copy, getString(R.string.fm_copy), () -> {
-            selected.clear();
-            selected.add(p);
-            toClipboard(false);
-        });
-        b.row(R.drawable.ic_open, getString(R.string.fm_move), () -> {
-            selected.clear();
-            selected.add(p);
-            toClipboard(true);
-        });
-        b.row(R.drawable.ic_edit, getString(R.string.fm_rename), () -> renameDialog(e.f));
-        b.row(new ActionSheet.Row(R.drawable.ic_delete, getString(R.string.delete)).danger().onClick(() -> {
-            selected.clear();
-            selected.add(p);
-            deleteSelected();
-        }));
-        b.show();
-    }
-
-    /** Swipe a row toward the start to delete it, toward the end to share it (files), with the action colour revealed. */
+    /** Swipe a file row toward the end to share it, with the action colour revealed. Deleting is never a swipe. */
     private androidx.recyclerview.widget.ItemTouchHelper.SimpleCallback swipeCallback() {
         final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        final Drawable trash = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_delete).mutate();
         final Drawable send = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_share).mutate();
-        trash.setTint(0xFFFFFFFF);
         send.setTint(0xFFFFFFFF);
         final int pad = Ui.dp(this, 28);
         final int half = Ui.dp(this, 11);
         return new androidx.recyclerview.widget.ItemTouchHelper.SimpleCallback(0,
-                androidx.recyclerview.widget.ItemTouchHelper.START | androidx.recyclerview.widget.ItemTouchHelper.END) {
+                androidx.recyclerview.widget.ItemTouchHelper.END) {
             @Override
             public boolean onMove(RecyclerView r, RecyclerView.ViewHolder a, RecyclerView.ViewHolder b) {
                 return false;
@@ -2122,9 +2092,8 @@ public class FileManagerActivity extends BaseActivity {
             public int getSwipeDirs(RecyclerView r, RecyclerView.ViewHolder vh) {
                 if (vh.getBindingAdapter() != adapter || pick || pickDir || saveName != null || !selected.isEmpty()) return 0;
                 Entry e = adapter.entryAt(vh.getBindingAdapterPosition());
-                if (e == null) return 0;
-                return e.dir ? androidx.recyclerview.widget.ItemTouchHelper.START
-                        : (androidx.recyclerview.widget.ItemTouchHelper.START | androidx.recyclerview.widget.ItemTouchHelper.END);
+                if (e == null || e.dir) return 0;
+                return androidx.recyclerview.widget.ItemTouchHelper.END;
             }
 
             @Override
@@ -2137,14 +2106,7 @@ public class FileManagerActivity extends BaseActivity {
                 int pos = vh.getBindingAdapterPosition();
                 Entry e = pos < 0 ? null : adapter.entryAt(pos);
                 if (pos >= 0) adapter.notifyItemChanged(pos);   // the row snaps back; the action asks or opens its own sheet
-                if (e == null) return;
-                if (direction == androidx.recyclerview.widget.ItemTouchHelper.START) {
-                    selected.clear();
-                    selected.add(e.path());
-                    deleteSelected();
-                } else {
-                    share(java.util.Collections.singletonList(e.f));
-                }
+                if (e != null) share(java.util.Collections.singletonList(e.f));
             }
 
             @Override
@@ -2152,9 +2114,7 @@ public class FileManagerActivity extends BaseActivity {
                                     int state, boolean active) {
                 if (state == androidx.recyclerview.widget.ItemTouchHelper.ACTION_STATE_SWIPE && dX != 0f) {
                     View v = vh.itemView;
-                    boolean rtl = r.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-                    boolean toStart = rtl ? dX > 0 : dX < 0;
-                    paint.setColor(Ui.color(FileManagerActivity.this, toStart ? R.color.bad : R.color.accent));
+                    paint.setColor(Ui.color(FileManagerActivity.this, R.color.accent));
                     View card = v.findViewById(R.id.card);
                     float left = v.getLeft() + (card == null ? v.getPaddingLeft() : card.getLeft());
                     float right = card == null ? v.getRight() - v.getPaddingRight() : v.getLeft() + card.getRight();
@@ -2165,7 +2125,7 @@ public class FileManagerActivity extends BaseActivity {
                     if (rt > l) {
                         c.drawRect(l, top, rt, bottom, paint);
                         if (rt - l > Ui.dp(FileManagerActivity.this, 56)) {
-                            Drawable d = toStart ? trash : send;
+                            Drawable d = send;
                             int cx = Math.round(dX > 0 ? l + pad : rt - pad);
                             int cy = (v.getTop() + v.getBottom()) / 2;
                             d.setBounds(cx - half, cy - half, cx + half, cy + half);

@@ -754,11 +754,7 @@ public class Dlg extends AlertDialog.Builder {
         if (sheet) return;
         if (win != null && Blur.windowBlur(c)) win.setDimAmount(Blur.dim(c, DIM));
         View parentPanel = d.findViewById(androidx.appcompat.R.id.parentPanel);
-        if (parentPanel instanceof LinearLayout) {
-            LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 22));
-            gp.topMargin = Ui.dp(c, 6);
-            ((LinearLayout) parentPanel).addView(gripBox(c), 0, gp);
-        }
+        if (parentPanel != null) parentPanel.setPadding(0, Ui.dp(c, 16), 0, Ui.dp(c, 4));
         focusSingleField(d);
         styleFields(d);
         View tt = d.findViewById(androidx.appcompat.R.id.title_template);
@@ -772,20 +768,21 @@ public class Dlg extends AlertDialog.Builder {
         TextView title = d.findViewById(androidx.appcompat.R.id.alertTitle);
         if (title != null) {
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-            title.setTypeface(Typeface.DEFAULT_BOLD);
+            title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             title.setTextColor(Ui.color(c, R.color.text_primary));
-            title.setGravity(Gravity.START);
-            title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+            title.setGravity(Gravity.CENTER_HORIZONTAL);
+            title.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
             title.setPaddingRelative(Ui.dp(c, 22), Ui.dp(c, 4), Ui.dp(c, 22), Ui.dp(c, 4));
         }
         boolean headed = title != null || centered;
         TextView msg = d.findViewById(android.R.id.message);
         if (msg != null) {
-            msg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            msg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
             msg.setTextColor(Ui.color(c, headed ? R.color.text_secondary : R.color.text_primary));
             msg.setLineSpacing(0, 1.18f);
-            msg.setGravity(centered ? Gravity.CENTER_HORIZONTAL : Gravity.START);
-            msg.setTextAlignment(centered ? View.TEXT_ALIGNMENT_CENTER : View.TEXT_ALIGNMENT_VIEW_START);
+            boolean middle = centered || msg.getText().length() <= 180;   // long explanations stay start-aligned
+            msg.setGravity(middle ? Gravity.CENTER_HORIZONTAL : Gravity.START);
+            msg.setTextAlignment(middle ? View.TEXT_ALIGNMENT_CENTER : View.TEXT_ALIGNMENT_VIEW_START);
             msg.setPaddingRelative(Ui.dp(c, 22), Ui.dp(c, headed ? 4 : 10), Ui.dp(c, 22), Ui.dp(c, 16));
         }
         ListView lv = d.getListView();
@@ -847,8 +844,8 @@ public class Dlg extends AlertDialog.Builder {
             boolean main = b == pos || single;
             boolean red = destructive(c, b.getText());
             b.setAllCaps(false);
-            b.setTypeface(Typeface.DEFAULT_BOLD);
-            b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+            b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             b.setMinHeight(Ui.dp(c, 48));
             b.setMinimumHeight(Ui.dp(c, 48));
             b.setMinWidth(0);

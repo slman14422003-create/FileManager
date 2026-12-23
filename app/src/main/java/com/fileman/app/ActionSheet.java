@@ -289,7 +289,7 @@ final class ActionSheet {
         if (b.subtitle != null) {
             TextView s = new TextView(c);
             s.setText(b.subtitle);
-            s.setTextSize(12.5f);
+            s.setTextSize(13);
             s.setSingleLine(true);
             s.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
             s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
@@ -345,7 +345,7 @@ final class ActionSheet {
                     line.setBackgroundColor(Ui.color(c, R.color.stroke_soft));
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                             Math.max(1, Ui.dp(c, 1) / 2));
-                    lp.setMarginStart(Ui.dp(c, withIcon ? 64 : 14));
+                    lp.setMarginStart(Ui.dp(c, withIcon ? 54 : 16));
                     lp.setMarginEnd(Ui.dp(c, 0));
                     card.addView(line, lp);
                 }
@@ -422,25 +422,20 @@ final class ActionSheet {
         row.setPaddingRelative(Ui.dp(c, 14), Ui.dp(c, 8), Ui.dp(c, 14), Ui.dp(c, 8));
         if (sel) row.setBackgroundColor(Ui.color(c, R.color.accent_soft));
 
-        int fg = r.danger ? Ui.color(c, R.color.bad) : Ui.color(c, sel ? R.color.on_accent : R.color.accent_text);
+        int fg = Ui.color(c, r.danger ? R.color.bad : R.color.accent_text);
         if (r.icon != 0) {
-            FrameLayout box = new FrameLayout(c);
-            int boxColor = r.danger ? (Ui.color(c, R.color.bad) & 0x00FFFFFF) | 0x26000000
-                    : Ui.color(c, sel ? R.color.accent : R.color.accent_soft);
-            box.setBackground(round(c, boxColor, 10));
             ImageView ic = new ImageView(c);
             ic.setImageResource(r.icon);
             ic.setImageTintList(ColorStateList.valueOf(fg));
             ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            box.addView(ic, new FrameLayout.LayoutParams(Ui.dp(c, 20), Ui.dp(c, 20), Gravity.CENTER));
-            row.addView(box, new LinearLayout.LayoutParams(Ui.dp(c, 36), Ui.dp(c, 36)));
+            row.addView(ic, new LinearLayout.LayoutParams(Ui.dp(c, 24), Ui.dp(c, 24)));
         }
 
         LinearLayout text = new LinearLayout(c);
         text.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(c);
         t.setText(r.label);
-        t.setTextSize(16);
+        t.setTextSize(17);
         t.setMaxLines(2);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
@@ -486,7 +481,7 @@ final class ActionSheet {
             row.addView(tick, new LinearLayout.LayoutParams(Ui.dp(c, 22), Ui.dp(c, 22)));
         }
 
-        Ui.press(c, row);
+        Ui.pressRow(c, row);
         final SwitchCompat fsw = sw;
         row.setOnClickListener(v -> {
             Fx.light(v);

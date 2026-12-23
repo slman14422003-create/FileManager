@@ -322,6 +322,7 @@ public class PdfViewActivity extends BaseActivity {
         long budget = Math.max(16L * 1024 * 1024, Math.min(64L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 6));
         view = new PdfPagesView(this, (int) budget);
         view.setNight(night);
+        view.setLook(getString(R.string.v_pdf_page_failed), Ui.color(this, R.color.accent));
         view.setListener(new PdfPagesView.Listener() {
             @Override
             public void onPage(int index) {
@@ -372,13 +373,14 @@ public class PdfViewActivity extends BaseActivity {
         pill = new TextView(this);
         pill.setTextColor(Ui.color(this, R.color.text_primary));
         pill.setTextSize(14);
-        pill.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        pill.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         pill.setPadding(Ui.dp(this, 16), Ui.dp(this, 9), Ui.dp(this, 16), Ui.dp(this, 9));
         GradientDrawable pg = new GradientDrawable();
         pg.setCornerRadius(Ui.dp(this, 22));
         pg.setColor(Ui.color(this, R.color.surface));
-        pg.setStroke(Ui.dp(this, 1), Ui.color(this, R.color.stroke));
+        pg.setStroke(Math.max(1, Ui.dp(this, 1) / 2), Ui.color(this, R.color.stroke));
         pill.setBackground(pg);
+        pill.setElevation(Ui.dp(this, 6));
         pill.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         pill.setAlpha(0f);
         pill.setOnClickListener(v -> askPage());

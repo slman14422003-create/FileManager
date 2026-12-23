@@ -67,9 +67,6 @@ public abstract class BaseActivity extends AppCompatActivity {
             } catch (Throwable ignored) {
             }
         }
-        if (savedInstanceState == null && !(this instanceof HomeActivity)) {
-            if (!Motion.cascade(this)) Motion.enterScreen(this);
-        }
         if (glassScreen() && !(this instanceof LockActivity)) {
             final android.view.View d = getWindow().getDecorView();
             d.getViewTreeObserver().addOnGlobalLayoutListener(() -> {

@@ -20,7 +20,6 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.OverScroller;
 
 import java.lang.ref.WeakReference;
@@ -118,6 +117,13 @@ public class PdfPagesView extends View {
     private final Paint pagePaint = new Paint();
     private final Paint bmpPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint thumbPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint bubblePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF bubble = new RectF();
+    private final HashSet<String> retried = new HashSet<>();
+    private String failedText = "";
+    private int accent = 0xFF007AFF;
     private final RectF dst = new RectF();
     private final RectF tdst = new RectF();
 
@@ -153,6 +159,9 @@ public class PdfPagesView extends View {
         };
         pagePaint.setColor(Color.WHITE);
         thumbPaint.setColor(0xB38E8E93);
+        shadowPaint.setColor(0x26000000);
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setTextSize(14 * c.getResources().getDisplayMetrics().scaledDensity);
         scroller = new OverScroller(c);
         setWillNotDraw(false);
         setOverScrollMode(OVER_SCROLL_NEVER);
@@ -228,6 +237,13 @@ public class PdfPagesView extends View {
 
     // ------------------------------------------------------------------ public API
 
+    /** The words for a page that cannot be drawn, and the accent the scroll handle takes while dragged. */
+    public void setLook(String failed, int accentColor) {
+        failedText = failed == null ? "" : failed;
+        accent = accentColor;
+        invalidate();
+    }
+
     public void setListener(Listener l) {
         listener = l;
     }
@@ -245,6 +261,7 @@ public class PdfPagesView extends View {
         tiles.clear();
         pending.clear();
         failed.clear();
+        retried.clear();
         tilePending.clear();
         gen++;
         if (getWidth() > 0) relayoutGeometry();
@@ -319,7 +336,7 @@ public class PdfPagesView extends View {
         scroller.forceFinished(true);
         final ValueAnimator va = ValueAnimator.ofFloat(zoom, to);
         va.setDuration(240);
-        va.setInterpolator(new DecelerateInterpolator());
+        va.setInterpolator(Motion.OUT);
         va.addUpdateListener(a -> setZoomAround((float) a.getAnimatedValue(), fx, fy, fx, fy));
         va.addListener(new AnimatorListenerAdapter() {
             @Override
@@ -539,7 +556,7 @@ public class PdfPagesView extends View {
     private boolean handleThumb(MotionEvent ev) {
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_DOWN: {
-                if (!thumbVisible || count == 0 || ev.getX() < getWidth() - 40 * density) return false;
+                if (!thumbVisible || count == 0 || ev.getX() < getWidth() - 48 * density) return false;
                 float ty = thumbY();
                 if (ev.getY() < ty - 16 * density || ev.getY() > ty + thumbH() + 16 * density) return false;
                 dragging = true;
@@ -597,6 +614,8 @@ public class PdfPagesView extends View {
             float top = padTop + tops[i] * zoom - scrollY;
             float h = hBase(i) * zoom;
             dst.set(left, top, left + pageWpx, top + h);
+            // a soft edge under each sheet of paper
+            c.drawRect(dst.left + density, dst.top + 2 * density, dst.right - density, dst.bottom + 2 * density, shadowPaint);
             c.drawRect(dst, pagePaint);
             String key = i + "@" + bw;
             Bitmap b = cache.get(key);
@@ -605,7 +624,13 @@ public class PdfPagesView extends View {
                 b = w == null ? null : w.get();
                 requestBase(i);
             }
-            if (b != null && !b.isRecycled()) c.drawBitmap(b, null, dst, bmpPaint);
+            if (b != null && !b.isRecycled()) {
+                c.drawBitmap(b, null, dst, bmpPaint);
+            } else if (failed.contains(key)) {
+                textPaint.setColor(night ? 0xFFB0B0B8 : 0xFF6E6E73);
+                float cy = (Math.max(dst.top, 0) + Math.min(dst.bottom, getHeight())) / 2f;
+                c.drawText(failedText, getWidth() / 2f, cy, textPaint);
+            }
             Tile t = tiles.get(i);
             if (t != null && t.bmp != null && !t.bmp.isRecycled() && t.pageW > 0) {
                 float k = pageWpx / t.pageW;
@@ -618,7 +643,19 @@ public class PdfPagesView extends View {
             float w = (dragging ? 8 : 5) * density;
             float x = getWidth() - 4 * density;
             float y = thumbY();
+            thumbPaint.setColor(dragging ? accent : 0xB38E8E93);
             c.drawRoundRect(x - w, y, x, y + thumbH(), w, w, thumbPaint);
+            if (dragging) {   // which page the finger is on, next to the handle
+                String label = (pageAtY(scrollY + getHeight() / 3f) + 1) + " / " + count;
+                textPaint.setColor(Color.WHITE);
+                float half = textPaint.measureText(label) / 2f + 14 * density;
+                float cx = x - w - 12 * density - half;
+                float cy = y + thumbH() / 2f;
+                bubble.set(cx - half, cy - 18 * density, cx + half, cy + 18 * density);
+                bubblePaint.setColor(0xE61C1C1E);
+                c.drawRoundRect(bubble, 18 * density, 18 * density, bubblePaint);
+                c.drawText(label, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint);
+            }
         }
     }
 
@@ -676,7 +713,8 @@ public class PdfPagesView extends View {
                         relayoutKeepingAnchor();
                     }
                 } else if (!sk) {
-                    failed.add(key);
+                    if (retried.add(key)) cache.evictAll();   // often memory: free the cache and try once more
+                    else failed.add(key);
                 }
                 invalidate();
             });

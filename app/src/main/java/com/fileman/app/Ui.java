@@ -42,6 +42,18 @@ public final class Ui {
         v.setStateListAnimator(android.animation.AnimatorInflater.loadStateListAnimator(c, R.animator.press_scale));
     }
 
+    /** A list row answers a touch by lighting up, never by shrinking. */
+    public static void pressRow(Context c, View v) {
+        if (v == null || v.getTag(R.id.tag_press) != null) return;
+        v.setTag(R.id.tag_press, Boolean.TRUE);
+        android.graphics.drawable.StateListDrawable st = new android.graphics.drawable.StateListDrawable();
+        st.addState(new int[]{android.R.attr.state_pressed},
+                new android.graphics.drawable.ColorDrawable(color(c, R.color.row_press)));
+        st.addState(new int[0], new android.graphics.drawable.ColorDrawable(0));
+        st.setExitFadeDuration(180);
+        v.setForeground(st);
+    }
+
     /** Fades and slides a freshly shown item up into place; index staggers neighbouring items. */
     public static void enter(View v, int index) {
         if (v == null) return;
@@ -58,9 +70,9 @@ public final class Ui {
             return;
         }
         v.setAlpha(0f);
-        v.setTranslationY(dp(v.getContext(), 14));
+        v.setTranslationY(dp(v.getContext(), 8));
         v.animate().alpha(1f).translationY(0f)
-                .setStartDelay(Math.min(Math.max(index, 0), tier == Fx.TIER_FULL ? 6 : 3) * 28L)
+                .setStartDelay(Math.min(Math.max(index, 0), tier == Fx.TIER_FULL ? 5 : 3) * 18L)
                 .setDuration(Fx.dur(v.getContext(), Motion.NORMAL))
                 .setInterpolator(Motion.OUT)
                 .start();
@@ -121,12 +133,9 @@ public final class Ui {
     }
 
     /** iOS Settings style icon chip: 28dp rounded square (7dp radius) in a system colour with a white 16dp glyph. */
-    private static final int[] CHIP_COLORS = {R.color.info, R.color.ok, R.color.warn, R.color.violet, R.color.bad, R.color.lime, R.color.accent};
-
-    /** A stable system colour per icon, so a list of rows gets the varied badges of the iPhone Settings. */
+    /** Rows that do not choose a colour share the theme accent: one calm list, not a rainbow. */
     public static int autoChip(Context c, int iconRes) {
-        int i = (int) ((iconRes * 2654435761L >>> 7) % CHIP_COLORS.length);
-        return color(c, CHIP_COLORS[i]);
+        return color(c, R.color.accent);
     }
 
     public static void iconChip(Context c, ImageView iv, final int argb) {

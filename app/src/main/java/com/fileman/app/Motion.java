@@ -161,7 +161,7 @@ final class Motion {
         if (v.getTag(R.id.tag_press) == null && v.isClickable() && v.isEnabled() && v.hasOnClickListeners()
                 && v.getWidth() > 0 && v.getHeight() > 0
                 && v.getHeight() <= Ui.dp(a, 180)
-                && v.getWidth() <= rootW * 0.96f) {
+                && v.getWidth() <= rootW * 0.6f) {   // rows and full-width cards do not shrink
             Ui.press(a, v);
         }
         if (v instanceof ViewGroup) {
