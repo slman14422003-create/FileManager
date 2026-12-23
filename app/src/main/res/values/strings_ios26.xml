@@ -23,4 +23,5 @@
     <string name="edges_copy">نسخ</string>
     <string name="edges_row">تشخيص الحواف</string>
     <string name="edges_row_sub">قياسات الأشرطة والحواف لهذا الجهاز لإرفاقها بأي بلاغ</string>
+    <string name="v_pdf_page_failed">تعذّر عرض هذه الصفحة</string>
 </resources>
