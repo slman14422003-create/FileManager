@@ -83,6 +83,7 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
         final View pin, fav;
         final ImageView check;
         boolean checkOn;
+        String dateRaw = "";
         final Drawable[] bg = new Drawable[8];
         int shapeIdx = -1, iconRes, chipArgb;
         boolean chipSet;
@@ -251,6 +252,12 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
             h.chipSet = true;
             h.chipArgb = chip;
             Ui.iconChip(ctx, h.icon, chip);
+            android.graphics.drawable.GradientDrawable square = new android.graphics.drawable.GradientDrawable();
+            square.setColor(chip);
+            square.setCornerRadius(Ui.dp(ctx, 10));
+            h.icon.setBackground(square);
+            int in = Ui.dp(ctx, 9);
+            h.icon.setPadding(in, in, in, in);
         }
         h.thumb.setTag(path);
         boolean thumbable = type == Cats.T_IMG || type == Cats.T_APK || type == Cats.T_VID;
@@ -273,7 +280,8 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
             e.dateStr = Fmt.date(e.mod);
             e.dateGen = dg;
         }
-        h.date.setText(e.dateStr);
+        h.dateRaw = e.dateStr;
+        h.date.setText(h.sub.length() > 0 ? "\u00b7 " + e.dateStr : e.dateStr);   // one quiet line: size, dot, date
         h.pin.setVisibility(e.pinned ? View.VISIBLE : View.GONE);
         h.fav.setVisibility(e.favorite ? View.VISIBLE : View.GONE);
         bindCheck(h, e.selected);
@@ -455,6 +463,8 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
             }
         }
         h.sub.setText(sub.toString());
+        // one quiet line: "size \u00b7 date"
+        h.date.setText(sub.length() > 0 && h.dateRaw.length() > 0 ? "\u00b7 " + h.dateRaw : h.dateRaw);
     }
 
     /** Corner shape from the position; the drawables (first, last, middle, only; plain and selected) are built once per row view. */

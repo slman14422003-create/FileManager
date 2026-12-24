@@ -415,6 +415,7 @@ public class FileManagerActivity extends BaseActivity {
         if (loadingBar instanceof ProgressBar) Ui.tint(this, (ProgressBar) loadingBar);
 
         View listHeader = findViewById(R.id.listHeader);
+        headerView = listHeader;
         if (listHeader.getParent() instanceof ViewGroup) ((ViewGroup) listHeader.getParent()).removeView(listHeader);
         headers = new FileAdapter.Header(this);
         headers.add(listHeader);
@@ -531,7 +532,6 @@ public class FileManagerActivity extends BaseActivity {
         listHeader.findViewById(R.id.btnBack).setOnClickListener(v -> drawerRoot.openDrawer(placesPanel));
         ((ImageButton) listHeader.findViewById(R.id.btnBack)).setImageResource(R.drawable.ic_menu);
         listHeader.findViewById(R.id.btnBack).setContentDescription(getString(R.string.fm_places));
-        action(btnSearch, R.drawable.ic_search, R.string.fm_search, v -> setSearchOpen(!searchOpen, true));
         action(btnA2, R.drawable.ic_sort, R.string.fm_sort, v -> sortMenu());
         btnRefresh.setImageResource(R.drawable.ic_more);
         btnRefresh.setContentDescription(getString(R.string.more));
@@ -1570,7 +1570,7 @@ public class FileManagerActivity extends BaseActivity {
                 backCrumb.setOnClickListener(v -> navigate(target, false));
                 backCrumb.setVisibility(View.VISIBLE);
             } else {
-                backCrumb.setVisibility(View.GONE);
+                backCrumb.setVisibility(View.INVISIBLE);   // keeps the actions at the end
             }
         }
         crumbScroll.setVisibility(dirMode ? View.VISIBLE : View.GONE);
@@ -1685,6 +1685,8 @@ public class FileManagerActivity extends BaseActivity {
             if (!last) c.setOnClickListener(v -> navigate(target, false));
             crumbRow.addView(c);
         }
+        // shallow folders are already covered by the back line; the path shows once it adds something
+        crumbScroll.setVisibility(chain.size() > 3 ? View.VISIBLE : View.INVISIBLE);
         crumbScroll.post(() -> ((HorizontalScrollView) crumbScroll).fullScroll(Ui.isRtl(this) ? View.FOCUS_LEFT : View.FOCUS_RIGHT));
     }
 
@@ -2334,9 +2336,16 @@ public class FileManagerActivity extends BaseActivity {
 
     private View navBar;
     private android.widget.ImageButton fab;
+    private View headerView;
 
     /** Floating "+" (new folder / file / import) in thumb reach. */
     private void buildFab() {
+        if (!pickDir && saveName == null) {   // everyday browsing: "+" lives in the header and covers no file
+            fab = headerView.findViewById(R.id.btnNew);
+            fab.setOnClickListener(v -> newMenu());
+            fab.setVisibility(mode == M_DIR && selected.isEmpty() ? View.VISIBLE : View.GONE);
+            return;
+        }
         if (!(rv.getParent() instanceof FrameLayout)) return;
         fab = new android.widget.ImageButton(this);
         fab.setImageResource(R.drawable.ic_add);

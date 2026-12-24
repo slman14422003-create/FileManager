@@ -555,7 +555,7 @@ public final class Ui {
         View ic = card.findViewById(R.id.icon);
         int in = 14;
         View ring = card.findViewById(R.id.check);
-        if (card.findViewById(R.id.thumb) != null) in = ring != null && ring.getVisibility() == View.VISIBLE ? 106 : 70;
+        if (card.findViewById(R.id.thumb) != null) in = ring != null && ring.getVisibility() == View.VISIBLE ? 102 : 66;
         else if (ic != null && ic.getVisibility() == View.VISIBLE) in = 56;
         final int inset = in;
         long h = 0xcbf29ce484222325L;

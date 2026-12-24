@@ -233,13 +233,13 @@ final class ActionSheet {
 
         final LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPaddingRelative(Ui.dp(c, 10), Ui.dp(c, 6), Ui.dp(c, 10), Ui.dp(c, 12));
+        root.setPaddingRelative(Ui.dp(c, 8), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 8));
 
         final LinearLayout panel = new LinearLayout(c);
         panel.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Blur.surface(c, Ui.color(c, R.color.surface), 0xE0));
-        bg.setCornerRadius(Ui.dp(c, 34));
+        bg.setCornerRadius(Ui.dp(c, 26));
         panel.setBackground(bg);
         panel.setPadding(Ui.dp(c, 14), Ui.dp(c, 12), Ui.dp(c, 14), Ui.dp(c, 14));
         panel.setElevation(Ui.dpf(c, 10));
@@ -370,7 +370,8 @@ final class ActionSheet {
             w.setBackgroundDrawable(new ColorDrawable(0));
             w.setDimAmount(Fx.motion(c) ? 0f : base);
             int ww = Math.min(c.getResources().getDisplayMetrics().widthPixels, Ui.dp(c, 560));
-            w.setLayout(ww, ViewGroup.LayoutParams.WRAP_CONTENT);
+            boolean phone = c.getResources().getDisplayMetrics().widthPixels <= Ui.dp(c, 560);
+            w.setLayout(phone ? ViewGroup.LayoutParams.MATCH_PARENT : ww, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         Blur.dialogWindow(w, c, true);
         Dlg.attachDrag(gripBox, root, ref, base);
@@ -418,7 +419,7 @@ final class ActionSheet {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setClickable(true);
-        row.setMinimumHeight(Ui.dp(c, 56));
+        row.setMinimumHeight(Ui.dp(c, 50));
         row.setPaddingRelative(Ui.dp(c, 14), Ui.dp(c, 8), Ui.dp(c, 14), Ui.dp(c, 8));
         if (sel) row.setBackgroundColor(Ui.color(c, R.color.accent_soft));
 
@@ -435,7 +436,7 @@ final class ActionSheet {
         text.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(c);
         t.setText(r.label);
-        t.setTextSize(17);
+        t.setTextSize(16);
         t.setMaxLines(2);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);

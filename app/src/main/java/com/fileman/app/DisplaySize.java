@@ -52,6 +52,10 @@ public final class DisplaySize {
         if (s == 1f) return base;
         Configuration cfg = new Configuration(base.getResources().getConfiguration());
         cfg.densityDpi = Math.round(Resources.getSystem().getConfiguration().densityDpi * s);
+        // the screen keeps its pixels: fewer or more dp fit, or widthPixels comes out wider than the glass
+        cfg.screenWidthDp = Math.round(cfg.screenWidthDp / s);
+        cfg.screenHeightDp = Math.round(cfg.screenHeightDp / s);
+        cfg.smallestScreenWidthDp = Math.round(cfg.smallestScreenWidthDp / s);
         return base.createConfigurationContext(cfg);
     }
 }

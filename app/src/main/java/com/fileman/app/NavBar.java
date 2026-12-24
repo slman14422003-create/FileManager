@@ -105,13 +105,13 @@ final class NavBar {
         BlurView searchCap = new BlurView(a);
         LinearLayout searchRow = new LinearLayout(a);
         searchRow.setGravity(Gravity.CENTER);
-        searchRow.setPadding(Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5));
+        searchRow.setPadding(Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4));
         searchCap.addView(searchRow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5));
+        row.setPadding(Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4));
         bar.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         int[] iconRes = {R.drawable.ic_home, R.drawable.ic_folder, R.drawable.ic_search, R.drawable.ic_settings};
@@ -147,7 +147,7 @@ final class NavBar {
 
             TextView t = new TextView(a);
             t.setText(labelRes[i]);
-            t.setTextSize(10.5f);
+            t.setTextSize(11);
             t.setSingleLine(true);
             t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             t.setTextColor(tint);
@@ -167,9 +167,9 @@ final class NavBar {
             });
             if (i == SEARCH) {   // iOS 26: search is its own round glass button next to the bar
                 t.setVisibility(View.GONE);
-                searchRow.addView(item, new LinearLayout.LayoutParams(Ui.dp(a, 54), Ui.dp(a, 54)));
+                searchRow.addView(item, new LinearLayout.LayoutParams(Ui.dp(a, 48), Ui.dp(a, 48)));
             } else {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Ui.dp(a, 54), 1f);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Ui.dp(a, 48), 1f);
                 lp.setMargins(Ui.dp(a, 2), 0, Ui.dp(a, 2), 0);
                 row.addView(item, lp);
             }

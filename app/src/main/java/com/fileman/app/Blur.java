@@ -40,7 +40,7 @@ final class Blur {
     static final int ALPHA_BAR = 0xB4;
     static final int ALPHA_HEADER = 0xF2;
     static final float MAX_RADIUS = 14f;
-    static final int ALPHA_CAPSULE = 0x96;
+    static final int ALPHA_CAPSULE = 0xDC;   // dense enough that list text does not read through the tab bar
     static final int ALPHA_PANEL = 0xDC;
 
     private Blur() {
@@ -184,17 +184,19 @@ final class Blur {
 
         View topGlass = null;
         View divider = null;
+        boolean onlyProgress = true;
+        for (View v : tops) onlyProgress &= v instanceof android.widget.ProgressBar;
         if (!tops.isEmpty()) {
             LinearLayout topCol = new LinearLayout(a);
             topCol.setOrientation(LinearLayout.VERTICAL);
             for (View v : tops) topCol.addView(v);
             divider = new View(a);
-            divider.setBackgroundColor(Ui.color(a, R.color.stroke_soft));
+            divider.setBackgroundColor(onlyProgress ? 0 : Ui.color(a, R.color.stroke_soft));
             divider.setAlpha(0f);
             topCol.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     Math.max(1, Ui.dp(a, 1))));
             FrameLayout header = new FrameLayout(a);
-            header.setBackgroundColor((Ui.color(a, R.color.surface) & 0x00FFFFFF) | (ALPHA_HEADER << 24));
+            header.setBackgroundColor(onlyProgress ? 0 : (Ui.color(a, R.color.surface) & 0x00FFFFFF) | (ALPHA_HEADER << 24));
             header.addView(topCol, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
             topGlass = header;
