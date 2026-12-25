@@ -24,4 +24,7 @@
     <string name="edges_row">تشخيص الحواف</string>
     <string name="edges_row_sub">قياسات الأشرطة والحواف لهذا الجهاز لإرفاقها بأي بلاغ</string>
     <string name="v_pdf_page_failed">تعذّر عرض هذه الصفحة</string>
+    <string name="search_running">جارٍ البحث…</string>
+    <string name="places_title">الأماكن</string>
+    <string name="places_recent_folders">آخر المجلدات</string>
 </resources>

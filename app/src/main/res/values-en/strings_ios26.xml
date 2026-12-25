@@ -24,4 +24,7 @@
     <string name="edges_row">Edge diagnostics</string>
     <string name="edges_row_sub">Bar and edge measurements for this device, to attach to a bug report</string>
     <string name="v_pdf_page_failed">This page could not be shown</string>
+    <string name="search_running">Searching…</string>
+    <string name="places_title">Places</string>
+    <string name="places_recent_folders">Recent folders</string>
 </resources>

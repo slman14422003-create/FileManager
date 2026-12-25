@@ -175,6 +175,7 @@
             android:drawableTint="?attr/cTextHint"
             android:hint="@string/fm_search_hint"
             android:importantForAutofill="no"
+            android:imeOptions="actionSearch"
             android:inputType="text"
             android:maxLines="1"
             android:minHeight="44dp"
@@ -496,7 +497,7 @@
         android:layout_width="300dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:tag="glass:0:225:s">
+        android:background="?attr/cGroupBg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -508,6 +509,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:minHeight="64dp"
+            android:visibility="gone"
             android:orientation="horizontal"
             android:paddingTop="6dp">
 
@@ -595,6 +597,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
+            android:visibility="gone"
             android:background="?attr/cStrokeSoft" />
 
         <FrameLayout
