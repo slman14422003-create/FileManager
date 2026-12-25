@@ -194,10 +194,13 @@ public class ImageViewActivity extends BaseActivity {
         b.setImageResource(icon);
         b.setImageTintList(ColorStateList.valueOf(0xFFFFFFFF));
         b.setScaleType(ImageView.ScaleType.CENTER);
-        b.setBackgroundResource(R.drawable.bg_tile_round);
+        GradientDrawable round = new GradientDrawable();
+        round.setShape(GradientDrawable.OVAL);
+        round.setColor(0x33FFFFFF);
+        b.setBackground(round);
         b.setContentDescription(getString(descRes));
         Ui.press(this, b);
-        b.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 46), Ui.dp(this, 46)));
+        b.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
         return b;
     }
 
@@ -219,46 +222,38 @@ public class ImageViewActivity extends BaseActivity {
         loading = pb;
         root.addView(pb, new FrameLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44), Gravity.CENTER));
 
-        // top bar: a floating rounded card (same look as the action bar) so it stays readable on any picture
+        // top bar, as in Photos: a soft shade, back on one side, menu on the other, name and date centred
         LinearLayout top = new LinearLayout(this);
-        top.setOrientation(LinearLayout.VERTICAL);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
         top.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), 0);
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
-        GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setCornerRadius(Ui.dp(this, 14));
-        cardBg.setColor(0xD9101420);
-        cardBg.setStroke(Ui.dp(this, 1), 0x33FFFFFF);
-        card.setBackground(cardBg);
+        top.setMinimumHeight(Ui.dp(this, 88));
+        top.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xCC000000, 0x00000000}));
         ImageButton back = iconButton(R.drawable.ic_back, R.string.back);
         back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
-        card.addView(back);
+        top.addView(back);
         LinearLayout tl = new LinearLayout(this);
         tl.setOrientation(LinearLayout.VERTICAL);
-        tl.setPadding(Ui.dp(this, 8), 0, Ui.dp(this, 8), 0);
+        tl.setPadding(Ui.dp(this, 10), 0, Ui.dp(this, 10), 0);
         titleView = new TextView(this);
         titleView.setTextColor(0xFFFFFFFF);
         titleView.setTextSize(15.5f);
-        titleView.setTypeface(Typeface.DEFAULT_BOLD);
+        titleView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         titleView.setSingleLine(true);
         titleView.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
-        titleView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        titleView.setGravity(Gravity.CENTER);
         subtitleView = new TextView(this);
-        subtitleView.setTextColor(0xBFFFFFFF);
+        subtitleView.setTextColor(0xB3FFFFFF);
         subtitleView.setTextSize(12);
         subtitleView.setSingleLine(true);
         subtitleView.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        subtitleView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        tl.addView(titleView);
-        tl.addView(subtitleView);
-        card.addView(tl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        subtitleView.setGravity(Gravity.CENTER);
+        tl.addView(titleView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        tl.addView(subtitleView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        top.addView(tl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         ImageButton more = iconButton(R.drawable.ic_more, R.string.more);
         more.setOnClickListener(v -> Opener.moreMenu(this, images.get(index)));
-        card.addView(more);
-        top.addView(card, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+        top.addView(more);
         topBar = top;
         root.addView(top, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
@@ -284,16 +279,25 @@ public class ImageViewActivity extends BaseActivity {
         bottom.addView(thumbScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        LinearLayout actions = ViewerBar.build(this, true,
-                new int[]{R.drawable.ic_share, R.drawable.ic_rotate, R.drawable.ic_play_fill, R.drawable.ic_info},
-                new int[]{R.string.share, R.string.rd_rotate, R.string.rd_slideshow, R.string.rd_info},
-                new View.OnClickListener[]{
-                        v -> Opener.share(this, images.get(index)),
-                        v -> rotate(),
-                        v -> toggleSlideshow(),
-                        v -> showInfo()});
+        // four actions spread across the width, no box around them
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        int[] icons = {R.drawable.ic_share, R.drawable.ic_rotate, R.drawable.ic_play_fill, R.drawable.ic_info};
+        int[] descs = {R.string.share, R.string.rd_rotate, R.string.rd_slideshow, R.string.rd_info};
+        View.OnClickListener[] clicks = {
+                v -> Opener.share(this, images.get(index)),
+                v -> rotate(),
+                v -> toggleSlideshow(),
+                v -> showInfo()};
+        for (int i = 0; i < icons.length; i++) {
+            ImageButton b = iconButton(icons[i], descs[i]);
+            b.setBackground(null);
+            b.setOnClickListener(clicks[i]);
+            actions.addView(b, new LinearLayout.LayoutParams(0, Ui.dp(this, 52), 1f));
+        }
         slideBtn = (ImageButton) actions.getChildAt(2);
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         ap.topMargin = Ui.dp(this, 10);
         bottom.addView(actions, ap);

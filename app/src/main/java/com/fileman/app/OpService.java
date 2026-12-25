@@ -55,6 +55,8 @@ public final class OpService extends Service {
         cancelOngoing(c);
     };
 
+    private static volatile boolean foregrounded;
+
     /** Starts tracking an operation. Pass the returned token to {@link #end}. */
     static int begin(Context c, String t, Runnable cancel) {
         synchronized (LOCK) {
@@ -113,7 +115,9 @@ public final class OpService extends Service {
         if (c == null) return;
         if (last) {
             try {
-                c.stopService(new Intent(c, OpService.class));
+                // stopping a service that has not called startForeground() yet crashes the app; a pending start sees
+                // that nothing is active, shows the notification and stops itself
+                if (foregrounded) c.stopService(new Intent(c, OpService.class));
             } catch (Throwable ignored) {
             }
             clearSoon(c);
@@ -225,6 +229,7 @@ public final class OpService extends Service {
             } else {
                 startForeground(ID, n);
             }
+            foregrounded = true;
             if (idle) {
                 stopForeground(true);
                 stopSelf();
@@ -250,6 +255,7 @@ public final class OpService extends Service {
 
     @Override
     public void onDestroy() {
+        foregrounded = false;
         super.onDestroy();
         boolean idle;
         synchronized (LOCK) {

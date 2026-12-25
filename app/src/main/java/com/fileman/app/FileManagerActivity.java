@@ -76,6 +76,12 @@ import java.util.Locale;
 import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
+import android.view.Gravity;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -228,7 +234,8 @@ public class FileManagerActivity extends BaseActivity {
         String run() throws Exception;
     }
 
-    private final ExecutorService io = Bg.fixed(3, "fm-pool");
+    private final ExecutorService io = Bg.interactive(3, "fm-pool");
+    private final ExecutorService searchIo = Bg.interactive(4, "fm-search");
     // newest request first: after a fast scroll the rows on screen are decoded before the ones already scrolled past
     private final java.util.concurrent.ThreadPoolExecutor thumbIo = new java.util.concurrent.ThreadPoolExecutor(2, 2, 0L,
             java.util.concurrent.TimeUnit.MILLISECONDS,
@@ -252,7 +259,7 @@ public class FileManagerActivity extends BaseActivity {
         return t;
     }
 
-    private final ExecutorService kidsIo = Bg.single("fm-bg");
+    private final ExecutorService kidsIo = Bg.interactive(1, "fm-count");
     private long kidsGen;
     private long favGen;
     private final Runnable kidsVisible = this::scheduleKids;
@@ -583,7 +590,7 @@ public class FileManagerActivity extends BaseActivity {
                         refresh();
                     }
                 } else {
-                    ui.postDelayed(searchRun, 350);
+                    ui.postDelayed(searchRun, 220);
                 }
             }
         });
@@ -823,6 +830,7 @@ public class FileManagerActivity extends BaseActivity {
         if (busyBox != null) busyBox.stop();
         ui.removeCallbacksAndMessages(null);
         io.shutdownNow();
+        searchIo.shutdownNow();
         thumbIo.shutdownNow();
         kidsIo.shutdownNow();
     }
@@ -850,7 +858,8 @@ public class FileManagerActivity extends BaseActivity {
 
     private void loading(boolean on) {
         if (on && quiet) return;
-        loadingBar.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
+        loadingBar.setVisibility(View.INVISIBLE);   // no line across the top: skeleton rows and the search badge tell it
+        if (!on) searching(false);
         ui.removeCallbacks(showSkeleton);
         if (on) {
             if (shown.isEmpty()) ui.postDelayed(showSkeleton, 150);
@@ -1011,6 +1020,16 @@ public class FileManagerActivity extends BaseActivity {
             searchView.clearFocus();
             if (!searchView.getText().toString().isEmpty()) searchView.setText("");
         }
+        applySearchLayout();
+    }
+
+    private void applySearchLayout() {
+        if (headerView == null) return;
+        View more = headerView.findViewById(R.id.btnRefresh);
+        int v = searchOpen && selected.isEmpty() ? View.GONE : View.VISIBLE;
+        if (more != null && more.getParent() instanceof View) ((View) more.getParent()).setVisibility(v);
+        View title = headerView.findViewById(R.id.title);
+        if (title != null && title.getParent() instanceof View) ((View) title.getParent()).setVisibility(v);
     }
 
     private OnBackPressedCallback fmBack;
@@ -1124,8 +1143,8 @@ public class FileManagerActivity extends BaseActivity {
         final boolean d = sortDesc;
         final Set<String> pinned = Store.pins(this);
         return (a, b) -> {
-            boolean pa = pinned.contains(a.f.getAbsolutePath());
-            boolean pb = pinned.contains(b.f.getAbsolutePath());
+            boolean pa = pinned.contains(a.path());
+            boolean pb = pinned.contains(b.path());
             if (pa != pb) return pa ? -1 : 1;
             if (a.dir != b.dir) return a.dir ? -1 : 1;
             int r;
@@ -1199,43 +1218,187 @@ public class FileManagerActivity extends BaseActivity {
         final File dir = cur;
         final String q = query;
         loading(true);
+        searching(true);
         io.execute(() -> {
-            List<Entry> out = new ArrayList<>();
-            List<File> fast = SmartIndex.names(this, dir.getAbsolutePath(), q, MAX_SEARCH);
-            if (fast != null && !fast.isEmpty()) {   // instant answer from the index, the full walk follows
-                final List<Entry> first = new ArrayList<>();
-                for (File f : fast) first.add(new Entry(f));
-                Collections.sort(first, comparator());
-                post(() -> {
-                    if (my != gen) return;
-                    listDenied = false;
-                    setShown(first);
-                });
+            final ConcurrentHashMap<String, Entry> found = new ConcurrentHashMap<>();
+            // instant answers first: the system's media index and our own, then the walk adds what they miss
+            List<File> quick = mediaNames(dir, q);
+            List<File> own = SmartIndex.names(this, dir.getAbsolutePath(), q, MAX_SEARCH);
+            if (own != null) quick.addAll(own);
+            for (File f : quick) {
+                if (my != gen || found.size() >= MAX_SEARCH) break;
+                if (!found.containsKey(f.getAbsolutePath())) found.put(f.getAbsolutePath(), new Entry(f));
             }
-            walkSearch(dir, q, out, my, 0, new int[]{250000});
-            Collections.sort(out, comparator());
-            final List<Entry> res = out;
-            post(() -> {
-                if (my != gen) return;
-                listDenied = false;
-                setShown(res);
-                loading(false);
-            });
+            if (!found.isEmpty()) publishSearch(my, found, false);
+            walkSearch(dir, q, found, my);
+            publishSearch(my, found, true);
         });
     }
 
-    private void walkSearch(File dir, String q, List<Entry> out, long my, int depth, int[] budget) {
-        if (my != gen || out.size() >= MAX_SEARCH || depth > 14 || budget[0] <= 0) return;
-        File[] arr = dir.listFiles();
-        if (arr == null) return;
-        for (File f : arr) {
-            if (my != gen || out.size() >= MAX_SEARCH || budget[0] <= 0) return;
-            String n = f.getName();
-            if (n.startsWith(".fmdel-") || (!showHidden && n.startsWith("."))) continue;
-            budget[0]--;
-            if (n.toLowerCase(Locale.ROOT).contains(q)) out.add(new Entry(f));
-            if (f.isDirectory() && !isLink(f)) walkSearch(f, q, out, my, depth + 1, budget);
+    private void publishSearch(final long my, Map<String, Entry> found, final boolean done) {
+        if (my != gen) return;
+        final List<Entry> res = new ArrayList<>(found.values());
+        Collections.sort(res, comparator());
+        post(() -> {
+            if (my != gen) return;
+            listDenied = false;
+            if (done) loading(false);
+            setShown(res);
+            searching(!done);
+        });
+    }
+
+    /** Names that match, from the system's file database: answers in milliseconds, without touching the folders. */
+    private List<File> mediaNames(File dir, String q) {
+        List<File> out = new ArrayList<>();
+        String like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+        String base = dir.getAbsolutePath();
+        String under = base.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "/%";
+        try (android.database.Cursor c = getContentResolver().query(
+                android.provider.MediaStore.Files.getContentUri("external"), new String[]{"_data"},
+                "_display_name LIKE ? ESCAPE '\\' AND _data LIKE ? ESCAPE '\\'", new String[]{like, under},
+                "date_modified DESC")) {
+            while (c != null && c.moveToNext() && out.size() < MAX_SEARCH) {
+                String p = c.getString(0);
+                if (p == null || !p.startsWith(base)) continue;
+                if (!showHidden && p.substring(base.length()).contains("/.")) continue;
+                File f = new File(p);
+                if (f.exists()) out.add(f);
+            }
+        } catch (Exception ignored) {
         }
+        return out;
+    }
+
+    /** Walks the folders with four readers, nearest folders first, and shows matches while it is still running. */
+    private void walkSearch(File root, final String q, final ConcurrentHashMap<String, Entry> found, final long my) {
+        final LinkedBlockingQueue<File> queue = new LinkedBlockingQueue<>();
+        final AtomicInteger pending = new AtomicInteger(1);
+        final AtomicInteger budget = new AtomicInteger(250000);
+        final int maxDepth = depthOf(root.getAbsolutePath()) + 14;
+        final CountDownLatch readers = new CountDownLatch(4);
+        queue.add(root);
+        try {
+            for (int w = 0; w < 4; w++) {
+                searchIo.execute(() -> {
+                    try {
+                        while (my == gen && found.size() < MAX_SEARCH && budget.get() > 0 && pending.get() > 0) {
+                            File d = queue.poll(20, TimeUnit.MILLISECONDS);
+                            if (d == null) continue;
+                            try {
+                                File[] arr = d.listFiles();
+                                if (arr == null) continue;
+                                for (File f : arr) {
+                                    if (my != gen || found.size() >= MAX_SEARCH) break;
+                                    String n = f.getName();
+                                    if (n.startsWith(".fmdel-") || (!showHidden && n.startsWith("."))) continue;
+                                    budget.decrementAndGet();
+                                    if (n.toLowerCase(Locale.ROOT).contains(q) && !found.containsKey(f.getAbsolutePath())) {
+                                        found.put(f.getAbsolutePath(), new Entry(f));
+                                    }
+                                    if (f.isDirectory() && !isLink(f) && depthOf(f.getPath()) <= maxDepth) {
+                                        pending.incrementAndGet();
+                                        queue.add(f);
+                                    }
+                                }
+                            } finally {
+                                pending.decrementAndGet();
+                            }
+                        }
+                    } catch (InterruptedException ignored) {
+                    } finally {
+                        readers.countDown();
+                    }
+                });
+            }
+            int last = found.size();
+            while (!readers.await(300, TimeUnit.MILLISECONDS)) {
+                if (my != gen) return;
+                if (found.size() != last) {
+                    last = found.size();
+                    publishSearch(my, found, false);
+                }
+            }
+        } catch (InterruptedException | java.util.concurrent.RejectedExecutionException ignored) {
+        }
+    }
+
+    private static int depthOf(String path) {
+        int n = 0;
+        for (int i = 0; i < path.length(); i++) if (path.charAt(i) == '/') n++;
+        return n;
+    }
+
+    private View searchRadar, searchPill;
+    private AirView radarView;
+
+    /** "Searching": a radar in the middle while nothing has turned up yet, a small spinning badge once rows arrive. */
+    private void searching(boolean on) {
+        if (rv == null || !(rv.getParent() instanceof FrameLayout)) return;
+        if (!on || mode != M_SEARCH) {
+            if (searchRadar != null) {
+                radarView.stop();
+                searchRadar.setVisibility(View.GONE);
+                searchPill.setVisibility(View.GONE);
+            }
+            return;
+        }
+        if (searchRadar == null) buildSearchBadges((FrameLayout) rv.getParent());
+        boolean nothingYet = shown.isEmpty();
+        searchRadar.setVisibility(nothingYet ? View.VISIBLE : View.GONE);
+        searchPill.setVisibility(nothingYet ? View.GONE : View.VISIBLE);
+        if (nothingYet) {
+            emptyView.setVisibility(View.GONE);
+            radarView.start();
+        } else {
+            radarView.stop();
+        }
+    }
+
+    private void buildSearchBadges(FrameLayout host) {
+        LinearLayout radar = new LinearLayout(this);
+        radar.setOrientation(LinearLayout.VERTICAL);
+        radar.setGravity(Gravity.CENTER_HORIZONTAL);
+        radarView = new AirView(this);
+        int accent = Ui.color(this, R.color.accent);
+        radarView.palette(accent, accent, 0xFFFFFFFF);
+        radarView.disc(0.34f);
+        radarView.icon(R.drawable.ic_search);
+        radarView.setMode(AirView.IDLE);
+        radar.addView(radarView, new LinearLayout.LayoutParams(Ui.dp(this, 176), Ui.dp(this, 176)));
+        TextView t = new TextView(this);
+        t.setText(R.string.search_running);
+        t.setTextSize(16);
+        t.setTextColor(Ui.color(this, R.color.text_secondary));
+        t.setGravity(Gravity.CENTER);
+        radar.addView(t);
+        host.addView(radar, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP));
+        ((FrameLayout.LayoutParams) radar.getLayoutParams()).topMargin = Ui.dp(this, 190);
+        searchRadar = radar;
+
+        LinearLayout pill = new LinearLayout(this);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Ui.color(this, R.color.surface_high));
+        bg.setCornerRadius(Ui.dp(this, 100));
+        pill.setBackground(bg);
+        pill.setElevation(Ui.dp(this, 6));
+        SpinnerView spin = new SpinnerView(this);
+        spin.setColor(Ui.color(this, R.color.text_secondary));
+        pill.addView(spin, new LinearLayout.LayoutParams(Ui.dp(this, 16), Ui.dp(this, 16)));
+        TextView pt = new TextView(this);
+        pt.setText(R.string.search_running);
+        pt.setTextSize(14);
+        pt.setTextColor(Ui.color(this, R.color.text_primary));
+        pt.setPaddingRelative(Ui.dp(this, 8), 0, 0, 0);
+        pill.addView(pt);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        lp.bottomMargin = Edges.barClearance(this);
+        host.addView(pill, lp);
+        searchPill = pill;
     }
 
     private void showFavorites() {
@@ -1723,12 +1886,10 @@ public class FileManagerActivity extends BaseActivity {
         indHistory.setVisibility(tab == 2 ? View.VISIBLE : View.INVISIBLE);
     }
 
-    /** Rebuilds every tab; called each time the drawer is opened so usage %, favorites and history stay current. */
+    /** One short page, rebuilt each time the drawer opens so usage, favorites and history stay current. */
     private void refreshPlacesDrawer() {
-        selectPlacesTab(placesTab);
+        selectPlacesTab(0);
         buildFoldersTab();
-        buildFavTab();
-        buildHistoryTab();
     }
 
     private void drawerGo(File dir) {
@@ -1736,71 +1897,124 @@ public class FileManagerActivity extends BaseActivity {
         navigate(dir);
     }
 
-    /** Home, every storage volume (with its usage badge), pinned shortcuts, then the categories. */
+    /** Storage, a small grid of the places people actually open, then favorites, recent folders and two tools. */
     private void buildFoldersTab() {
         listFolders.removeAllViews();
-        listFolders.addView(Ui.rowView(this, listFolders, new Row(R.drawable.ic_home, false,
-                getString(R.string.places_home), null, false, false),
-                v -> {
-                    drawerRoot.closeDrawer(placesPanel);
-                    startActivity(new Intent(this, HomeActivity.class)
-                            .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
-                    finish();
-                }));
+        TextView head = new TextView(this);
+        head.setText(R.string.places_title);
+        head.setTextSize(28);
+        head.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        head.setTextColor(Ui.color(this, R.color.text_primary));
+        head.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        head.setPadding(Ui.dp(this, 20), Ui.dp(this, 14), Ui.dp(this, 20), Ui.dp(this, 10));
+        listFolders.addView(head);
+
         volumeRow(Environment.getExternalStorageDirectory(), getString(R.string.fm_internal));
-        int n = 1;
-        for (File sd : sdRoots()) {
-            volumeRow(sd, Volumes.labelOf(this, sd));
-            n++;
+        for (File sd : sdRoots()) volumeRow(sd, Volumes.labelOf(this, sd));
+        Ui.group(this, listFolders);
+
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        grid.setBackgroundResource(R.drawable.bg_card);
+        grid.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 4));
+        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        gp.setMargins(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), 0);
+        LinearLayout row1 = new LinearLayout(this);
+        row1.addView(placeTile(R.drawable.ic_download, getString(R.string.fm_downloads),
+                () -> drawerGo(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS))), tileParams());
+        row1.addView(placeTile(R.drawable.ic_image, getString(Cats.titleOf(Cats.IMG)), () -> drawerCategory(Cats.IMG)), tileParams());
+        row1.addView(placeTile(R.drawable.ic_video, getString(Cats.titleOf(Cats.VID)), () -> drawerCategory(Cats.VID)), tileParams());
+        row1.addView(placeTile(R.drawable.ic_music, getString(Cats.titleOf(Cats.AUD)), () -> drawerCategory(Cats.AUD)), tileParams());
+        LinearLayout row2 = new LinearLayout(this);
+        row2.addView(placeTile(R.drawable.ic_file_text, getString(Cats.titleOf(Cats.DOC)), () -> drawerCategory(Cats.DOC)), tileParams());
+        row2.addView(placeTile(R.drawable.ic_package, getString(Cats.titleOf(Cats.APK)), () -> drawerCategory(Cats.APK)), tileParams());
+        row2.addView(placeTile(R.drawable.ic_archive, getString(Cats.titleOf(Cats.ARC)), () -> drawerCategory(Cats.ARC)), tileParams());
+        row2.addView(placeTile(R.drawable.ic_clock, getString(Cats.titleOf(Cats.RECENT)), () -> drawerCategory(Cats.RECENT)), tileParams());
+        grid.addView(row1);
+        grid.addView(row2);
+        listFolders.addView(grid, gp);
+
+        int shownFavs = 0;
+        for (String p : Store.favorites(this)) {
+            File fav = new File(p);
+            if (!fav.exists()) continue;
+            if (shownFavs == 0) listFolders.addView(Ui.sectionTitle(this, getString(Cats.titleOf(Cats.FAV))));
+            listFolders.addView(Ui.rowView(this, listFolders, new Row(R.drawable.ic_star, false, fav.getName(), null, false, false),
+                    v -> drawerGo(fav.isDirectory() ? fav : fav.getParentFile())));
+            if (++shownFavs == 5) break;
+        }
+        int shownRecent = 0;
+        for (String p : Store.recentPlaces(this)) {
+            File dir = new File(p);
+            if (!dir.isDirectory() || dir.equals(cur)) continue;
+            if (shownRecent == 0) listFolders.addView(Ui.sectionTitle(this, getString(R.string.places_recent_folders)));
+            listFolders.addView(Ui.rowView(this, listFolders, new Row(R.drawable.ic_folder, false, dir.getName(), null, false, false),
+                    v -> drawerGo(dir)));
+            if (++shownRecent == 3) break;
         }
 
-        listFolders.addView(Ui.sectionTitle(this, getString(R.string.places_shortcuts)));
-        shortcutRow(R.drawable.ic_download, getString(R.string.fm_downloads),
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS));
-        shortcutRow(R.drawable.ic_image, getString(R.string.fm_dcim),
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM));
-        shortcutRow(R.drawable.ic_image, getString(R.string.fm_pictures),
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES));
-        shortcutRow(R.drawable.ic_file_text, getString(R.string.fm_documents),
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS));
-        shortcutRow(R.drawable.ic_music, getString(R.string.fm_music),
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC));
-        shortcutRow(R.drawable.ic_video, getString(R.string.fm_movies),
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES));
-        shortcutRow(R.drawable.ic_folder, getString(R.string.fm_app_folder), appDir());
-
-        listFolders.addView(Ui.sectionTitle(this, getString(R.string.places_categories)));
-        String[] cats = {Cats.RECENT, Cats.IMG, Cats.VID, Cats.AUD, Cats.DOC, Cats.APK, Cats.ARC};
-        int[] icons = {R.drawable.ic_clock, R.drawable.ic_image, R.drawable.ic_video,
-                R.drawable.ic_music, R.drawable.ic_file_text, R.drawable.ic_package, R.drawable.ic_archive};
-        for (int i = 0; i < cats.length; i++) {
-            final String k = cats[i];
-            listFolders.addView(Ui.rowView(this, listFolders,
-                    new Row(icons[i], false, getString(Cats.titleOf(k)), null, false, false),
-                    v -> {
-                        drawerRoot.closeDrawer(placesPanel);
-                        clearSelectionQuiet();
-                        mode = M_CAT;
-                        catKey = k;
-                        cur = defaultRoot();
-                        refresh();
-                    }));
-        }
-        listFolders.addView(Ui.rowView(this, listFolders,
-                new Row(R.drawable.ic_chart, false, getString(R.string.fm_largest), null, false, false),
-                v -> {
-                    drawerRoot.closeDrawer(placesPanel);
-                    clearSelectionQuiet();
-                    mode = M_LARGEST;
-                    refresh();
-                }));
+        listFolders.addView(Ui.sectionTitle(this, getString(R.string.home_tools)));
         listFolders.addView(Ui.rowView(this, listFolders,
                 new Row(R.drawable.ic_chart, false, getString(R.string.home_analysis), null, false, false),
                 v -> {
                     drawerRoot.closeDrawer(placesPanel);
                     startActivity(new Intent(this, StorageActivity.class));
                 }));
+        listFolders.addView(Ui.rowView(this, listFolders,
+                new Row(R.drawable.ic_archive, false, getString(R.string.fm_largest), null, false, false),
+                v -> {
+                    drawerRoot.closeDrawer(placesPanel);
+                    clearSelectionQuiet();
+                    mode = M_LARGEST;
+                    refresh();
+                }));
         Ui.group(this, listFolders);
+    }
+
+    private LinearLayout.LayoutParams tileParams() {
+        return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+    }
+
+    /** One square shortcut: an accent glyph on a soft rounded tile with a short name under it. */
+    private View placeTile(int icon, String label, final Runnable open) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER_HORIZONTAL);
+        tile.setPadding(Ui.dp(this, 2), Ui.dp(this, 4), Ui.dp(this, 2), Ui.dp(this, 8));
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(icon);
+        iv.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.color(this, R.color.accent_text)));
+        iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        iv.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int pad = Ui.dp(this, 12);
+        iv.setPadding(pad, pad, pad, pad);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Ui.color(this, R.color.accent_soft));
+        bg.setCornerRadius(Ui.dp(this, 14));
+        iv.setBackground(bg);
+        tile.addView(iv, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextSize(11.5f);
+        t.setSingleLine(true);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setGravity(Gravity.CENTER);
+        t.setTextColor(Ui.color(this, R.color.text_primary));
+        t.setPadding(0, Ui.dp(this, 5), 0, 0);
+        tile.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        Ui.press(this, tile);
+        tile.setOnClickListener(v -> open.run());
+        return tile;
+    }
+
+    private void drawerCategory(String key) {
+        drawerRoot.closeDrawer(placesPanel);
+        clearSelectionQuiet();
+        mode = M_CAT;
+        catKey = key;
+        cur = defaultRoot();
+        refresh();
     }
 
     /** One storage volume with its live "NN% used" badge (same wording as the path pill and the home tiles). */
@@ -2309,6 +2523,20 @@ public class FileManagerActivity extends BaseActivity {
         refresh();
     }
 
+    /** A new order needs no disk access: the rows already loaded are sorted again. */
+    private void applySort() {
+        prefs.edit().putInt("sort", sortMode).putBoolean("desc", sortDesc).apply();
+        dirCache.clear();
+        if (mode == M_DIR || mode == M_SEARCH || mode == M_FAV) {
+            List<Entry> next = new ArrayList<>(shown);
+            Collections.sort(next, comparator());
+            quiet = false;
+            setShown(next);
+        } else {
+            refresh();
+        }
+    }
+
     private void sortMenu() {
         int[] names = {R.string.fm_sort_name, R.string.fm_sort_date, R.string.fm_sort_size, R.string.fm_sort_type};
         int[] icons = {R.drawable.ic_sort, R.drawable.ic_clock, R.drawable.ic_chart, R.drawable.ic_file};
@@ -2318,13 +2546,13 @@ public class FileManagerActivity extends BaseActivity {
             final int which = i;
             b.row(new ActionSheet.Row(icons[i], getString(names[i])).checked(i == sortMode).onClick(() -> {
                 sortMode = which;
-                saveSort();
+                applySort();
             }));
         }
         b.section(R.string.as_order);
         b.segment(new CharSequence[]{getString(R.string.as_asc), getString(R.string.as_desc)}, sortDesc ? 1 : 0, i -> {
             sortDesc = i == 1;
-            saveSort();
+            applySort();
         });
         b.section(R.string.as_view);
         b.row(new ActionSheet.Row(R.drawable.ic_eye, getString(R.string.fm_show_hidden)).toggle(showHidden, on -> {

@@ -93,7 +93,10 @@ final class Fx {
             if (am.isLowRamDevice() || am.getMemoryClass() <= 96) return TIER_LITE;
             int cores = Runtime.getRuntime().availableProcessors();
             boolean strongClass = Build.VERSION.SDK_INT >= 31 && Build.VERSION.MEDIA_PERFORMANCE_CLASS >= 31;
-            if (strongClass || (am.getMemoryClass() >= 256 && cores >= 6)) return TIER_FULL;
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            // live glass over a scrolling list costs GPU time: mid-range phones (under about 8 GB) get solid bars
+            if (strongClass || (am.getMemoryClass() >= 256 && cores >= 8 && mi.totalMem >= (7L << 30))) return TIER_FULL;
             return TIER_BALANCED;
         } catch (Throwable t) {
             return TIER_BALANCED;

@@ -25,6 +25,14 @@ public final class Bg {
         return Executors.newSingleThreadExecutor(factory(name));
     }
 
+    /**
+     * Work the person is waiting for (listing, searching, counting). Normal priority: background priority confines a
+     * thread to the slow cores, which made every list and search crawl on mid-range phones.
+     */
+    public static ExecutorService interactive(int n, String name) {
+        return Executors.newFixedThreadPool(n, r -> new Thread(r, name));
+    }
+
     public static ExecutorService fixed(int n, String name) {
         return Executors.newFixedThreadPool(n, factory(name));
     }

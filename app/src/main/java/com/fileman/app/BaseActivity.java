@@ -97,6 +97,15 @@ public abstract class BaseActivity extends AppCompatActivity {
     private final Runnable syncRun = this::syncBack;
 
     @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent ev) {
+        try {
+            return super.dispatchKeyEvent(ev);
+        } catch (IllegalStateException focus) {   // "focus search returned a view that wasn't able to take focus"
+            return true;
+        }
+    }
+
+    @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
         boolean r = super.dispatchTouchEvent(ev);
         int a = ev.getActionMasked();

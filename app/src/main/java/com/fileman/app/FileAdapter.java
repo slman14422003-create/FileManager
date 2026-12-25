@@ -459,10 +459,15 @@ final class FileAdapter extends ListAdapter<FileManagerActivity.Entry, FileAdapt
             File p = e.f.getParentFile();
             if (p != null) {
                 if (sub.length() > 0) sub.append(" \u00b7 ");
-                sub.append(p.getAbsolutePath());
+                String root = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
+                String where = p.getAbsolutePath();
+                if (where.equals(root)) sub.setLength(Math.max(0, sub.length() - 3));   // at the top level: nothing to add
+                else sub.append(where.startsWith(root + "/") ? where.substring(root.length() + 1) : where);
             }
         }
         h.sub.setText(sub.toString());
+        h.sub.setMaxWidth(e.withParent ? Integer.MAX_VALUE : Ui.dp(ctx, 180));
+        h.date.setVisibility(e.withParent ? View.GONE : View.VISIBLE);
         // one quiet line: "size \u00b7 date"
         h.date.setText(sub.length() > 0 && h.dateRaw.length() > 0 ? "\u00b7 " + h.dateRaw : h.dateRaw);
     }
