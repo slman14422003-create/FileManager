@@ -47,7 +47,7 @@ jobs:
       code: ${{ steps.meta.outputs.code }}
       permanent: ${{ steps.sign.outputs.permanent }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Resolve version
         id: meta
