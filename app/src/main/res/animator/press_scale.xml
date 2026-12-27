@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A touch only dims the control a little: no scale, no bounce -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <set>
+            <objectAnimator
+                android:duration="120"
+                android:propertyName="alpha"
+                android:valueTo="0.4"
+                android:valueType="floatType" />
+        </set>
+    </item>
     <item android:state_pressed="true">
         <set>
             <objectAnimator

@@ -161,7 +161,7 @@ final class SelectionSheet {
 
             Ui.press(c, col);
             col.setOnClickListener(v -> {
-                if (v.getAlpha() < 1f) return;
+                if (!v.isEnabled()) return;   // share is off when only folders are chosen
                 v.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
                 if (ref[0] != null) ref[0].dismiss();
                 switch (idx) {
@@ -201,7 +201,7 @@ final class SelectionSheet {
                     break;
                 }
             }
-            cols[0].setAlpha(anyFile ? 1f : 0.4f);
+            cols[0].setEnabled(anyFile);
             size.setText("\u2026");
             final int my = ++gen[0];
             final List<File> snapshot = new ArrayList<>(files);
