@@ -403,9 +403,10 @@ final class Blur {
         }
         v.setTag(R.id.tag_glass_done, Boolean.TRUE);
         int r = Ui.dp(a, radius);
+        boolean liveGlass = st != null && st.target instanceof GlassSource && !inside(v, st.target);
         if (r > 0) {
             v.setOutlineProvider(new Round(r));
-            v.setClipToOutline(true);
+            v.setClipToOutline(!liveGlass);   // live glass draws its own rounded shape, so children may stand out of it
         }
         if (st != null && st.target instanceof GlassSource && !inside(v, st.target)) {
             // live blur of the content behind, tint and rim

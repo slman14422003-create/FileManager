@@ -110,7 +110,12 @@ public class App extends Application {
                     }
                     if (hold != null) {
                         v.setPadding(b.left, b.top, b.right, 0);
-                        hold.setPadding(hold.getPaddingLeft(), hold.getPaddingTop(), hold.getPaddingRight(), b.bottom);
+                        // the bar's own plate grows over the navigation area, so nothing scrolls visibly beneath it
+                        Object base = bar.getTag(R.id.tag_nav_inset);
+                        int[] saved = base instanceof int[] ? (int[]) base : new int[]{bar.getPaddingBottom(), 0};
+                        bar.setTag(R.id.tag_nav_inset, new int[]{saved[0], b.bottom});
+                        bar.setPadding(bar.getPaddingLeft(), bar.getPaddingTop(), bar.getPaddingRight(), saved[0] + b.bottom);
+                        bar.invalidate();
                     } else {
                         v.setPadding(b.left, b.top, b.right, b.bottom);
                     }

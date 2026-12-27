@@ -130,7 +130,7 @@ final class GlassDrawable extends Drawable {
 
     @android.annotation.TargetApi(Build.VERSION_CODES.S)
     private RenderEffect effect(int w, int h, float r, int quality) {
-        float blur = (quality == Glass.FULL ? 6f : 8f) * density;
+        float blur = (quality == Glass.FULL ? 12f : 16f) * density;
         ColorMatrix saturate = new ColorMatrix();
         saturate.setSaturation(1.5f);
         RenderEffect frost = RenderEffect.createBlurEffect(blur, blur,

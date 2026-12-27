@@ -92,6 +92,52 @@ final class NavBar {
 
     private static int lastTab = -1;
 
+    /**
+     * What sits behind the bars: a soft fade above them and, over the navigation area at the very bottom, a solid
+     * surface so nothing scrolls visibly under the gesture handle. Behind the capsules themselves it stays light.
+     */
+    private static final class FadePlate extends android.graphics.drawable.Drawable {
+        private final View host;
+        private final int color, fade, ramp;
+        private final android.graphics.Paint paint = new android.graphics.Paint();
+
+        FadePlate(View host, int color, int fade, int ramp) {
+            this.host = host;
+            this.color = color & 0x00FFFFFF;
+            this.fade = fade;
+            this.ramp = ramp;
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas c) {
+            int h = getBounds().height();
+            if (h <= 0) return;
+            Object o = host.getTag(R.id.tag_nav_inset);
+            int inset = o instanceof int[] ? ((int[]) o)[1] : 0;
+            float solid = inset > 0 ? Math.max(0f, 1f - (inset + 0f) / h) : 1f;
+            float rampStart = inset > 0 ? Math.max(0.01f, solid - (float) ramp / h) : 1f;
+            float fadeEnd = Math.min(rampStart - 0.001f, (float) fade / h);
+            paint.setShader(new android.graphics.LinearGradient(0, 0, 0, h,
+                    new int[]{color, color | 0x73000000, color | 0x73000000, color | 0xFF000000, color | 0xFF000000},
+                    new float[]{0f, Math.max(0.001f, fadeEnd), rampStart, Math.min(1f, solid), 1f},
+                    android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(getBounds(), paint);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+        }
+
+        @Override
+        public void setColorFilter(android.graphics.ColorFilter cf) {
+        }
+
+        @Override
+        public int getOpacity() {
+            return android.graphics.PixelFormat.TRANSLUCENT;
+        }
+    }
+
     /** Scrolling down pulls the bar in (smaller, no names); scrolling up gives it back. Transforms only. */
     private static void shrinkOnScroll(final Activity a, final View wrap, final View bar, final View cap, final Tabs tabs) {
         final View root = a.findViewById(android.R.id.content);
@@ -113,10 +159,16 @@ final class NavBar {
                 v.animate().scaleX(want ? 0.88f : 1f).scaleY(want ? 0.88f : 1f)
                         .setDuration(240).setInterpolator(Motion.OUT).start();
             }
-            for (TextView t : tabs.labels) {
-                if (t != null) t.animate().alpha(want ? 0f : 1f).setDuration(180).start();
+            for (int i = 0; i < tabs.labels.length; i++) {
+                TextView t = tabs.labels[i];
+                if (t == null || t.getVisibility() == View.GONE) continue;
+                t.animate().alpha(want ? 0f : 1f).setDuration(180).start();
+                // without its name the icon moves to the middle of the capsule and grows to fill it
+                float shift = (t.getHeight() + ((ViewGroup.MarginLayoutParams) t.getLayoutParams()).topMargin) / 2f;
+                tabs.icons[i].animate().translationY(want ? shift : 0f).scaleX(want ? 1.22f : 1f).scaleY(want ? 1.22f : 1f)
+                        .setDuration(240).setInterpolator(Motion.OUT).start();
             }
-        });
+                });
     }
 
     static void select(View bar, Activity a, int idx) {
@@ -217,11 +269,10 @@ final class NavBar {
         wrap.addView(searchCap, sp);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        int under = Ui.color(a, R.color.bg) & 0x00FFFFFF;
-        wrap.setBackground(new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{under, under | 0xC0000000, under | 0xFF000000}));
-        wrap.setPadding(Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 10));
+        wrap.setBackground(new FadePlate(wrap, Ui.color(a, R.color.bg), Ui.dp(a, 30), Ui.dp(a, 10)));
+        wrap.setPadding(Ui.dp(a, 18), Ui.dp(a, 30), Ui.dp(a, 18), Ui.dp(a, 10));
+        bar.setClipChildren(false);
+        searchCap.setClipChildren(false);
         wrap.setClipChildren(false);
         wrap.setClipToPadding(false);
         TABS.put(wrap, new java.lang.ref.WeakReference<>(tabs));
