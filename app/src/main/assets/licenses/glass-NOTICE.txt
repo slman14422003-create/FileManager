@@ -1,0 +1,1 @@
+GlassShaders.kt: the rounded-rect SDF, the seven-band refraction shader and the highlight shader are from Kyant backdrop v2.0.0, Copyright 2025 Kyant, Apache License 2.0 (Apache-2.0.txt). The Kotlin classes in this folder are original to this project.
