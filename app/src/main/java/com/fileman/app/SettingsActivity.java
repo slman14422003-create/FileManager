@@ -39,7 +39,7 @@ public class SettingsActivity extends BaseActivity {
             @Override
             public void handleOnBackPressed() {
                 if (page != P_ROOT) open(P_ROOT);
-                else NavBar.home(SettingsActivity.this);
+                else finish();
             }
         });
         findViewById(R.id.btnRefresh).setVisibility(View.GONE);
@@ -361,14 +361,6 @@ public class SettingsActivity extends BaseActivity {
                 getString(R.string.app_name), getString(R.string.set_version, BuildConfig.VERSION_NAME),
                 false, false).tint(Ui.color(this, R.color.violet)), null));
     }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        if (nav == null) nav = NavBar.attach(this, NavBar.SETTINGS);
-    }
-
-    private View nav;
 
     /** "90%", with the word for the default beside the default step. */
     private String displayName(int level) {

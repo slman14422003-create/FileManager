@@ -197,7 +197,7 @@ final class Blur {
             topCol.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     Math.max(1, Ui.dp(a, 1))));
             FrameLayout header = new FrameLayout(a);
-            header.setBackgroundColor(onlyProgress ? 0 : (Ui.color(a, R.color.surface) & 0x00FFFFFF) | (ALPHA_HEADER << 24));
+            header.setBackgroundColor(onlyProgress ? 0 : st.tint | (ALPHA_HEADER << 24));
             header.addView(topCol, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
             topGlass = header;

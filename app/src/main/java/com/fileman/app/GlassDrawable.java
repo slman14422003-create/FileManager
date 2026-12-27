@@ -4,16 +4,11 @@ import android.content.Context;
 import android.graphics.BlendMode;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
-import android.graphics.ColorMatrix;
-import android.graphics.ColorMatrixColorFilter;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.RectF;
 import android.graphics.RenderEffect;
 import android.graphics.RenderNode;
-import android.graphics.RuntimeShader;
-import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.view.View;
@@ -29,7 +24,9 @@ final class GlassDrawable extends Drawable {
     private final int color;
     private final float corner;
     private final float density;
-    private final Paint tint = new Paint();
+    private final Paint tint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint sheen = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path clip = new android.graphics.Path();
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final int[] at = new int[2], from = new int[2];
@@ -83,16 +80,18 @@ final class GlassDrawable extends Drawable {
     }
 
     private void rim(Canvas canvas, int w, int h, float r, boolean bright) {
+        float in = rim.getStrokeWidth() / 2f;
         if (!bright) {
             rim.setShader(null);
             rim.setColor(Ui.color(host.getContext(), R.color.stroke_soft));
         } else {
+            boolean dark = Glass.dark(host.getContext());
+            sheen.setShader(GlassFx.sheen(h, dark));
+            canvas.drawRoundRect(rect, r, r, sheen);
             rim.setColor(0xFFFFFFFF);
-            rim.setShader(new LinearGradient(0, 0, 0, h, new int[]{0x55FFFFFF, 0x12FFFFFF, 0x08FFFFFF, 0x2AFFFFFF},
-                    new float[]{0f, 0.35f, 0.7f, 1f}, Shader.TileMode.CLAMP));
+            rim.setShader(GlassFx.rim(w, h, r, dark));
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) rim.setBlendMode(BlendMode.PLUS);
         }
-        float in = rim.getStrokeWidth() / 2f;
         canvas.drawRoundRect(in, in, w - in, h - in, r, r, rim);
     }
 
@@ -121,7 +120,7 @@ final class GlassDrawable extends Drawable {
             n.endRecording();
         }
         canvas.save();
-        android.graphics.Path clip = new android.graphics.Path();
+        clip.reset();
         clip.addRoundRect(rect, r, r, android.graphics.Path.Direction.CW);
         canvas.clipPath(clip);
         canvas.drawRenderNode(n);
@@ -130,24 +129,7 @@ final class GlassDrawable extends Drawable {
 
     @android.annotation.TargetApi(Build.VERSION_CODES.S)
     private RenderEffect effect(int w, int h, float r, int quality) {
-        float blur = (quality == Glass.FULL ? 12f : 16f) * density;
-        ColorMatrix saturate = new ColorMatrix();
-        saturate.setSaturation(1.5f);
-        RenderEffect frost = RenderEffect.createBlurEffect(blur, blur,
-                RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(saturate)), Shader.TileMode.CLAMP);
-        if (Build.VERSION.SDK_INT < 33 || quality != Glass.FULL) return frost;
-        try {
-            RuntimeShader lens = new RuntimeShader(GlassShaders.REFRACTION);
-            lens.setFloatUniform("size", w, h);
-            lens.setFloatUniform("radius", r);
-            lens.setFloatUniform("refractionHeight", 18f * density);
-            lens.setFloatUniform("refractionAmount", -18f * density);
-            lens.setFloatUniform("depthEffect", 1f);
-            lens.setFloatUniform("chromaticAberration", 1f);
-            return RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(lens, "content"), frost);
-        } catch (Throwable t) {
-            return frost;
-        }
+        return GlassFx.glass(w, h, r, density, quality == Glass.FULL ? 10f : 16f, 20f, quality);
     }
 
     @Override

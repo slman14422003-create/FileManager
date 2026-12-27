@@ -98,7 +98,7 @@ final class ShareUi {
         s.setTextColor(Ui.color(c, R.color.text_secondary));
         s.setTextSize(13);
         s.setGravity(Gravity.CENTER);
-        s.setMaxLines(2);
+        s.setMaxLines(3);
         s.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
         sp.topMargin = Ui.dp(c, 2);

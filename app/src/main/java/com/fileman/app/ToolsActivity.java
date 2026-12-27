@@ -4,7 +4,9 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
+import android.graphics.Typeface;
 import android.os.Looper;
+import android.os.StatFs;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -152,6 +154,7 @@ public class ToolsActivity extends BaseActivity {
         titleView.setText(R.string.tl_title);
         subtitleView.setText(sub);
         subtitleView.setVisibility(sub == null || sub.isEmpty() ? View.GONE : View.VISIBLE);
+        findViewById(R.id.btnRefresh).setVisibility(screen == S_HOME ? View.GONE : View.VISIBLE);
     }
 
     private void busy(boolean on) {
@@ -175,7 +178,7 @@ public class ToolsActivity extends BaseActivity {
 
     private void showHome() {
         screen = S_HOME;
-        header(getString(R.string.tl_subtitle));
+        header("");
         busy(false);
         content.removeAllViews();
         if (!Perms.hasAllFiles(this)) {
@@ -184,29 +187,65 @@ public class ToolsActivity extends BaseActivity {
             grant.setOnClickListener(v -> Perms.requestAllFiles(this));
             content.addView(grant);
         }
+        content.addView(spaceCard());
         content.addView(Ui.sectionTitle(this, getString(R.string.home_tools)));
-        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_copy, false, getString(R.string.tl_dup),
-                getString(R.string.tl_dup_sub), false, true).tint(Ui.color(this, R.color.info)), v -> scanDup()));
-        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_scissors, false, getString(R.string.tl_junk),
-                getString(R.string.tl_junk_sub), false, true).tint(Ui.color(this, R.color.warn)), v -> scanJunk()));
-        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_chart, false, getString(R.string.tl_space),
-                getString(R.string.tl_space_sub), false, true).tint(Ui.color(this, R.color.ok)), v -> {
-            spaceStack.clear();
-            analyze(root());
-        }));
+        List<View> tools = new ArrayList<>();
+        tools.add(Ui.tile(this, R.drawable.ic_copy, R.color.info, getString(R.string.tl_dup), null, v -> scanDup()));
+        tools.add(Ui.tile(this, R.drawable.ic_scissors, R.color.warn, getString(R.string.tl_junk), null, v -> scanJunk()));
+        content.addView(Ui.grid(this, tools));
         content.addView(Ui.sectionTitle(this, getString(R.string.sm_title)));
-        content.addView(smartRow(R.drawable.ic_sort, R.string.sm_clean, R.string.sm_clean_sub, R.color.ok, SmartActivity.M_CLEAN));
-        content.addView(smartRow(R.drawable.ic_folder, R.string.sm_org, R.string.sm_org_sub, R.color.info, SmartActivity.M_ORG));
-        content.addView(smartRow(R.drawable.ic_sort, R.string.sm_auto, R.string.sm_auto_sub, R.color.accent_text, SmartActivity.M_AUTO));
-        content.addView(smartRow(R.drawable.ic_file_text, R.string.sm_name, R.string.sm_name_sub, R.color.warn, SmartActivity.M_NAME));
-        content.addView(smartRow(R.drawable.ic_search, R.string.sm_find, R.string.sm_find_sub, R.color.accent_text, SmartActivity.M_FIND));
-        content.addView(smartRow(R.drawable.ic_shield, R.string.sm_guard, R.string.sm_guard_sub, R.color.bad, SmartActivity.M_GUARD));
+        List<View> smart = new ArrayList<>();
+        smart.add(smartTile(R.drawable.ic_delete, R.string.sm_clean, R.color.ok, SmartActivity.M_CLEAN));
+        smart.add(smartTile(R.drawable.ic_folder, R.string.sm_org, R.color.info, SmartActivity.M_ORG));
+        smart.add(smartTile(R.drawable.ic_sort, R.string.sm_auto, R.color.violet, SmartActivity.M_AUTO));
+        smart.add(smartTile(R.drawable.ic_rename, R.string.sm_name, R.color.warn, SmartActivity.M_NAME));
+        smart.add(smartTile(R.drawable.ic_search, R.string.sm_find, R.color.lime, SmartActivity.M_FIND));
+        smart.add(smartTile(R.drawable.ic_shield, R.string.sm_guard, R.color.bad, SmartActivity.M_GUARD));
+        content.addView(Ui.grid(this, smart));
     }
 
-    private View smartRow(int icon, int title, int sub, int color, final String mode) {
-        return Ui.rowView(this, content, new Row(icon, false, getString(title), getString(sub), false, true)
-                .tint(Ui.color(this, color)), v -> startActivity(new Intent(this, SmartActivity.class)
-                .putExtra(SmartActivity.EXTRA, mode)));
+    private View spaceCard() {
+        long total = 0, used = 0;
+        try {
+            StatFs fs = new StatFs(root().getAbsolutePath());
+            total = fs.getTotalBytes();
+            used = total - fs.getAvailableBytes();
+        } catch (Throwable ignored) {
+        }
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_tile);
+        int p = Ui.dp(this, 16);
+        card.setPadding(p, p, p, p);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(Layout.gutter(this), Ui.dp(this, 10), Layout.gutter(this), 0);
+        card.setLayoutParams(lp);
+        TextView title = new TextView(this);
+        title.setText(R.string.tl_space);
+        title.setTextSize(18);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextColor(Ui.color(this, R.color.text_primary));
+        title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        card.addView(title);
+        TextView size = new TextView(this);
+        size.setText(Fmt.size(used) + " / " + Fmt.size(total));
+        size.setTextSize(13);
+        size.setTextColor(Ui.color(this, R.color.text_secondary));
+        size.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        size.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 10));
+        card.addView(size);
+        card.addView(Ui.bar(this, total > 0 ? used * 100.0 / total : 0, R.color.accent, 0, 0));
+        Ui.press(this, card);
+        card.setOnClickListener(v -> {
+            spaceStack.clear();
+            analyze(root());
+        });
+        return card;
+    }
+
+    private View smartTile(int icon, int title, int color, final String mode) {
+        return Ui.tile(this, icon, color, getString(title), null,
+                v -> startActivity(new Intent(this, SmartActivity.class).putExtra(SmartActivity.EXTRA, mode)));
     }
 
     private void scanning(String sub) {

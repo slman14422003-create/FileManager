@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Home screen: one grid of big tiles (volumes with a usage ring, downloads, storage analysis, the categories,
- * new files, favorites, archives and largest files). Search and settings live in the bottom bar.
+ * new files, favorites, archives and largest files). Search lives in the bottom bar.
  */
 public class HomeActivity extends BaseActivity {
     private static final long SCAN_MAX_AGE_MS = 60_000;
@@ -79,11 +79,8 @@ public class HomeActivity extends BaseActivity {
         });
         findViewById(R.id.btnSettings).setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
-        // search and settings moved to the bottom bar (easier to reach with a thumb)
         findViewById(R.id.btnSearch).setVisibility(View.GONE);
-        findViewById(R.id.btnSettings).setVisibility(View.GONE);
         findViewById(R.id.btnMore).setOnClickListener(v -> GlassMenu.with(this)
-                .row(R.drawable.ic_ai, getString(R.string.tl_title), () -> startActivity(new Intent(this, ToolsActivity.class)))
                 .row(R.drawable.ic_package, getString(R.string.home_installer), () -> startActivity(new Intent(this, InstallerActivity.class)))
                 .row(R.drawable.ic_lock_fill, getString(R.string.v_title), () -> startActivity(new Intent(this, VaultActivity.class)))
                 .row(R.drawable.ic_refresh, getString(R.string.refresh), () -> {

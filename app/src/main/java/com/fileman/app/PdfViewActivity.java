@@ -217,6 +217,7 @@ public class PdfViewActivity extends BaseActivity {
         rows.add(new ActionSheet.Item(R.drawable.ic_file_text, getString(R.string.px_title), this::openExport));
         rows.add(new ActionSheet.Item(R.drawable.ic_open, getString(R.string.fm_open_with), () -> Opener.external(this, file, true)));
         rows.add(new ActionSheet.Item(R.drawable.ic_share, getString(R.string.share), () -> Opener.share(this, file)));
+        rows.add(new ActionSheet.Item(R.drawable.ic_ai, getString(R.string.ai_title), () -> AiSheet.show(this)));
         ActionSheet.show(this, file.getName(),
                 "PDF · " + (pageCount > 0 ? pageCount + " · " : "") + Fmt.size(file.length()),
                 R.drawable.ic_file_text, tiles, rows);
@@ -359,7 +360,11 @@ public class PdfViewActivity extends BaseActivity {
                 if (barsShown) scheduleIdleHide();
             }
         });
-        holder.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+        final GlassSource pages = new GlassSource(this);
+        pages.setBackgroundColor(Ui.color(this, R.color.bg));
+        pages.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        holder.addView(pages, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         view.setSource(source, pageCount, defaultRatio);
 
@@ -394,6 +399,13 @@ public class PdfViewActivity extends BaseActivity {
                 new int[]{R.drawable.ic_zoom, R.drawable.ic_list_play, R.drawable.ic_night},
                 new int[]{R.string.v_zoom, R.string.rd_page_jump, R.string.rd_night},
                 new View.OnClickListener[]{v -> cycleZoom(), v -> askPage(), v -> toggleNight()});
+
+        int glass = Ui.color(this, R.color.surface);
+        for (int id : new int[]{R.id.btnBack, R.id.btnA2, R.id.pdfCapsule}) {
+            GlassDrawable.on(findViewById(id), pages, glass, Ui.dp(this, 23));
+        }
+        GlassDrawable.on(bottomBar, pages, glass, Ui.dp(this, 30));
+        GlassDrawable.on(pill, pages, glass, Ui.dp(this, 22));
 
         int saved = (int) Store.resume(this, file.getAbsolutePath());
         if (saved > 0 && saved < pageCount) {

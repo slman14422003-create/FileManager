@@ -46,11 +46,11 @@ final class GlassMenu {
         panel.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable solid = new GradientDrawable();
         solid.setColor(Ui.color(a, R.color.surface));
-        solid.setCornerRadius(Ui.dp(a, 18));
+        solid.setCornerRadius(Ui.dp(a, 24));
         panel.setBackground(solid);
         panel.setPadding(0, Ui.dp(a, 6), 0, Ui.dp(a, 6));
         panel.setElevation(Ui.dpf(a, 12));
-        final PopupWindow pw = new PopupWindow(panel, Ui.dp(a, 236), ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        final PopupWindow pw = new PopupWindow(panel, Ui.dp(a, 248), ViewGroup.LayoutParams.WRAP_CONTENT, true);
         pw.setBackgroundDrawable(new ColorDrawable(0));
         pw.setOutsideTouchable(true);
         pw.setElevation(Ui.dpf(a, 12));
@@ -61,7 +61,7 @@ final class GlassMenu {
             int fg = Ui.color(a, bad ? R.color.bad : R.color.text_primary);
             LinearLayout row = new LinearLayout(a);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setMinimumHeight(Ui.dp(a, 46));
+            row.setMinimumHeight(Ui.dp(a, 50));
             row.setPaddingRelative(Ui.dp(a, 16), 0, Ui.dp(a, 16), 0);
             TextView t = new TextView(a);
             t.setText((CharSequence) r[1]);
@@ -95,12 +95,12 @@ final class GlassMenu {
                 panel.addView(line, lp);
             }
         }
-        panel.measure(View.MeasureSpec.makeMeasureSpec(Ui.dp(a, 236), View.MeasureSpec.EXACTLY),
+        panel.measure(View.MeasureSpec.makeMeasureSpec(Ui.dp(a, 248), View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         int[] at = new int[2];
         anchor.getLocationOnScreen(at);
         int screenW = a.getResources().getDisplayMetrics().widthPixels;
-        int w = Ui.dp(a, 236);
+        int w = Ui.dp(a, 248);
         boolean rtl = anchor.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         int x = rtl ? at[0] : at[0] + anchor.getWidth() - w;
         x = Math.max(Ui.dp(a, 8), Math.min(screenW - w - Ui.dp(a, 8), x));
@@ -108,7 +108,7 @@ final class GlassMenu {
         int screenH = a.getResources().getDisplayMetrics().heightPixels;
         boolean up = y + panel.getMeasuredHeight() > screenH - Ui.dp(a, 24);
         if (up) y = at[1] - panel.getMeasuredHeight() - Ui.dp(a, 6);
-        Frost.apply(panel, Ui.dp(a, 18), null, false, null);
+        Frost.apply(panel, Ui.dp(a, 24), null, false, null);
         pw.showAtLocation(a.getWindow().getDecorView(), Gravity.TOP | Gravity.LEFT, x, y);
         panel.setPivotX(rtl ? 0f : w);
         panel.setPivotY(up ? panel.getMeasuredHeight() : 0f);

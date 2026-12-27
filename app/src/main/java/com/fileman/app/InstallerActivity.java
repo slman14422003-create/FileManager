@@ -55,7 +55,7 @@ import java.util.zip.ZipOutputStream;
  * or without one to find packages on the device and manage installed apps (open, info, extract, uninstall).
  */
 public class InstallerActivity extends BaseActivity {
-    private static final int S_HOME = 0, S_FOUND = 1, S_APPS = 2, S_HISTORY = 3;
+    private static final int S_HOME = 0, S_FOUND = 1, S_APPS = 2, S_HISTORY = 3, S_SETTINGS = 4;
     private static final int MAX_FOUND = 200, MAX_APPS = 400, MAX_SHOWN_APPS = 300;
 
     private static final class App {
@@ -141,6 +141,8 @@ public class InstallerActivity extends BaseActivity {
         super.onResume();
         if (screen == S_HOME) {
             showHome();   // the install permission may have just been granted
+        } else if (screen == S_SETTINGS) {
+            showSettings();
         } else if (dirty) {
             dirty = false;
             if (screen == S_APPS) loadApps();
@@ -182,6 +184,9 @@ public class InstallerActivity extends BaseActivity {
             case S_HISTORY:
                 showHistory();
                 break;
+            case S_SETTINGS:
+                showSettings();
+                break;
             default:
                 showHome();
                 break;
@@ -194,6 +199,7 @@ public class InstallerActivity extends BaseActivity {
         titleView.setText(R.string.pk_title);
         subtitleView.setText(sub);
         subtitleView.setVisibility(sub == null || sub.length() == 0 ? View.GONE : View.VISIBLE);
+        findViewById(R.id.btnRefresh).setVisibility(screen == S_FOUND || screen == S_APPS ? View.VISIBLE : View.GONE);
     }
 
     private void busy(boolean on) {
@@ -243,13 +249,36 @@ public class InstallerActivity extends BaseActivity {
 
     private void showHome() {
         screen = S_HOME;
-        header(getString(R.string.pk_subtitle));
+        header(null);
         busy(false);
         clear();
-        content.addView(Ui.noteCard(this, getString(R.string.pk_beta_note), R.color.info));
-        content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_wifi, true, getString(R.string.sh_title),
-                getString(R.string.sh_sub), false, true), v -> startActivity(new Intent(this, ShareActivity.class))));
+        List<View> tiles = new ArrayList<>();
+        tiles.add(Ui.tile(this, R.drawable.ic_search, R.color.info, getString(R.string.pk_found), null, v -> scanFound()));
+        tiles.add(Ui.tile(this, R.drawable.ic_package, R.color.lime, getString(R.string.pk_apps), null, v -> loadApps()));
+        tiles.add(Ui.tile(this, R.drawable.ic_clock, R.color.violet, getString(R.string.pk_h_history), null, v -> showHistory()));
+        tiles.add(Ui.tile(this, R.drawable.ic_settings, R.color.warn, getString(R.string.settings), null, v -> showSettings()));
+        View grid = Ui.grid(this, tiles);
+        grid.setPadding(grid.getPaddingLeft(), Ui.dp(this, 8), grid.getPaddingRight(), Ui.dp(this, 8));
+        content.addView(grid);
 
+        if (!Perms.canInstall(this)) {
+            Row r = new Row(R.drawable.ic_package, true, getString(R.string.perm_install_title), null, false, true);
+            r.badge(getString(R.string.perm_denied), Ui.color(this, R.color.bad));
+            content.addView(Ui.rowView(this, content, r, v -> Perms.requestInstall(this)));
+        }
+        if (!Perms.hasAllFiles(this)) {
+            Row r = new Row(R.drawable.ic_folder, true, getString(R.string.pk_perm_files), null, false, true);
+            r.badge(getString(R.string.perm_denied), Ui.color(this, R.color.bad));
+            content.addView(Ui.rowView(this, content, r, v -> Perms.requestAllFiles(this)));
+        }
+    }
+
+    private void showSettings() {
+        screen = S_SETTINGS;
+        header(null);
+        titleView.setText(R.string.settings);
+        busy(false);
+        clear();
         // ---- permissions the installer works with
         content.addView(Ui.sectionTitle(this, getString(R.string.perm_section_needed)));
         boolean can = Perms.canInstall(this);
@@ -351,14 +380,6 @@ public class InstallerActivity extends BaseActivity {
             addOption("owner", false, R.string.pk_opt_owner, R.string.pk_opt_owner_sub);
         }
 
-        // ---- tools
-        content.addView(Ui.sectionTitle(this, getString(R.string.pk_tools)));
-        content.addView(row(R.drawable.ic_search, getString(R.string.pk_found), getString(R.string.pk_found_sub),
-                v -> scanFound()));
-        content.addView(row(R.drawable.ic_archive, getString(R.string.pk_apps), getString(R.string.pk_apps_sub),
-                v -> loadApps()));
-        content.addView(row(R.drawable.ic_clock, getString(R.string.pk_h_history), getString(R.string.pk_h_history_sub),
-                v -> showHistory()));
     }
 
     /** Block list (package names) or trusted signers (certificate fingerprints): tap one to remove it. */
@@ -388,7 +409,7 @@ public class InstallerActivity extends BaseActivity {
             if (blocked) Store.setBlocked(this, keys.get(w), false);
             else Store.setTrusted(this, keys.get(w), false);
             toast(blocked ? R.string.sec_unblocked : R.string.sec_untrusted);
-            showHome();
+            showSettings();
         });
         dlg.show();
     }
@@ -411,7 +432,7 @@ public class InstallerActivity extends BaseActivity {
         dlg.setItems(labels, (d, w) -> {
             Store.setApproved(this, keys.get(w), false);
             toast(R.string.sec_unapproved);
-            showHome();
+            showSettings();
         });
         dlg.show();
     }

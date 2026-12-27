@@ -577,14 +577,81 @@ public final class Ui {
         return new RowBg(spec);
     }
 
+    private static boolean isRow(View v) {
+        View card = v.findViewById(R.id.card);
+        return card != null && card.getParent() == v;
+    }
+
+    static View tile(Context c, int icon, int colorRes, CharSequence title, CharSequence sub, View.OnClickListener click) {
+        LinearLayout t = new LinearLayout(c);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.setBackgroundResource(R.drawable.bg_tile);
+        int p = dp(c, 14);
+        t.setPadding(p, p, p, p);
+        t.setMinimumHeight(dp(c, 118));
+        ImageView chip = new ImageView(c);
+        chip.setImageResource(icon);
+        chip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        iconChip(c, chip, color(c, colorRes));
+        t.addView(chip, new LinearLayout.LayoutParams(dp(c, 34), dp(c, 34)));
+        TextView name = new TextView(c);
+        name.setText(title);
+        name.setTextSize(15);
+        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        name.setMaxLines(2);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        name.setTextColor(color(c, R.color.text_primary));
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2);
+        np.topMargin = dp(c, 12);
+        t.addView(name, np);
+        if (sub != null && sub.length() > 0) {
+            TextView s = new TextView(c);
+            s.setText(sub);
+            s.setTextSize(12);
+            s.setMaxLines(2);
+            s.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+            s.setTextColor(color(c, R.color.text_secondary));
+            LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
+            sp.topMargin = dp(c, 2);
+            t.addView(s, sp);
+        }
+        press(c, t);
+        t.setOnClickListener(click);
+        return t;
+    }
+
+    static View grid(Context c, List<View> tiles) {
+        int cols = Layout.isWide(c) ? Layout.columns(c, 2, 4) : 2;
+        LinearLayout grid = new LinearLayout(c);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        int edge = Math.max(0, Layout.gutter(c) - dp(c, 5));
+        grid.setPadding(edge, 0, edge, 0);
+        for (int i = 0; i < tiles.size(); i += cols) {
+            LinearLayout row = new LinearLayout(c);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setBaselineAligned(false);
+            for (int k = 0; k < cols; k++) {
+                View cell = i + k < tiles.size() ? tiles.get(i + k) : new View(c);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                        i + k < tiles.size() ? ViewGroup.LayoutParams.MATCH_PARENT : 0, 1f);
+                lp.setMargins(dp(c, 5), dp(c, 5), dp(c, 5), dp(c, 5));
+                row.addView(cell, lp);
+            }
+            grid.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        }
+        return grid;
+    }
+
     /** Groups every run of consecutive row cards inside a container. */
     public static void group(Context c, ViewGroup g) {
         int n = g.getChildCount();
         for (int i = 0; i < n; i++) {
             View v = g.getChildAt(i);
-            if (v.findViewById(R.id.card) == null) continue;
-            boolean first = i == 0 || g.getChildAt(i - 1).findViewById(R.id.card) == null;
-            boolean last = i == n - 1 || g.getChildAt(i + 1).findViewById(R.id.card) == null;
+            if (!isRow(v)) continue;
+            boolean first = i == 0 || !isRow(g.getChildAt(i - 1));
+            boolean last = i == n - 1 || !isRow(g.getChildAt(i + 1));
             shapeRow(c, v, first, last);
         }
     }

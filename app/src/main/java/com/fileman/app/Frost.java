@@ -6,13 +6,13 @@ import android.content.ContextWrapper;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.Shader;
+import android.graphics.RenderNode;
+import android.os.Build;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.ViewGroup;
@@ -154,7 +154,10 @@ final class Frost {
         private final Paint picture = new Paint(Paint.FILTER_BITMAP_FLAG);
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint sheen = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final int[] at = new int[2], base = new int[2];
+        private Object node;
+        private int nodeKey;
         private int lastY = Integer.MIN_VALUE;
 
         Pane(View panel, View decor, Bitmap shot, int tint, float corner) {
@@ -194,15 +197,46 @@ final class Frost {
             float left = (at[0] - base[0] + b.left) * SCALE, top = (at[1] - base[1] + b.top) * SCALE;
             Rect from = new Rect(Math.round(left), Math.round(top), Math.round(left + b.width() * SCALE),
                     Math.round(top + b.height() * SCALE));
-            c.drawBitmap(shot, from, box, picture);
+            if (Build.VERSION.SDK_INT >= 31 && c.isHardwareAccelerated()) lens(c, b, from, r);
+            else c.drawBitmap(shot, from, box, picture);
             c.drawRect(box, fill);
+            boolean dark = Glass.dark(panel.getContext());
+            c.save();
+            c.translate(box.left, box.top);
+            sheen.setShader(GlassFx.sheen(box.height(), dark));
+            c.drawRect(0, 0, box.width(), box.height(), sheen);
             c.restore();
-            rim.setShader(new LinearGradient(0, box.top, 0, box.bottom,
-                    new int[]{0x66FFFFFF, 0x14FFFFFF, 0x0AFFFFFF, 0x26FFFFFF},
-                    new float[]{0f, 0.3f, 0.75f, 1f}, Shader.TileMode.CLAMP));
+            c.restore();
+            rim.setShader(GlassFx.rim(box.width(), box.height(), r, Glass.dark(panel.getContext())));
+            if (Build.VERSION.SDK_INT >= 29) rim.setBlendMode(android.graphics.BlendMode.PLUS);
             float in = rim.getStrokeWidth() / 2f;
-            box.inset(in, in);
-            c.drawRoundRect(box, r, r, rim);
+            c.save();
+            c.translate(box.left, box.top);
+            c.drawRoundRect(in, in, box.width() - in, box.height() - in, r, r, rim);
+            c.restore();
+        }
+
+        @android.annotation.TargetApi(31)
+        private void lens(Canvas c, Rect b, Rect from, float r) {
+            if (node == null) node = new RenderNode("frost");
+            RenderNode n = (RenderNode) node;
+            int w = b.width(), h = b.height();
+            n.setPosition(b.left, b.top, b.right, b.bottom);
+            int quality = Glass.quality(panel.getContext());
+            int key = (w * 31 + h) * 31 + quality;
+            if (key != nodeKey) {
+                nodeKey = key;
+                n.setRenderEffect(GlassFx.glass(w, h, r, panel.getResources().getDisplayMetrics().density,
+                        5f, 26f, quality));
+            }
+            Canvas rec = n.beginRecording();
+            try {
+                rec.drawColor(Ui.color(panel.getContext(), R.color.bg));
+                rec.drawBitmap(shot, from, new Rect(0, 0, w, h), picture);
+            } finally {
+                n.endRecording();
+            }
+            c.drawRenderNode(n);
         }
 
         @Override

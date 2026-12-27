@@ -28,6 +28,11 @@ final class AiSheet {
         syncVault(a);
         View b = a.findViewById(R.id.btnAi);
         if (b == null) return;
+        if (a instanceof FileManagerActivity || a instanceof PdfViewActivity || !(a instanceof BaseActivity)
+                || ((BaseActivity) a).aiFile() == null) {
+            b.setVisibility(View.GONE);
+            return;
+        }
         b.setVisibility(View.VISIBLE);
         b.setOnClickListener(v -> show(a));
     }
@@ -37,7 +42,7 @@ final class AiSheet {
         if (a instanceof VaultActivity) return;
         View vault = a.findViewById(R.id.btnVault);
         if (vault == null) return;
-        if (Store.vaultBtn(a)) {
+        if (a instanceof HomeActivity && Store.vaultBtn(a)) {
             vault.setVisibility(View.VISIBLE);
             vault.setOnClickListener(v -> a.startActivity(new Intent(a, VaultActivity.class)));
         } else {

@@ -13,9 +13,10 @@ public final class Appearance {
     }
 
     public static final String LIGHT = "light", SAND = "sand", DARK = "dark", ELEVATED = "elevated",
-            AMOLED = "amoled", MIDNIGHT = "midnight", GRAY = "gray", AUTO = "auto";
+            AMOLED = "amoled", MIDNIGHT = "midnight", FOREST = "forest", MOCHA = "mocha", PLUM = "plum",
+            GRAY = "gray", AUTO = "auto";
 
-    public static final String[] MODES = {LIGHT, SAND, DARK, ELEVATED, AMOLED, MIDNIGHT, GRAY, AUTO};
+    public static final String[] MODES = {LIGHT, SAND, DARK, ELEVATED, AMOLED, MIDNIGHT, FOREST, MOCHA, PLUM, GRAY, AUTO};
 
     public static final String DEFAULT_PALETTE = "mono";
 
@@ -45,6 +46,12 @@ public final class Appearance {
             new Palette("aurora", R.string.pal_aurora, R.style.Palette_Aurora),
             new Palette("fuchsia", R.string.pal_fuchsia, R.style.Palette_Fuchsia),
             new Palette("graphite", R.string.pal_graphite, R.style.Palette_Graphite),
+            new Palette("mint", R.string.pal_mint, R.style.Palette_Mint),
+            new Palette("sky", R.string.pal_sky, R.style.Palette_Sky),
+            new Palette("coral", R.string.pal_coral, R.style.Palette_Coral),
+            new Palette("lavender", R.string.pal_lavender, R.style.Palette_Lavender),
+            new Palette("lime", R.string.pal_lime, R.style.Palette_Lime),
+            new Palette("cherry", R.string.pal_cherry, R.style.Palette_Cherry),
     };
 
     public static int paletteIndex(String id) {
@@ -66,6 +73,9 @@ public final class Appearance {
         if (ELEVATED.equals(mode)) return R.style.ElevatedMode;
         if (AMOLED.equals(mode)) return R.style.AmoledMode;
         if (MIDNIGHT.equals(mode)) return R.style.MidnightMode;
+        if (FOREST.equals(mode)) return R.style.ForestMode;
+        if (MOCHA.equals(mode)) return R.style.MochaMode;
+        if (PLUM.equals(mode)) return R.style.PlumMode;
         if (SAND.equals(mode)) return R.style.SandMode;
         return 0;
     }
@@ -91,6 +101,9 @@ public final class Appearance {
         if (ELEVATED.equals(mode)) return R.string.theme_elevated;
         if (AMOLED.equals(mode)) return R.string.theme_amoled;
         if (MIDNIGHT.equals(mode)) return R.string.theme_midnight;
+        if (FOREST.equals(mode)) return R.string.theme_forest;
+        if (MOCHA.equals(mode)) return R.string.theme_mocha;
+        if (PLUM.equals(mode)) return R.string.theme_plum;
         if (GRAY.equals(mode)) return R.string.theme_gray;
         if (AUTO.equals(mode)) return R.string.theme_auto;
         return R.string.theme_light;
@@ -98,7 +111,7 @@ public final class Appearance {
 
     public static boolean nightFor(String mode) {
         if (DARK.equals(mode) || ELEVATED.equals(mode) || AMOLED.equals(mode) || MIDNIGHT.equals(mode)
-                || GRAY.equals(mode)) return true;
+                || FOREST.equals(mode) || MOCHA.equals(mode) || PLUM.equals(mode) || GRAY.equals(mode)) return true;
         if (AUTO.equals(mode)) {
             return (Resources.getSystem().getConfiguration().uiMode
                     & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;

@@ -15,9 +15,9 @@ import android.widget.TextView;
 
 import eightbitlab.com.blurview.BlurView;
 
-/** Floating capsule tab bar: Home, Files, Search, Settings. Added to the screen's root column. */
+/** Floating capsule tab bar: Home, Files and Search. Added to the screen's root column. */
 final class NavBar {
-    static final int HOME = 0, FILES = 1, SEARCH = 2, SETTINGS = 3;
+    static final int HOME = 0, FILES = 1, SEARCH = 2;
 
     private NavBar() {
     }
@@ -26,14 +26,14 @@ final class NavBar {
 
     /** The four tab views of one bar, so a tab can be switched without opening another screen. */
     private static final class Tabs {
-        final LinearLayout[] items = new LinearLayout[4];
-        final ImageView[] icons = new ImageView[4];
-        final TextView[] labels = new TextView[4];
-        final int[] pillA = new int[4];
-        final int[] tint = new int[4];
-        final int[] line = new int[4];
-        final int[] fill = new int[4];
-        final android.animation.ValueAnimator[] anims = new android.animation.ValueAnimator[4];
+        final LinearLayout[] items = new LinearLayout[3];
+        final ImageView[] icons = new ImageView[3];
+        final TextView[] labels = new TextView[3];
+        final int[] pillA = new int[3];
+        final int[] tint = new int[3];
+        final int[] line = new int[3];
+        final int[] fill = new int[3];
+        final android.animation.ValueAnimator[] anims = new android.animation.ValueAnimator[3];
         LensRow lens;
         int cur;
 
@@ -48,12 +48,12 @@ final class NavBar {
         /** Moves the selected pill: its alpha and the icon tint ease over FAST instead of snapping. */
         void apply(Activity a, int idx) {
             cur = idx;
-            if (lens != null) lens.select(idx == SEARCH || idx < 0 || idx > 3 ? null : items[idx]);
+            if (lens != null) lens.select(idx == SEARCH || idx < 0 || idx > 2 ? null : items[idx]);
             final int on = Ui.color(a, R.color.accent);
             final int off = Ui.color(a, R.color.text_secondary);
             final boolean animate = Fx.motion(a);
             final long d = Fx.dur(a, Motion.FAST);
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 3; i++) {
                 final int k = i;
                 boolean sel = i == idx;
                 items[i].setSelected(sel);
@@ -197,8 +197,8 @@ final class NavBar {
         row.setPadding(Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4));
         bar.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
-        int[] iconRes = {R.drawable.ic_home, R.drawable.ic_folder, R.drawable.ic_search, R.drawable.ic_settings};
-        int[] labelRes = {R.string.nav_home, R.string.nav_files, R.string.nav_search, R.string.nav_settings};
+        int[] iconRes = {R.drawable.ic_home, R.drawable.ic_folder, R.drawable.ic_search};
+        int[] labelRes = {R.string.nav_home, R.string.nav_files, R.string.nav_search};
         final Tabs tabs = new Tabs();
         tabs.cur = selected;
         tabs.lens = row;
@@ -208,7 +208,7 @@ final class NavBar {
         tabs.fill[FILES] = R.drawable.ic_folder_fill;
         int on = Ui.color(a, R.color.accent);
         int off = Ui.color(a, R.color.text_secondary);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 3; i++) {
             final int idx = i;
             boolean sel = i == selected;
             int tint = sel ? on : off;
@@ -285,7 +285,7 @@ final class NavBar {
         final int from = lastTab;
         lastTab = selected;
         row.post(() -> {
-            if (selected == SEARCH || selected < 0 || selected > 3) return;
+            if (selected == SEARCH || selected < 0 || selected > 2) return;
             if (from >= 0 && from != selected && from != SEARCH) row.place(tabs.items[from]);
             row.select(tabs.items[selected]);
         });
@@ -316,12 +316,9 @@ final class NavBar {
             case FILES:
                 i = new Intent(a, FileManagerActivity.class);
                 break;
-            case SEARCH:
+            default:
                 i = new Intent(a, FileManagerActivity.class);
                 i.putExtra("search", true);
-                break;
-            default:
-                i = new Intent(a, SettingsActivity.class);
                 break;
         }
         launch(a, i, idx > selected);
@@ -339,7 +336,7 @@ final class NavBar {
         }
     }
 
-    /** Back from Files (root) or Settings: Home is below every other tab, so it slides in from the start side. */
+    /** Back from Files (root): Home is below every other tab, so it slides in from the start side. */
     static void home(Activity a) {
         launch(a, new Intent(a, HomeActivity.class), false);
     }

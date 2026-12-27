@@ -6,8 +6,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.graphics.drawable.GradientDrawable;
-import android.view.Menu;
-import android.view.SubMenu;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -16,10 +14,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.PopupMenu;
 
 import java.io.File;
-import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -188,42 +184,32 @@ public class UpdateActivity extends BaseActivity {
     }
 
     private void showMenu(View anchor) {
-        PopupMenu pm = new PopupMenu(this, anchor);
-        Menu m = pm.getMenu();
         String repo = Store.updateRepo(this);
-        m.add(0, 1, 0, getString(R.string.upd_source) + ": " + (repo.isEmpty() ? getString(R.string.upd_no_source_short) : repo));
-        m.add(0, 2, 1, R.string.upd_auto).setCheckable(true).setChecked(Store.autoUpdate(this));
-        m.add(0, 3, 2, R.string.upd_pre).setCheckable(true).setChecked(Store.updatePre(this));
-        if (info != null && !info.htmlUrl.isEmpty()) m.add(0, 4, 3, R.string.upd_view_release);
-        if (info != null && info.newer) m.add(0, 5, 4, getString(R.string.upd_skip_version) + " (" + info.tag + ")");
-        if (info != null && !info.newer) m.add(0, 6, 5, R.string.upd_reinstall);
-        SubMenu eco = m.addSubMenu(0, 7, 6, R.string.eco_title);
-        final List<Semo.Sibling> sibs = Semo.siblings(this);
-        for (int i = 0; i < sibs.size(); i++) {
-            Semo.Sibling sib = sibs.get(i);
-            eco.add(1, 100 + i, i, sib.label + "  " + sib.version + " (" + sib.code + ")");
+        GlassMenu m = GlassMenu.with(this)
+                .row(R.drawable.ic_link, getString(R.string.upd_source) + ": "
+                        + (repo.isEmpty() ? getString(R.string.upd_no_source_short) : repo), this::editSource)
+                .row(Store.autoUpdate(this) ? R.drawable.ic_check : 0, getString(R.string.upd_auto),
+                        () -> Store.setAutoUpdate(this, !Store.autoUpdate(this)))
+                .row(Store.updatePre(this) ? R.drawable.ic_check : 0, getString(R.string.upd_pre), () -> {
+                    Store.setUpdatePre(this, !Store.updatePre(this));
+                    check();
+                });
+        if (info != null && !info.htmlUrl.isEmpty()) {
+            m.row(R.drawable.ic_open, getString(R.string.upd_view_release), () -> openUrl(info.htmlUrl));
         }
-        if (sibs.isEmpty()) eco.add(1, 99, 0, R.string.eco_none).setEnabled(false);
-        eco.add(2, 98, 1000, R.string.eco_link).setCheckable(true)
-                .setChecked(Store.intPref(this, "semo_link", 1) == 1);
-        pm.setOnMenuItemClickListener(it -> {
-            int id = it.getItemId();
-            if (id == 1) editSource();
-            else if (id == 2) Store.setAutoUpdate(this, !Store.autoUpdate(this));
-            else if (id == 3) {
-                Store.setUpdatePre(this, !Store.updatePre(this));
-                check();
-            } else if (id == 4 && info != null) openUrl(info.htmlUrl);
-            else if (id == 5 && info != null) {
+        if (info != null && info.newer) {
+            m.row(R.drawable.ic_cancel, getString(R.string.upd_skip_version) + " (" + info.tag + ")", () -> {
                 Store.setSkippedVersion(this, info.tag);
                 Flash.auto(this, R.string.upd_skipped, getString(R.string.upd_skipped, info.tag));
-            } else if (id == 6) download();
-            else if (id == 98) Store.setIntPref(this, "semo_link", Store.intPref(this, "semo_link", 1) == 1 ? 0 : 1);
-            else if (id >= 100 && id - 100 < sibs.size()) Semo.open(this, sibs.get(id - 100).pkg);
-            else return false;
-            return true;
-        });
-        pm.show();
+            });
+        }
+        if (info != null && !info.newer) m.row(R.drawable.ic_download, getString(R.string.upd_reinstall), this::download);
+        for (final Semo.Sibling sib : Semo.siblings(this)) {
+            m.row(R.drawable.ic_package, sib.label + "  " + sib.version + " (" + sib.code + ")", () -> Semo.open(this, sib.pkg));
+        }
+        m.row(Store.intPref(this, "semo_link", 1) == 1 ? R.drawable.ic_check : 0, getString(R.string.eco_link),
+                () -> Store.setIntPref(this, "semo_link", Store.intPref(this, "semo_link", 1) == 1 ? 0 : 1));
+        m.show(anchor);
     }
 
     private void openUrl(String url) {
