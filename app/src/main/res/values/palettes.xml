@@ -188,4 +188,97 @@
         <item name="cTextHint">@color/sand_text_hint</item>
         <item name="cNeutralSoft">@color/sand_neutral_soft</item>
     </style>
+    <style name="Palette.Mint" parent="Palette">
+        <item name="cAccent">#FF0D9F80</item>
+        <item name="cAccentText">#FF0B7A63</item>
+        <item name="cAccentSoft">#1F0D9F80</item>
+        <item name="cOnAccent">#FFFFFFFF</item>
+        <item name="cBrandStart">#FF34D3B0</item>
+        <item name="cBrandMid">#FF0D9F80</item>
+        <item name="cBrandEnd">#FF0B6B58</item>
+    </style>
+    <style name="Palette.Sky" parent="Palette">
+        <item name="cAccent">#FF0284C7</item>
+        <item name="cAccentText">#FF0369A1</item>
+        <item name="cAccentSoft">#1F0284C7</item>
+        <item name="cOnAccent">#FFFFFFFF</item>
+        <item name="cBrandStart">#FF38BDF8</item>
+        <item name="cBrandMid">#FF0284C7</item>
+        <item name="cBrandEnd">#FF075985</item>
+    </style>
+    <style name="Palette.Coral" parent="Palette">
+        <item name="cAccent">#FFE5484D</item>
+        <item name="cAccentText">#FFC62A2F</item>
+        <item name="cAccentSoft">#1FE5484D</item>
+        <item name="cOnAccent">#FFFFFFFF</item>
+        <item name="cBrandStart">#FFFF8A80</item>
+        <item name="cBrandMid">#FFE5484D</item>
+        <item name="cBrandEnd">#FFC02B45</item>
+    </style>
+    <style name="Palette.Lavender" parent="Palette">
+        <item name="cAccent">#FF8B5CF6</item>
+        <item name="cAccentText">#FF6D28D9</item>
+        <item name="cAccentSoft">#1F8B5CF6</item>
+        <item name="cOnAccent">#FFFFFFFF</item>
+        <item name="cBrandStart">#FFC4B5FD</item>
+        <item name="cBrandMid">#FF8B5CF6</item>
+        <item name="cBrandEnd">#FF6366F1</item>
+    </style>
+    <style name="Palette.Lime" parent="Palette">
+        <item name="cAccent">#FF4D7C0F</item>
+        <item name="cAccentText">#FF3F6212</item>
+        <item name="cAccentSoft">#1F4D7C0F</item>
+        <item name="cOnAccent">#FFFFFFFF</item>
+        <item name="cBrandStart">#FFA3E635</item>
+        <item name="cBrandMid">#FF65A30D</item>
+        <item name="cBrandEnd">#FF3F6212</item>
+    </style>
+    <style name="Palette.Cherry" parent="Palette">
+        <item name="cAccent">#FFBE185D</item>
+        <item name="cAccentText">#FF9D174D</item>
+        <item name="cAccentSoft">#1FBE185D</item>
+        <item name="cOnAccent">#FFFFFFFF</item>
+        <item name="cBrandStart">#FFF472B6</item>
+        <item name="cBrandMid">#FFDB2777</item>
+        <item name="cBrandEnd">#FF831843</item>
+    </style>
+    <style name="ForestMode">
+        <item name="cBg">@color/forest_bg</item>
+        <item name="cGroupBg">@color/forest_group</item>
+        <item name="cSurface">@color/forest_surface</item>
+        <item name="cSurfaceHigh">@color/forest_surface_high</item>
+        <item name="cField">@color/forest_field</item>
+        <item name="cStroke">@color/forest_stroke</item>
+        <item name="cStrokeSoft">@color/forest_stroke_soft</item>
+        <item name="cTextPrimary">@color/forest_text_primary</item>
+        <item name="cTextSecondary">@color/forest_text_secondary</item>
+        <item name="cTextHint">@color/forest_text_hint</item>
+        <item name="cNeutralSoft">@color/forest_neutral_soft</item>
+    </style>
+    <style name="MochaMode">
+        <item name="cBg">@color/mocha_bg</item>
+        <item name="cGroupBg">@color/mocha_group</item>
+        <item name="cSurface">@color/mocha_surface</item>
+        <item name="cSurfaceHigh">@color/mocha_surface_high</item>
+        <item name="cField">@color/mocha_field</item>
+        <item name="cStroke">@color/mocha_stroke</item>
+        <item name="cStrokeSoft">@color/mocha_stroke_soft</item>
+        <item name="cTextPrimary">@color/mocha_text_primary</item>
+        <item name="cTextSecondary">@color/mocha_text_secondary</item>
+        <item name="cTextHint">@color/mocha_text_hint</item>
+        <item name="cNeutralSoft">@color/mocha_neutral_soft</item>
+    </style>
+    <style name="PlumMode">
+        <item name="cBg">@color/plum_bg</item>
+        <item name="cGroupBg">@color/plum_group</item>
+        <item name="cSurface">@color/plum_surface</item>
+        <item name="cSurfaceHigh">@color/plum_surface_high</item>
+        <item name="cField">@color/plum_field</item>
+        <item name="cStroke">@color/plum_stroke</item>
+        <item name="cStrokeSoft">@color/plum_stroke_soft</item>
+        <item name="cTextPrimary">@color/plum_text_primary</item>
+        <item name="cTextSecondary">@color/plum_text_secondary</item>
+        <item name="cTextHint">@color/plum_text_hint</item>
+        <item name="cNeutralSoft">@color/plum_neutral_soft</item>
+    </style>
 </resources>

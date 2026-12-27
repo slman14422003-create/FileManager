@@ -46,12 +46,8 @@
             android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="?attr/cTextPrimary"
-            android:textSize="34sp"
-            android:textStyle="bold"
-            app:autoSizeMaxTextSize="34sp"
-            app:autoSizeMinTextSize="18sp"
-            app:autoSizeStepGranularity="1sp"
-            app:autoSizeTextType="uniform" />
+            android:textSize="22sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/subtitle"
@@ -59,7 +55,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:gravity="start"
-            android:maxLines="2"
+            android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="?attr/cTextSecondary"
             android:textSize="13sp" />

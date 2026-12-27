@@ -1038,4 +1038,13 @@
     <string name="edit_err_encoding">لا يمكن تحرير هذا الملف بسبب ترميزه، فُتح للقراءة فقط</string>
     <string name="set_vault_btn">إظهار زر الخزنة</string>
     <string name="set_vault_btn_sub">زر الخزنة في الترويسة وخيار القفل في الخزنة ضمن قائمة الملفات</string>
+    <string name="pal_mint">نعناعي</string>
+    <string name="pal_sky">سماوي</string>
+    <string name="pal_coral">مرجاني</string>
+    <string name="pal_lavender">خزامي</string>
+    <string name="pal_lime">ليموني</string>
+    <string name="pal_cherry">كرزي</string>
+    <string name="theme_forest">غابة</string>
+    <string name="theme_mocha">موكا</string>
+    <string name="theme_plum">برقوقي</string>
 </resources>

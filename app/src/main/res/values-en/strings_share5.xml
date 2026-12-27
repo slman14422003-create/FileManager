@@ -8,8 +8,8 @@
     <string name="sm_files">Files</string>
     <string name="sm_size">Size</string>
     <string name="sm_eta_label">Estimated time</string>
-    <string name="sm_stats">%1$d transfers · %2$s total · your usual speed %3$s</string>
-    <string name="sm_stats_n">%1$d transfers · %2$s total</string>
+    <string name="sm_stats">Transfers: %1$d · %2$s total · your usual speed %3$s</string>
+    <string name="sm_stats_n">Transfers: %1$d · %2$s total</string>
     <string name="as_share_t">Quick sharing</string>
     <string name="as_share_m">You have been sharing a lot lately. Smart picks from your recent files are ready in Share manager.</string>
     <string name="as_share_y">Open Share</string>

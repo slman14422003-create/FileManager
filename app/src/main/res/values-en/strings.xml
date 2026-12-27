@@ -974,4 +974,13 @@
     <string name="edit_err_encoding">Cannot edit this file because of its encoding, opened read-only</string>
     <string name="set_vault_btn">Show vault button</string>
     <string name="set_vault_btn_sub">The vault button in the header and the "Lock in vault" row in the file menu</string>
+    <string name="pal_mint">Mint</string>
+    <string name="pal_sky">Sky</string>
+    <string name="pal_coral">Coral</string>
+    <string name="pal_lavender">Lavender</string>
+    <string name="pal_lime">Lime</string>
+    <string name="pal_cherry">Cherry</string>
+    <string name="theme_forest">Forest</string>
+    <string name="theme_mocha">Mocha</string>
+    <string name="theme_plum">Plum</string>
 </resources>
