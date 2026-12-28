@@ -214,6 +214,7 @@ public class PdfViewActivity extends BaseActivity {
                 .toggle(() -> rotationLocked));
         tiles.add(new ActionSheet.Item(R.drawable.ic_zoom, getString(R.string.v_zoom), this::cycleZoom));
         java.util.List<ActionSheet.Item> rows = new java.util.ArrayList<>();
+        rows.add(new ActionSheet.Item(R.drawable.ic_clock, getString(R.string.opened_title), () -> OpenedFiles.show(this, null)));
         rows.add(new ActionSheet.Item(R.drawable.ic_file_text, getString(R.string.px_title), this::openExport));
         rows.add(new ActionSheet.Item(R.drawable.ic_open, getString(R.string.fm_open_with), () -> Opener.external(this, file, true)));
         rows.add(new ActionSheet.Item(R.drawable.ic_share, getString(R.string.share), () -> Opener.share(this, file)));

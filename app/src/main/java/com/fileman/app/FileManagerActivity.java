@@ -3182,6 +3182,7 @@ public class FileManagerActivity extends BaseActivity {
                         Wipe.delete(java.util.Collections.singletonList(f), new java.util.concurrent.atomic.AtomicBoolean(), null);
                         moveMarks(f, target);
                     }
+                    Habits.learn(this, f, target);
                     File sp = f.getParentFile();
                     if (sp != null) touched.add(f.getAbsolutePath());
                     rescan(new String[]{f.getAbsolutePath(), target.getAbsolutePath()});

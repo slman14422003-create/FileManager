@@ -57,6 +57,11 @@ public class DocEditActivity extends BaseActivity {
     private OnBackPressedCallback editBackCb;
 
     @Override
+    boolean keepOpen() {
+        return dirty;
+    }
+
+    @Override
     protected void syncBack() {
         if (editBackCb != null) editBackCb.setEnabled(dirty);
     }

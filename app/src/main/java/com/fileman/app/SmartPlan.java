@@ -24,7 +24,7 @@ final class SmartPlan {
 
     static final class Move {
         final File from;
-        final File to;
+        File to;
         final String group;
         boolean checked = true;
 
@@ -106,20 +106,28 @@ final class SmartPlan {
         return dest;
     }
 
-    static List<Move> organize(File dir, BooleanSupplier stop) {
+    static List<Move> organize(Context c, File dir, BooleanSupplier stop) {
         List<Move> out = new ArrayList<>();
         File[] arr = dir.listFiles();
         if (arr == null) return out;
         long now = System.currentTimeMillis();
         Set<String> taken = new HashSet<>();
+        List<Habits.Rule> rules = Habits.active(c);
+        String storage = Environment.getExternalStorageDirectory().getAbsolutePath();
         for (File f : arr) {
             if (stop.getAsBoolean()) return out;
             String n = f.getName();
             if (!f.isFile() || n.startsWith(".") || partialName(n) || now - f.lastModified() < FRESH_MS) continue;
             if (n.indexOf('\t') >= 0 || n.indexOf('\n') >= 0) continue;
+            File learned = Habits.destination(rules, n);
             String folder = folderFor(n);
-            if (folder == null) continue;
-            File to = unique(new File(new File(dir, folder), n), taken);
+            if (learned == null && folder == null) continue;
+            File target = learned != null ? learned : new File(dir, folder);
+            if (learned != null) {
+                folder = learned.getAbsolutePath();
+                if (folder.startsWith(storage)) folder = folder.substring(storage.length());
+            }
+            File to = unique(new File(target, n), taken);
             taken.add(to.getAbsolutePath());
             out.add(new Move(f, to, folder));
         }
@@ -139,14 +147,14 @@ final class SmartPlan {
         return r;
     }
 
-    static List<Move> renames(List<File> roots, BooleanSupplier stop) {
+    static List<Move> renames(Context c, List<File> roots, boolean arabic, BooleanSupplier stop) {
         List<Move> out = new ArrayList<>();
         Set<String> taken = new HashSet<>();
-        for (File root : roots) walkRename(root, 0, out, taken, stop);
+        for (File root : roots) walkRename(c, arabic, root, 0, out, taken, stop);
         return out;
     }
 
-    private static void walkRename(File dir, int depth, List<Move> out, Set<String> taken, BooleanSupplier stop) {
+    private static void walkRename(Context c, boolean arabic, File dir, int depth, List<Move> out, Set<String> taken, BooleanSupplier stop) {
         if (stop.getAsBoolean() || depth > 2 || out.size() >= 500) return;
         File[] arr = dir.listFiles();
         if (arr == null) return;
@@ -155,7 +163,7 @@ final class SmartPlan {
             String n = f.getName();
             if (n.startsWith(".")) continue;
             if (f.isDirectory()) {
-                if (!Cats.isLink(f)) walkRename(f, depth + 1, out, taken, stop);
+                if (!Cats.isLink(f)) walkRename(c, arabic, f, depth + 1, out, taken, stop);
                 continue;
             }
             int dot = n.lastIndexOf('.');
@@ -163,7 +171,7 @@ final class SmartPlan {
             String base = n.substring(0, dot);
             if (!isGeneric(base)) continue;
             String ext = n.substring(dot);
-            String name = propose(f, ext);
+            String name = propose(c, arabic, f, ext);
             if (name == null || name.equals(n)) continue;
             File to = unique(new File(f.getParentFile(), name), taken);
             taken.add(to.getAbsolutePath());
@@ -171,10 +179,39 @@ final class SmartPlan {
         }
     }
 
-    private static String propose(File f, String dotExt) {
+    private static String contentTitle(Context c, File f, String ext) {
+        try {
+            if (ext.equals("apk")) {
+                android.content.pm.PackageManager pm = c.getPackageManager();
+                android.content.pm.PackageInfo p = pm.getPackageArchiveInfo(f.getPath(), 0);
+                if (p == null || p.applicationInfo == null) return null;
+                p.applicationInfo.sourceDir = f.getPath();
+                p.applicationInfo.publicSourceDir = f.getPath();
+                String label = SmartText.sanitize(String.valueOf(pm.getApplicationLabel(p.applicationInfo)), 40);
+                if (label == null) return null;
+                return p.versionName == null ? label : label + " " + p.versionName.replaceAll("[^\\w.\\-]", "");
+            }
+            if (ext.equals("zip")) {
+                try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(f)) {
+                    java.util.Enumeration<? extends java.util.zip.ZipEntry> en = z.entries();
+                    if (!en.hasMoreElements()) return null;
+                    String first = en.nextElement().getName();
+                    int slash = first.indexOf('/');
+                    if (slash < 1) return null;
+                    String top = first.substring(0, slash);
+                    return isGeneric(top) ? null : SmartText.sanitize(top, 60);
+                }
+            }
+            return SmartText.titleOf(f);
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static String propose(Context c, boolean arabic, File f, String dotExt) {
         String ext = Cats.extOf(f.getName());
         int type = Cats.typeOfExt(ext);
-        String title = SmartText.titleOf(f);
+        String title = contentTitle(c, f, ext);
         if (title != null) return title + dotExt;
         long when = f.lastModified();
         if (type == Cats.T_IMG && (ext.equals("jpg") || ext.equals("jpeg"))) {
@@ -187,31 +224,37 @@ final class SmartPlan {
             } catch (Throwable ignored) {
             }
         }
+        String low = f.getName().toLowerCase(Locale.ROOT);
         String prefix;
-        switch (type) {
-            case Cats.T_IMG:
-                prefix = "Photo";
-                break;
-            case Cats.T_VID:
-                prefix = "Video";
-                break;
-            case Cats.T_AUD:
-                prefix = "Audio";
-                break;
-            case Cats.T_PDF:
-            case Cats.T_DOC:
-            case Cats.T_TXT:
-                prefix = "Document";
-                break;
-            case Cats.T_ARC:
-                prefix = "Archive";
-                break;
-            case Cats.T_APK:
-                prefix = "App";
-                break;
-            default:
-                prefix = "File";
+        if (low.contains("screenshot")) {
+            prefix = arabic ? "لقطة شاشة" : "Screenshot";
+        } else {
+            switch (type) {
+                case Cats.T_IMG:
+                    prefix = arabic ? "صورة" : "Photo";
+                    break;
+                case Cats.T_VID:
+                    prefix = arabic ? "فيديو" : "Video";
+                    break;
+                case Cats.T_AUD:
+                    prefix = arabic ? "صوت" : "Audio";
+                    break;
+                case Cats.T_PDF:
+                case Cats.T_DOC:
+                case Cats.T_TXT:
+                    prefix = arabic ? "مستند" : "Document";
+                    break;
+                case Cats.T_ARC:
+                    prefix = arabic ? "أرشيف" : "Archive";
+                    break;
+                case Cats.T_APK:
+                    prefix = arabic ? "تطبيق" : "App";
+                    break;
+                default:
+                    prefix = arabic ? "ملف" : "File";
+            }
         }
+        if (low.contains("-wa") || low.contains("whatsapp")) prefix += arabic ? " واتساب" : " WhatsApp";
         return prefix + " " + new SimpleDateFormat("yyyy-MM-dd HH.mm.ss", Locale.US).format(new Date(when)) + dotExt;
     }
 

@@ -22,11 +22,13 @@ final class SaveTarget {
     }
 
     static String mode(Context c) {
-        String m = Store.strPref(c, "save_mode", ASK);
-        return PUBLIC.equals(m) || FOLDER.equals(m) ? m : ASK;
+        String m = Store.strPref(c, "save_mode", PUBLIC);
+        if (FOLDER.equals(m)) return FOLDER;
+        return ASK.equals(m) && Store.flag(c, "ask_chosen") ? ASK : PUBLIC;
     }
 
     static void setMode(Context c, String m) {
+        Store.setFlag(c, "ask_chosen", ASK.equals(m));
         Store.setStrPref(c, "save_mode", m);
     }
 

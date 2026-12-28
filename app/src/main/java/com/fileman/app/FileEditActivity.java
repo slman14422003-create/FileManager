@@ -106,6 +106,11 @@ public class FileEditActivity extends BaseActivity {
     private boolean suppress;
     private boolean applying;
     private boolean conflict;
+
+    @Override
+    boolean keepOpen() {
+        return dirty && conflict;
+    }
     private boolean errShown;
     private int editSeq;
     private long winStart;

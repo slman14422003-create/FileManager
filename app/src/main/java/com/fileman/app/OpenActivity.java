@@ -201,17 +201,21 @@ public class OpenActivity extends Activity {
             PickLog.add(this, "share saved " + u + " -> " + saved, null);
             if (saved != null) ok++;
         }
-        final boolean good = ok > 0;
-        final File show = dir != null ? dir : (SaveTarget.FOLDER.equals(SaveTarget.mode(this)) && SaveTarget.tree(this) != null
-                ? null : Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS));
+        final String message;
+        if (ok == 0) {
+            message = getString(R.string.zip_save_failed);
+        } else if (ok < uris.size()) {
+            message = getString(R.string.share_saved_part, ok, uris.size());
+        } else if (dir != null) {
+            message = getString(R.string.share_saved_to, dir.getName());
+        } else if (SaveTarget.FOLDER.equals(SaveTarget.mode(this)) && SaveTarget.tree(this) != null) {
+            message = getString(R.string.share_saved_to, SaveTarget.treeLabel(SaveTarget.tree(this)));
+        } else {
+            message = getString(R.string.zip_saved_copy);
+        }
         runOnUiThread(() -> {
-            if (gone) return;
-            Flash.auto(this, good ? R.string.zip_saved_copy : R.string.zip_save_failed);
-            if (good && show != null) {
-                openDir(show);
-            } else {
-                finish();
-            }
+            android.widget.Toast.makeText(getApplicationContext(), message, android.widget.Toast.LENGTH_SHORT).show();
+            finish();
         });
     }
 

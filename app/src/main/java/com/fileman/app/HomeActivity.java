@@ -379,6 +379,7 @@ public class HomeActivity extends BaseActivity {
         }
         for (Volumes.Vol v : Volumes.removable(this)) h = h * 31 + (v.mounted ? 7 : 3);
         h = h * 31 + Store.favorites(this).size();
+        h = h * 31 + OpenedFiles.list(this).hashCode();
         h = h * 31 + getResources().getConfiguration().toString().hashCode();
         return h;
     }
@@ -399,6 +400,16 @@ public class HomeActivity extends BaseActivity {
 
         content.addView(storageCard(internal));
 
+        final List<File> opened = OpenedFiles.list(this);
+        if (access && !opened.isEmpty()) {
+            LinearLayout last = rowGroup();
+            last.addView(Ui.rowView(this, last, new Row(R.drawable.ic_clock, false, getString(R.string.opened_title),
+                    opened.get(0).getName(), false, true).tint(Ui.color(this, R.color.violet)),
+                    v -> OpenedFiles.show(this, this::render)));
+            Ui.group(this, last);
+            content.addView(last);
+        }
+
         final List<Volumes.Vol> vols = new ArrayList<>();
         for (Volumes.Vol v : Volumes.removable(this)) if (v.mounted) vols.add(v);
         if (!vols.isEmpty()) {
@@ -416,10 +427,13 @@ public class HomeActivity extends BaseActivity {
 
         content.addView(Ui.sectionTitle(this, getString(R.string.home_tools)));
         LinearLayout tools = rowGroup();
+        tools.addView(Ui.rowView(this, tools, new Row(R.drawable.ic_ai, false, getString(R.string.sm_title),
+                null, false, true).tint(Ui.color(this, R.color.accent_text)),
+                v -> startActivity(new Intent(this, AssistantActivity.class))));
         tools.addView(Ui.rowView(this, tools, new Row(R.drawable.ic_package, false, getString(R.string.home_installer),
                 getString(R.string.pk_beta), false, true).tint(Ui.color(this, R.color.lime)),
                 v -> startActivity(new Intent(this, InstallerActivity.class))));
-        tools.addView(Ui.rowView(this, tools, new Row(R.drawable.ic_ai, false, getString(R.string.tl_title),
+        tools.addView(Ui.rowView(this, tools, new Row(R.drawable.ic_chart, false, getString(R.string.tl_title),
                 getString(R.string.tl_subtitle), false, true).tint(Ui.color(this, R.color.violet)),
                 v -> startActivity(new Intent(this, ToolsActivity.class))));
         Ui.group(this, tools);

@@ -41,6 +41,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     protected void onPostCreate(Bundle savedInstanceState) {
         super.onPostCreate(savedInstanceState);
+        if (savedInstanceState == null && !isFinishing() && viewer()) singleViewer();
         try {
             WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
             boolean light = !Appearance.isNight(this);
@@ -92,6 +93,27 @@ public abstract class BaseActivity extends AppCompatActivity {
     public void finish() {
         super.finish();
         if (Store.reduceMotion(this)) overridePendingTransition(0, 0);
+    }
+
+    private static final java.util.Map<Class<?>, java.lang.ref.WeakReference<BaseActivity>> VIEWERS = new java.util.HashMap<>();
+
+    private boolean viewer() {
+        return this instanceof PdfViewActivity || this instanceof DocViewActivity || this instanceof DocEditActivity
+                || this instanceof FileEditActivity || this instanceof ImageViewActivity || this instanceof MediaActivity
+                || this instanceof ContactsActivity || this instanceof ZipBrowseActivity;
+    }
+
+    boolean keepOpen() {
+        return false;
+    }
+
+    private void singleViewer() {
+        String path = getIntent().getStringExtra("path");
+        OpenedFiles.add(this, path);
+        if (path != null && path.contains("/zipview/")) return;
+        java.lang.ref.WeakReference<BaseActivity> ref = VIEWERS.put(getClass(), new java.lang.ref.WeakReference<>(this));
+        BaseActivity old = ref == null ? null : ref.get();
+        if (old != null && old != this && !old.isFinishing() && !old.isDestroyed() && !old.keepOpen()) old.finish();
     }
 
     private final Runnable syncRun = this::syncBack;

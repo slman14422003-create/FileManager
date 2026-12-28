@@ -24,7 +24,7 @@ import java.util.concurrent.Executors;
 
 public class SmartActivity extends BaseActivity {
     static final String EXTRA = "mode";
-    static final String M_CLEAN = "clean", M_ORG = "organize", M_NAME = "rename", M_FIND = "find", M_GUARD = "guard", M_AUTO = "auto";
+    static final String M_CLEAN = "clean", M_ORG = "organize", M_NAME = "rename", M_FIND = "find", M_GUARD = "guard", M_AUTO = "auto", M_VERSIONS = "versions";
 
     private final ExecutorService io = Bg.single("fm-bg");
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -96,6 +96,8 @@ public class SmartActivity extends BaseActivity {
 
     private int titleRes() {
         switch (mode) {
+            case M_VERSIONS:
+                return R.string.ver_title;
             case M_AUTO:
                 return R.string.sm_auto;
             case M_ORG:
@@ -113,6 +115,8 @@ public class SmartActivity extends BaseActivity {
 
     private int subRes() {
         switch (mode) {
+            case M_VERSIONS:
+                return R.string.ver_sub;
             case M_AUTO:
                 return R.string.sm_auto_sub;
             case M_ORG:
@@ -149,6 +153,9 @@ public class SmartActivity extends BaseActivity {
         }
         needPerm = false;
         switch (mode) {
+            case M_VERSIONS:
+                scanVersions();
+                break;
             case M_AUTO:
                 scanAuto();
                 break;
@@ -324,8 +331,8 @@ public class SmartActivity extends BaseActivity {
         final boolean organize = mode.equals(M_ORG);
         io.execute(() -> {
             List<SmartPlan.Move> r = organize
-                    ? SmartPlan.organize(SmartPlan.downloads(), () -> !alive(my))
-                    : SmartPlan.renames(SmartPlan.renameRoots(), () -> !alive(my));
+                    ? SmartPlan.organize(this, SmartPlan.downloads(), () -> !alive(my))
+                    : SmartPlan.renames(this, SmartPlan.renameRoots(), arabicNames(), () -> !alive(my));
             ui.post(() -> {
                 if (!alive(my)) return;
                 moves = r;
@@ -357,6 +364,7 @@ public class SmartActivity extends BaseActivity {
             content.addView(b);
         }
         if (organize) content.addView(autoToggle());
+        else content.addView(languageButton());
         if (moves.isEmpty()) {
             content.addView(Ui.body(this, getString(organize ? R.string.sm_org_none : R.string.sm_name_none), 14,
                     R.color.text_secondary));
@@ -376,14 +384,141 @@ public class SmartActivity extends BaseActivity {
         for (int i = 0; i < shown; i++) {
             final SmartPlan.Move m = moves.get(i);
             String sub = organize ? getString(R.string.sm_move_to, m.group) : "\u2192 " + m.to.getName();
-            box.addView(checkRow(m.from.getName(), sub, m.checked, m.from, on -> {
+            View row = checkRow(m.from.getName(), sub, m.checked, m.from, on -> {
                 m.checked = on;
                 updateMoveAction(organize);
-            }));
+            });
+            if (!organize) {
+                row.setOnLongClickListener(v -> {
+                    editName(m, v);
+                    return true;
+                });
+            }
+            box.addView(row);
         }
         Ui.group(this, box);
         content.addView(box);
+        if (!organize) content.addView(Ui.footer(this, getString(R.string.name_edit_hint)));
         updateMoveAction(organize);
+    }
+
+    private boolean arabicNames() {
+        String def = getResources().getConfiguration().getLocales().get(0).getLanguage().equals("en") ? "en" : "ar";
+        return "ar".equals(Store.strPref(this, "name_lang", def));
+    }
+
+    private Button languageButton() {
+        Button b = Ui.block(this, Ui.button(this, R.string.cancel, false));
+        b.setText(arabicNames() ? R.string.name_lang_ar : R.string.name_lang_en);
+        b.setOnClickListener(v -> {
+            Store.setStrPref(this, "name_lang", arabicNames() ? "en" : "ar");
+            scanMoves();
+        });
+        return b;
+    }
+
+    private void editName(final SmartPlan.Move m, final View row) {
+        LinearLayout box = Ui.box(this);
+        final EditText name = Ui.edit(this, getString(R.string.fm_name_hint), m.to.getName());
+        name.setSingleLine(true);
+        box.addView(name);
+        new Dlg(this).setTitle(R.string.fm_rename).setView(box)
+                .setPositiveButton(R.string.save, (d, w) -> {
+                    String n = name.getText().toString().trim();
+                    if (n.isEmpty() || n.startsWith(".") || n.indexOf('/') >= 0 || n.indexOf('\t') >= 0 || n.indexOf('\n') >= 0) {
+                        Flash.auto(this, R.string.fm_bad_name);
+                        return;
+                    }
+                    m.to = new File(m.from.getParentFile(), n);
+                    TextView sub = row.findViewById(R.id.sub);
+                    if (sub != null) sub.setText("\u2192 " + n);
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void scanVersions() {
+        scanning();
+        final long my = ++gen;
+        io.execute(() -> {
+            final List<Versions.Group> r = Versions.scan(this, root(), () -> !alive(my));
+            ui.post(() -> {
+                if (alive(my)) renderVersions(r);
+            });
+        });
+    }
+
+    private void renderVersions(List<Versions.Group> groups) {
+        busy(false);
+        content.removeAllViews();
+        if (groups.isEmpty()) {
+            content.addView(Ui.body(this, getString(R.string.ver_none), 14, R.color.text_secondary));
+            return;
+        }
+        final Set<File> picked = new java.util.LinkedHashSet<>();
+        final java.util.Map<File, Long> sizes = new java.util.HashMap<>();
+        action = Ui.block(this, Ui.button(this, R.string.delete, true));
+        final Runnable update = () -> {
+            long total = 0;
+            for (File f : picked) total += sizes.get(f);
+            action.setText(getString(R.string.sm_delete_sel, picked.size(), Fmt.size(total)));
+            action.setEnabled(!picked.isEmpty());
+        };
+        action.setOnClickListener(v -> deleteTrees(new ArrayList<>(picked)));
+        content.addView(action);
+        content.addView(Ui.footer(this, getString(R.string.ver_note)));
+        String storage = Environment.getExternalStorageDirectory().getAbsolutePath();
+        for (Versions.Group g : groups) {
+            content.addView(Ui.sectionTitle(this, getString(R.string.ver_keep, g.name)));
+            LinearLayout box = new LinearLayout(this);
+            box.setOrientation(LinearLayout.VERTICAL);
+            for (final Versions.Item it : g.older) {
+                sizes.put(it.file, it.size);
+                if (it.sure) picked.add(it.file);
+                String parent = it.file.getParent();
+                if (parent != null && parent.startsWith(storage)) parent = parent.substring(storage.length());
+                String sub = Fmt.size(it.size) + " \u00b7 " + Fmt.ago(it.time)
+                        + (it.version.isEmpty() ? "" : " \u00b7 " + it.version)
+                        + (it.sure ? "" : " \u00b7 " + getString(R.string.ver_check)) + " \u00b7 " + parent;
+                box.addView(checkRow(it.file.getName(), sub, it.sure, it.file, on -> {
+                    if (on) picked.add(it.file);
+                    else picked.remove(it.file);
+                    update.run();
+                }));
+            }
+            Ui.group(this, box);
+            content.addView(box);
+        }
+        update.run();
+    }
+
+    private void deleteTrees(final List<File> files) {
+        if (files.isEmpty()) return;
+        new Dlg(this)
+                .setTitle(R.string.delete)
+                .setMessage(getResources().getQuantityString(R.plurals.sm_confirm_del, files.size(), files.size()))
+                .setPositiveButton(R.string.delete, (d, w) -> {
+                    busy(true);
+                    io.execute(() -> {
+                        Wipe.delete(files, new java.util.concurrent.atomic.AtomicBoolean(), null);
+                        int ok = 0;
+                        List<String> paths = new ArrayList<>();
+                        for (File f : files) {
+                            paths.add(f.getAbsolutePath());
+                            if (!f.exists()) ok++;
+                        }
+                        SmartPlan.scan(this, paths);
+                        final int done = ok;
+                        ui.post(() -> {
+                            if (destroyed) return;
+                            busy(false);
+                            Dlg.result(this, done > 0, getString(R.string.delete), getString(R.string.sm_deleted, done, files.size()));
+                            scanVersions();
+                        });
+                    });
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void updateMoveAction(boolean organize) {

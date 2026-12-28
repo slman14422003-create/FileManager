@@ -68,6 +68,10 @@ final class ActionSheet {
         boolean danger, keepOpen, hasSwitch, switchOn;
         Runnable click;
         Toggled onToggle;
+        int action;
+        boolean actionOn;
+        CharSequence actionLabel;
+        Runnable onAction;
 
         Row(int icon, CharSequence label) {
             this.icon = icon;
@@ -96,6 +100,14 @@ final class ActionSheet {
 
         Row onClick(Runnable r) {
             this.click = r;
+            return this;
+        }
+
+        Row action(int icon, boolean on, CharSequence label, Runnable r) {
+            this.action = icon;
+            this.actionOn = on;
+            this.actionLabel = label;
+            this.onAction = r;
             return this;
         }
 
@@ -481,6 +493,21 @@ final class ActionSheet {
             tick.setImageTintList(ColorStateList.valueOf(Ui.color(c, R.color.accent_text)));
             tick.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             row.addView(tick, new LinearLayout.LayoutParams(Ui.dp(c, 22), Ui.dp(c, 22)));
+        }
+
+        if (r.action != 0) {
+            ImageView act = new ImageView(c);
+            act.setImageResource(r.action);
+            act.setImageTintList(ColorStateList.valueOf(Ui.color(c, r.actionOn ? R.color.accent_text : R.color.text_hint)));
+            act.setContentDescription(r.actionLabel);
+            int pad = Ui.dp(c, 10);
+            act.setPadding(pad, pad, pad, pad);
+            Ui.press(c, act);
+            act.setOnClickListener(v -> {
+                if (ref[0] != null) ref[0].dismiss();
+                if (r.onAction != null) r.onAction.run();
+            });
+            row.addView(act, new LinearLayout.LayoutParams(Ui.dp(c, 42), Ui.dp(c, 42)));
         }
 
         Ui.pressRow(c, row);

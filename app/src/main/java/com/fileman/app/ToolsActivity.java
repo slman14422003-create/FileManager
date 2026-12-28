@@ -195,12 +195,8 @@ public class ToolsActivity extends BaseActivity {
         content.addView(Ui.grid(this, tools));
         content.addView(Ui.sectionTitle(this, getString(R.string.sm_title)));
         List<View> smart = new ArrayList<>();
-        smart.add(smartTile(R.drawable.ic_delete, R.string.sm_clean, R.color.ok, SmartActivity.M_CLEAN));
-        smart.add(smartTile(R.drawable.ic_folder, R.string.sm_org, R.color.info, SmartActivity.M_ORG));
-        smart.add(smartTile(R.drawable.ic_sort, R.string.sm_auto, R.color.violet, SmartActivity.M_AUTO));
-        smart.add(smartTile(R.drawable.ic_rename, R.string.sm_name, R.color.warn, SmartActivity.M_NAME));
-        smart.add(smartTile(R.drawable.ic_search, R.string.sm_find, R.color.lime, SmartActivity.M_FIND));
-        smart.add(smartTile(R.drawable.ic_shield, R.string.sm_guard, R.color.bad, SmartActivity.M_GUARD));
+        smart.add(Ui.tile(this, R.drawable.ic_ai, R.color.violet, getString(R.string.sm_title), null,
+                v -> startActivity(new Intent(this, AssistantActivity.class))));
         content.addView(Ui.grid(this, smart));
     }
 
@@ -241,11 +237,6 @@ public class ToolsActivity extends BaseActivity {
             analyze(root());
         });
         return card;
-    }
-
-    private View smartTile(int icon, int title, int color, final String mode) {
-        return Ui.tile(this, icon, color, getString(title), null,
-                v -> startActivity(new Intent(this, SmartActivity.class).putExtra(SmartActivity.EXTRA, mode)));
     }
 
     private void scanning(String sub) {

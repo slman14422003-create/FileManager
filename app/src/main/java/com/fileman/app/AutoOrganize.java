@@ -66,14 +66,16 @@ final class AutoOrganize {
     /** Sorts new downloads by type in the background (at most once every ten minutes, never fresh or partial files). */
     static void sortDownloadsIfDue(Context c) {
         final Context app = c.getApplicationContext();
-        if (!autoDownloads(app) || !Perms.hasAllFiles(app)) return;
+        if ((!autoDownloads(app) && !Versions.auto(app)) || !Perms.hasAllFiles(app)) return;
         long now = System.currentTimeMillis();
         SharedPreferences p = sp(app);
         if (now - p.getLong(K_LAST, 0L) < GAP_MS) return;
         p.edit().putLong(K_LAST, now).apply();
         Thread t = new Thread(() -> {
             try {
-                List<SmartPlan.Move> moves = SmartPlan.organize(SmartPlan.downloads(), () -> false);
+                Versions.tidyDownloads(app);
+                if (!autoDownloads(app)) return;
+                List<SmartPlan.Move> moves = SmartPlan.organize(app, SmartPlan.downloads(), () -> false);
                 if (!moves.isEmpty()) SmartPlan.apply(app, moves);
             } catch (Throwable ignored) {
             }
@@ -117,7 +119,7 @@ final class AutoOrganize {
             if (depth == 0) {
                 if (SYSTEM_TOP.contains(n)) continue;
                 if (!deep && !standardTop) continue;
-            } else if (CATEGORY.contains(n) || SmartIndex.topics().contains(n)) {
+            } else if (CATEGORY.contains(n) || SmartIndex.topics().contains(n) || n.equals("Old versions") || n.equals("نسخ قديمة")) {
                 continue;
             }
             if (!standardTop && isUnit(d)) continue;
