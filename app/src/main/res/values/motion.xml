@@ -8,4 +8,6 @@
     <integer name="motion_pop">400</integer>
     <integer name="motion_tab_in">280</integer>
     <integer name="motion_tab_out">140</integer>
+    <integer name="motion_sheet_in">380</integer>
+    <integer name="motion_sheet_out">230</integer>
 </resources>
