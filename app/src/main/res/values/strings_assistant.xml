@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ver_title">النسخ القديمة</string>
+    <string name="ver_folder">نسخ قديمة</string>
+    <string name="ver_found">%1$d نسخة قديمة · %2$s</string>
+    <string name="ver_none">لا توجد نسخ قديمة.</string>
+    <string name="ver_keep">تبقى: %1$s</string>
+    <string name="ver_check">راجعها</string>
+    <string name="ver_note">الأحدث تبقى دائمًا. غير المحدد يحتاج مراجعتك، لأن المجلد قد يحوي تعديلاتك أو تعذّرت مقارنة محتواه.</string>
+    <string name="as_auto_section">تلقائيًا</string>
+    <string name="as_auto_sort">ترتيب التنزيلات</string>
+    <string name="as_auto_sort_sub">حسب النوع وحسب عاداتك</string>
+    <string name="as_auto_ver">إزالة النسخ القديمة</string>
+    <string name="as_auto_ver_sub">ملفات APK والأرشيفات في التنزيلات تُنقل إلى «نسخ قديمة» ثم تُحذف بعد 14 يومًا</string>
+    <string name="as_learn">التعلّم والاقتراحات</string>
+    <string name="as_learn_sub">يتعلّم من الملفات التي تنقلها من التنزيلات</string>
+    <string name="as_rules">ما تعلّمته</string>
+    <string name="as_rules_none">لا توجد قواعد بعد. انقل ملفات متشابهة من التنزيلات إلى المجلد نفسه وسأتعلّم المكان.</string>
+    <string name="as_rule_name">ملفات «%1$s»</string>
+    <string name="as_rule_ext">ملفات .%1$s</string>
+    <string name="as_rule_forget">حذف القاعدة؟</string>
+    <string name="as_attention">يحتاج انتباهك</string>
+    <string name="as_all_good">كل شيء مرتب.</string>
+    <string name="as_loose">%1$d ملف جاهز للترتيب</string>
+    <string name="name_lang_ar">التسمية: العربية</string>
+    <string name="name_lang_en">التسمية: الإنجليزية</string>
+    <string name="name_edit_hint">اضغط مطولًا على ملف لتعديل اسمه المقترح</string>
+    <string name="ver_sub">الأحدث تبقى دائمًا</string>
+    <string name="ver_moved">نُقلت %1$d نسخة قديمة إلى «نسخ قديمة»</string>
+</resources>

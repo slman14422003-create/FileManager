@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ver_title">Old versions</string>
+    <string name="ver_folder">Old versions</string>
+    <string name="ver_found">%1$d old versions · %2$s</string>
+    <string name="ver_none">No old versions found.</string>
+    <string name="ver_keep">Keeping: %1$s</string>
+    <string name="ver_check">Check first</string>
+    <string name="ver_note">The newest always stays. Unchecked items need a look: the folder may hold your edits, or the content could not be compared.</string>
+    <string name="as_auto_section">Automatic</string>
+    <string name="as_auto_sort">Sort downloads</string>
+    <string name="as_auto_sort_sub">By type and by your habits</string>
+    <string name="as_auto_ver">Remove old versions</string>
+    <string name="as_auto_ver_sub">APKs and archives in Download move to Old versions, then are deleted after 14 days</string>
+    <string name="as_learn">Learning and suggestions</string>
+    <string name="as_learn_sub">Learns from the files you move out of Download</string>
+    <string name="as_rules">Learned</string>
+    <string name="as_rules_none">Nothing yet. Move similar files from Download to the same folder and it will be learned.</string>
+    <string name="as_rule_name">“%1$s” files</string>
+    <string name="as_rule_ext">.%1$s files</string>
+    <string name="as_rule_forget">Forget this rule?</string>
+    <string name="as_attention">Needs attention</string>
+    <string name="as_all_good">Everything is tidy.</string>
+    <string name="as_loose">%1$d files ready to sort</string>
+    <string name="name_lang_ar">Names: Arabic</string>
+    <string name="name_lang_en">Names: English</string>
+    <string name="name_edit_hint">Long press a file to edit its suggested name</string>
+    <string name="ver_sub">The newest stays</string>
+    <string name="ver_moved">Moved %1$d old versions to Old versions</string>
+</resources>
