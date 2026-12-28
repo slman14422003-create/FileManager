@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -37,6 +38,11 @@ final class Versions {
     private static final Set<String> CATEGORY = new HashSet<>(Arrays.asList(
             "Images", "Videos", "Audio", "Archives", "Apps", "Documents", "Contacts", "WhatsApp", "Telegram", "Screenshots"));
 
+    private static final Set<String> DOCS = new HashSet<>(Arrays.asList(
+            "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "apks", "xapk", "apkm", "aab", "jar"));
+    private static final Pattern VERSIONED = Pattern.compile(
+            "(?i)(\\(\\d+\\)|[ _.-]v\\d+|\\d+\\.\\d+\\.\\d+|[ _-](final|copy|new|old|updated|fixed)|نسخة|معدل)[^/]*\\.[a-z0-9]+$");
+
     static final class Item {
         final File file;
         final int kind;
@@ -45,6 +51,9 @@ final class Versions {
         long time;
         long code;
         String version = "";
+        String label = "";
+        long installed = -1;
+        String installedVersion = "";
         boolean sure;
         private Set<String> entries;
 
@@ -56,12 +65,10 @@ final class Versions {
 
     static final class Group {
         final String name;
-        final Item newest;
         final List<Item> older = new ArrayList<>();
 
-        Group(Item newest) {
-            this.newest = newest;
-            this.name = newest.file.getName();
+        Group(String name) {
+            this.name = name;
         }
     }
 
@@ -105,13 +112,20 @@ final class Versions {
         }
         List<Group> out = new ArrayList<>();
         for (List<Item> l : byKey.values()) {
-            if (l.size() < 2 || stop.getAsBoolean()) continue;
+            if (stop.getAsBoolean()) continue;
+            Item first = l.get(0);
+            boolean installed = first.kind == APK && first.installed >= 0;
+            if (l.size() < 2 && !(installed && first.installed > first.code)) continue;
             for (Item it : l) if (it.kind == FOLDER) measure(it, it.file, 0, new int[]{1500}, stop);
             Collections.sort(l, (a, b) -> a.code != b.code ? Long.compare(b.code, a.code) : Long.compare(b.time, a.time));
+            if (DOCS.contains(Cats.extOf(first.file.getName())) && !marked(l)) continue;
             Item newest = l.get(0);
-            Group g = new Group(newest);
+            boolean onPhone = installed && newest.installed > newest.code;
+            Group g = new Group(onPhone
+                    ? c.getString(R.string.ver_installed, newest.label + " " + newest.installedVersion)
+                    : newest.file.getName());
             if (newest.kind != APK) newest.entries = entries(newest, stop);
-            for (int i = 1; i < l.size(); i++) {
+            for (int i = onPhone ? 0 : 1; i < l.size(); i++) {
                 Item it = l.get(i);
                 if (it.kind == APK) {
                     it.sure = it.code > 0;
@@ -160,9 +174,16 @@ final class Versions {
             } else {
                 String ext = Cats.extOf(n);
                 if (ext.equals("apk")) out.add(new Item(f, APK));
-                else if (ARCHIVES.contains(ext)) out.add(new Item(f, ARCHIVE));
+                else if (ARCHIVES.contains(ext) || (shelf && DOCS.contains(ext))) {
+                    out.add(new Item(f, ARCHIVE));
+                }
             }
         }
+    }
+
+    private static boolean marked(List<Item> l) {
+        for (Item it : l) if (VERSIONED.matcher(it.file.getName()).find()) return true;
+        return false;
     }
 
     private static boolean wrapper(File d) {
@@ -191,12 +212,25 @@ final class Versions {
                     it.key = p.packageName;
                     it.code = Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode;
                     it.version = p.versionName == null ? "" : p.versionName;
+                    installed(pm, it, p);
                     return;
                 }
             } catch (Throwable ignored) {
             }
         }
         it.key = ProjectKey.of(it.file.getName());
+        String ext = Cats.extOf(it.file.getName());
+        if (it.key != null && DOCS.contains(ext)) it.key += "." + ext;
+    }
+
+    private static void installed(PackageManager pm, Item it, PackageInfo archive) {
+        try {
+            PackageInfo p = pm.getPackageInfo(archive.packageName, 0);
+            it.installed = Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode;
+            it.installedVersion = p.versionName == null ? "" : p.versionName;
+            it.label = String.valueOf(pm.getApplicationLabel(p.applicationInfo));
+        } catch (Exception ignored) {
+        }
     }
 
     private static void measure(Item it, File dir, int depth, int[] budget, BooleanSupplier stop) {

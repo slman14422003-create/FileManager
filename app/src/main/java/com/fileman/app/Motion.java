@@ -14,9 +14,9 @@ final class Motion {
     /** Set on the intent of a tab switch: the screens cross-fade instead of sliding. */
     static final String EXTRA_FADE = "fm_fade";
     /** The only duration tokens (the res/values/motion.xml integers must match). */
-    static final long FAST = 120L;
-    static final long NORMAL = 220L;
-    static final long SLOW = 320L;
+    static final long FAST = 160L;
+    static final long NORMAL = 300L;
+    static final long SLOW = 420L;
     static final Interpolator OUT = new PathInterpolator(0.32f, 0.72f, 0f, 1f);
     static final Interpolator EASE = new PathInterpolator(0.25f, 0.1f, 0.25f, 1f);
 
@@ -82,14 +82,14 @@ final class Motion {
                 ch.setAlpha(0f);
                 ch.setTranslationY(rise);
                 ch.animate().alpha(rest).translationY(0f)
-                        .setStartDelay(Math.min(shown, 9) * 26L)
+                        .setStartDelay(Math.min(shown, 9) * 40L)
                         .setDuration(dur)
                         .setInterpolator(OUT)
                         .withLayer()
                         .start();
                 shown++;
             }
-            boost(a, 700L);
+            boost(a, 950L);
             return shown > 0;
         } catch (Throwable ignored) {
             return false;

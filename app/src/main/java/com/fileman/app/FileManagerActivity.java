@@ -1766,7 +1766,7 @@ public class FileManagerActivity extends BaseActivity {
         if (sel && selBar.getVisibility() != View.VISIBLE) {
             selBar.setTranslationY(Ui.dp(this, 24));
             selBar.setAlpha(0f);
-            selBar.animate().translationY(0f).alpha(1f).setDuration(200).start();
+            selBar.animate().translationY(0f).alpha(1f).setDuration(Motion.NORMAL).start();
         }
         selBar.setVisibility(sel ? View.VISIBLE : View.GONE);
         if (navBar != null) navBar.setVisibility(sel || searchView.hasFocus() ? View.GONE : View.VISIBLE);

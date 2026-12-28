@@ -442,9 +442,9 @@ public class PdfViewActivity extends BaseActivity {
             v.animate().cancel();
             if (show) {
                 v.setVisibility(View.VISIBLE);
-                v.animate().alpha(1f).translationY(0f).setDuration(200).start();
+                v.animate().alpha(1f).translationY(0f).setDuration(Motion.NORMAL).start();
             } else {
-                v.animate().alpha(0f).translationY(away).setDuration(200)
+                v.animate().alpha(0f).translationY(away).setDuration(Motion.NORMAL)
                         .withEndAction(() -> {
                             if (!barsShown) v.setVisibility(View.GONE);
                         }).start();

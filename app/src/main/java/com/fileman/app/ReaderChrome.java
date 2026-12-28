@@ -48,7 +48,7 @@ final class ReaderChrome {
         if (v == null) return;
         if (on && v instanceof TextView && ((TextView) v).getText().length() == 0) return;
         v.animate().cancel();
-        long d = animate ? Fx.dur(a, 180) : 0;
+        long d = animate ? Fx.dur(a, Motion.NORMAL) : 0;
         if (on) {
             v.setVisibility(View.VISIBLE);
             if (d == 0) {

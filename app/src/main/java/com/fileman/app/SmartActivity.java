@@ -255,6 +255,12 @@ public class SmartActivity extends BaseActivity {
             case SmartScan.K_STALE:
                 note = getString(R.string.sm_stale_note, it.note);
                 break;
+            case SmartScan.K_SIM:
+                note = getString(R.string.sm_sim_of, it.note);
+                break;
+            case SmartScan.K_ZIP:
+                note = getString(R.string.sm_zip_note, it.note);
+                break;
             default:
                 note = "";
         }
@@ -276,7 +282,8 @@ public class SmartActivity extends BaseActivity {
         action = Ui.block(this, Ui.button(this, R.string.delete, true));
         action.setOnClickListener(v -> deleteChecked());
         content.addView(action);
-        int[] titles = {R.string.sm_k_dup, R.string.sm_k_apk, R.string.sm_k_stale, R.string.sm_k_junk, R.string.sm_k_empty};
+        int[] titles = {R.string.sm_k_dup, R.string.sm_k_apk, R.string.sm_k_stale, R.string.sm_k_junk, R.string.sm_k_empty,
+                R.string.sm_k_sim, R.string.sm_k_zip};
         for (int k = 0; k < titles.length; k++) {
             List<SmartScan.Item> part = new ArrayList<>();
             for (SmartScan.Item it : items) if (it.kind == k) part.add(it);
