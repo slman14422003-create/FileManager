@@ -216,7 +216,7 @@ final class LensRow extends LinearLayout {
         sheen.setAlpha(Math.min(255, Math.round(255 * grow)));
         canvas.drawRoundRect(0, 0, w, h, r, r, sheen);
         rim.setColor(0xFFFFFFFF);
-        rim.setShader(GlassFx.rim(w, h, r, dark));
+        rim.setShader(GlassFx.rim(w, h, r, dark, canvas.isHardwareAccelerated()));
         rim.setAlpha(Math.min(255, Math.round(255 * grow)));
         if (Build.VERSION.SDK_INT >= 29) rim.setBlendMode(dark ? BlendMode.PLUS : BlendMode.SRC_OVER);
         float in = rim.getStrokeWidth() / 2f;

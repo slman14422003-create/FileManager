@@ -29,8 +29,8 @@ final class GlassFx {
         }
     }
 
-    static Shader rim(float w, float h, float radius, boolean dark) {
-        if (Build.VERSION.SDK_INT >= 33) {
+    static Shader rim(float w, float h, float radius, boolean dark, boolean hardware) {
+        if (hardware && Build.VERSION.SDK_INT >= 33) {
             try {
                 return Api33.highlight(w, h, radius, dark);
             } catch (Throwable ignored) {

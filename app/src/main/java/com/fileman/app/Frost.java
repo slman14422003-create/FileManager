@@ -209,7 +209,7 @@ final class Frost {
             c.drawRect(0, 0, box.width(), box.height(), sheen);
             c.restore();
             c.restore();
-            rim.setShader(GlassFx.rim(box.width(), box.height(), r, Glass.dark(panel.getContext())));
+            rim.setShader(GlassFx.rim(box.width(), box.height(), r, dark, c.isHardwareAccelerated()));
             if (Build.VERSION.SDK_INT >= 29) rim.setBlendMode(android.graphics.BlendMode.PLUS);
             float in = rim.getStrokeWidth() / 2f;
             c.save();

@@ -89,7 +89,7 @@ final class GlassDrawable extends Drawable {
             sheen.setShader(GlassFx.sheen(h, dark));
             canvas.drawRoundRect(rect, r, r, sheen);
             rim.setColor(0xFFFFFFFF);
-            rim.setShader(GlassFx.rim(w, h, r, dark));
+            rim.setShader(GlassFx.rim(w, h, r, dark, canvas.isHardwareAccelerated()));
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) rim.setBlendMode(BlendMode.PLUS);
         }
         canvas.drawRoundRect(in, in, w - in, h - in, r, r, rim);
