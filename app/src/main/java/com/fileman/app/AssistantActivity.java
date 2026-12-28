@@ -125,7 +125,10 @@ public class AssistantActivity extends BaseActivity {
             Ui.group(this, box);
             content.addView(box);
         }
-        count(attention);
+        final int due = ++gen;
+        ui.postDelayed(() -> {
+            if (!destroyed && due == gen) count(attention);
+        }, Motion.SLOW + 80);
     }
 
     private void count(final LinearLayout box) {

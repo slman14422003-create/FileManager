@@ -528,7 +528,6 @@ public class FileManagerActivity extends BaseActivity {
             @Override
             public void onDrawerOpened(View v) {
                 drawerRoot.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_UNLOCKED);
-                refreshPlacesDrawer();
             }
 
             @Override
@@ -543,7 +542,7 @@ public class FileManagerActivity extends BaseActivity {
 
         listHeader.findViewById(R.id.btnBack).setOnClickListener(v -> {
             refreshPlacesDrawer();
-            drawerRoot.openDrawer(placesPanel);
+            placesPanel.post(() -> drawerRoot.openDrawer(placesPanel));
         });
         ((ImageButton) listHeader.findViewById(R.id.btnBack)).setImageResource(R.drawable.ic_menu);
         listHeader.findViewById(R.id.btnBack).setContentDescription(getString(R.string.fm_places));

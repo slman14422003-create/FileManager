@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <translate xmlns:android="http://schemas.android.com/apk/res/android"
-    android:duration="@integer/motion_normal"
+    android:duration="@integer/motion_sheet_out"
     android:fromYDelta="0"
-    android:interpolator="@interpolator/ios_ease"
+    android:interpolator="@interpolator/premium_out"
     android:toYDelta="100%p" />

@@ -340,6 +340,7 @@ public final class Ui {
         lp.width = dp(c, 24);
         lp.height = dp(c, 24);
         mark.setLayoutParams(lp);
+        mark.setVisibility(View.VISIBLE);
         mark.setSelected(checked);
         v.setTag(R.id.tag_pick, checked);
         v.setOnClickListener(x -> {

@@ -13,6 +13,10 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.RenderNode;
 import android.os.Build;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.Looper;
+import android.view.PixelCopy;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.ViewGroup;
@@ -51,38 +55,42 @@ final class Frost {
         if (panel == null) return;
         final View.OnAttachStateChangeListener l = new View.OnAttachStateChangeListener() {
             private View backdrop;
+            private boolean open;
 
             @Override
-            public void onViewAttachedToWindow(View v) {
-                Activity a = activityOf(v.getContext());
+            public void onViewAttachedToWindow(final View v) {
+                final Activity a = activityOf(v.getContext());
                 if (a == null || a.isFinishing() || Glass.quality(a) == Glass.FLAT) return;
                 final View decor = a.getWindow().getDecorView();
-                final Bitmap shot = snapshot(decor, Ui.color(a, R.color.bg));
-                if (shot == null) return;
-                if (backdropOn && decor instanceof ViewGroup) {
-                    ImageView back = new ImageView(a);
-                    back.setScaleType(ImageView.ScaleType.FIT_XY);
-                    back.setImageBitmap(shot);
-                    back.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                    back.setAlpha(0f);
-                    ((ViewGroup) decor).addView(back, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT));
-                    back.animate().alpha(1f).setDuration(Fx.dur(a, 180L)).start();
-                    backdrop = back;
-                }
-                Pane pane = new Pane(v, decor, shot, Glass.tint(v.getContext(), Ui.color(v.getContext(), R.color.surface)), corner);
-                v.setBackground(inset == null ? pane
-                        : new android.graphics.drawable.InsetDrawable(pane, inset[0], inset[1], inset[2], inset[3]));
-                pane.follow();
-                if (onGlass != null) onGlass.run();
+                open = true;
+                capture(a, decor, shot -> {
+                    if (!open || shot == null || a.isDestroyed()) return;
+                    if (backdropOn && decor instanceof ViewGroup) {
+                        ImageView back = new ImageView(a);
+                        back.setScaleType(ImageView.ScaleType.FIT_XY);
+                        back.setImageBitmap(shot);
+                        back.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                        back.setAlpha(0f);
+                        ((ViewGroup) decor).addView(back, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT));
+                        back.animate().alpha(1f).setDuration(Fx.dur(a, Motion.NORMAL)).start();
+                        backdrop = back;
+                    }
+                    Pane pane = new Pane(v, decor, shot, Glass.tint(v.getContext(), Ui.color(v.getContext(), R.color.surface)), corner);
+                    v.setBackground(inset == null ? pane
+                            : new android.graphics.drawable.InsetDrawable(pane, inset[0], inset[1], inset[2], inset[3]));
+                    pane.follow();
+                    if (onGlass != null) onGlass.run();
+                });
             }
 
             @Override
             public void onViewDetachedFromWindow(View v) {
+                open = false;
                 final View b = backdrop;
                 backdrop = null;
                 if (b != null && b.getParent() instanceof ViewGroup) {
-                    b.animate().alpha(0f).setDuration(Fx.dur(b.getContext(), 160L))
+                    b.animate().alpha(0f).setDuration(Fx.dur(b.getContext(), 230L))
                             .withEndAction(() -> {
                                 if (b.getParent() instanceof ViewGroup) ((ViewGroup) b.getParent()).removeView(b);
                             }).start();
@@ -93,7 +101,44 @@ final class Frost {
         if (panel.isAttachedToWindow()) l.onViewAttachedToWindow(panel);
     }
 
-    /** A small blurred picture of the screen; null when it cannot be drawn in software. */
+    private interface Ready {
+        void run(Bitmap shot);
+    }
+
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static Handler worker;
+
+    private static synchronized Handler worker() {
+        if (worker == null) {
+            HandlerThread t = new HandlerThread("frost");
+            t.start();
+            worker = new Handler(t.getLooper());
+        }
+        return worker;
+    }
+
+    private static void capture(Activity a, View decor, Ready ready) {
+        int w = Math.round(decor.getWidth() * SCALE);
+        int h = Math.round(decor.getHeight() * SCALE);
+        if (w <= 8 || h <= 8) return;
+        if (Build.VERSION.SDK_INT >= 26) {
+            try {
+                final Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                PixelCopy.request(a.getWindow(), b, result -> {
+                    if (result != PixelCopy.SUCCESS) {
+                        MAIN.post(() -> ready.run(snapshot(decor, Ui.color(a, R.color.bg))));
+                        return;
+                    }
+                    blur(b, 2);
+                    MAIN.post(() -> ready.run(b));
+                }, worker());
+                return;
+            } catch (Throwable ignored) {
+            }
+        }
+        ready.run(snapshot(decor, Ui.color(a, R.color.bg)));
+    }
+
     private static Bitmap snapshot(View decor, int ground) {
         try {
             int w = Math.round(decor.getWidth() * SCALE);

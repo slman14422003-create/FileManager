@@ -49,6 +49,7 @@ public abstract class BaseActivity extends AppCompatActivity {
             c.setAppearanceLightNavigationBars(light);
         } catch (Throwable ignored) {
         }
+        smoothDisplay();
         try {
             Blur.install(this, glassScreen());
         } catch (Throwable ignored) {
@@ -74,6 +75,25 @@ public abstract class BaseActivity extends AppCompatActivity {
                 d.removeCallbacks(pressRun);
                 d.postDelayed(pressRun, 320);
             });
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void smoothDisplay() {
+        if (this instanceof MediaActivity || Store.reduceMotion(this)) return;
+        try {
+            android.view.Display display = getWindowManager().getDefaultDisplay();
+            android.view.Display.Mode now = display.getMode();
+            float best = now.getRefreshRate();
+            for (android.view.Display.Mode m : display.getSupportedModes()) {
+                if (m.getPhysicalWidth() == now.getPhysicalWidth() && m.getPhysicalHeight() == now.getPhysicalHeight()) {
+                    best = Math.max(best, m.getRefreshRate());
+                }
+            }
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredRefreshRate = best;
+            getWindow().setAttributes(lp);
+        } catch (Throwable ignored) {
         }
     }
 
