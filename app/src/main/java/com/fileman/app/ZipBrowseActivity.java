@@ -104,6 +104,8 @@ public class ZipBrowseActivity extends BaseActivity {
         subtitle.setSingleLine(true);
         subtitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         title.setText(zip.getName());
+        title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
         zipPill = findViewById(R.id.zipPill);
         crumbRow = findViewById(R.id.crumbRow);
         ViewerBar.headerIcon(this, zip);
@@ -119,7 +121,7 @@ public class ZipBrowseActivity extends BaseActivity {
         selInfo = findViewById(R.id.selInfo);
         android.graphics.drawable.GradientDrawable cardBg = new android.graphics.drawable.GradientDrawable();
         cardBg.setColor(Ui.color(this, R.color.surface));
-        cardBg.setCornerRadius(Ui.dp(this, 12));
+        cardBg.setCornerRadius(Ui.dp(this, 22));
         statCard.setBackground(cardBg);
         findViewById(R.id.btnBack).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         findViewById(R.id.btnRefresh).setVisibility(View.GONE);
@@ -339,7 +341,16 @@ public class ZipBrowseActivity extends BaseActivity {
         empty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
         empty.setText(tree.isEmpty() ? R.string.zip_empty : R.string.zip_folder_empty);
         boolean any = !tree.isEmpty();
-        statCard.setVisibility(any && cur.isEmpty() && query.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean top = any && cur.isEmpty() && query.isEmpty();
+        statCard.setVisibility(top ? View.VISIBLE : View.GONE);
+        long packedSize = totalPacked > 0 ? totalPacked : zip.length();
+        int saved = totalSize > 0 ? (int) Math.max(0, Math.min(100, 100 - packedSize * 100 / totalSize)) : 0;
+        findViewById(R.id.ratioRow).setVisibility(top && saved > 0 ? View.VISIBLE : View.GONE);
+        ((ProgressBar) findViewById(R.id.ratioBar)).setProgress(100 - saved);
+        ((TextView) findViewById(R.id.ratioText)).setText(getString(R.string.zip_saved, saved));
+        ((TextView) findViewById(R.id.sectionTitle)).setText(getString(R.string.zip_contents) + " · " + shown.size());
+        findViewById(R.id.sectionTitle).setVisibility(any && !shown.isEmpty() ? View.VISIBLE : View.GONE);
+        findViewById(R.id.crumbScroll).setVisibility(cur.isEmpty() && query.isEmpty() ? View.GONE : View.VISIBLE);
         statFiles.setText(String.valueOf(fileCount));
         statSize.setText(Fmt.size(totalSize));
         statPacked.setText(Fmt.size(totalPacked > 0 ? totalPacked : zip.length()));

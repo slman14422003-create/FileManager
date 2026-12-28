@@ -414,7 +414,7 @@ public class Dlg extends AlertDialog.Builder {
         } else {
             rows.setOrientation(LinearLayout.VERTICAL);
             GradientDrawable lb = new GradientDrawable();
-            lb.setColor(Ui.color(c, R.color.field));
+            lb.setColor(Glass.inset(c));
             lb.setCornerRadius(Ui.dp(c, 18));
             rows.setBackground(lb);
             for (int k = 0; k < itemLabels.length; k++) {
@@ -759,6 +759,7 @@ public class Dlg extends AlertDialog.Builder {
         View parentPanel = d.findViewById(androidx.appcompat.R.id.parentPanel);
         if (parentPanel != null) parentPanel.setPadding(0, Ui.dp(c, 16), 0, Ui.dp(c, 4));
         focusSingleField(d);
+        padCustom(d);
         styleFields(d);
         View tt = d.findViewById(androidx.appcompat.R.id.title_template);
         if (tt != null) {
@@ -877,6 +878,18 @@ public class Dlg extends AlertDialog.Builder {
         }
     }
 
+    private static void padCustom(AlertDialog d) {
+        View custom = d.findViewById(androidx.appcompat.R.id.custom);
+        if (!(custom instanceof ViewGroup) || ((ViewGroup) custom).getChildCount() == 0) return;
+        Context c = d.getContext();
+        View child = ((ViewGroup) custom).getChildAt(0);
+        ViewGroup.LayoutParams lp = child.getLayoutParams();
+        boolean margin = lp instanceof ViewGroup.MarginLayoutParams && ((ViewGroup.MarginLayoutParams) lp).leftMargin > 0;
+        if (!margin && (child instanceof EditText || child.getPaddingLeft() < Ui.dp(c, 12))) {
+            custom.setPadding(Ui.dp(c, 22), Ui.dp(c, 6), Ui.dp(c, 22), Ui.dp(c, 8));
+        }
+    }
+
     private static void collectEdits(View v, List<EditText> out) {
         if (v instanceof EditText) {
             out.add((EditText) v);
@@ -897,7 +910,7 @@ public class Dlg extends AlertDialog.Builder {
             android.graphics.drawable.Drawable[] cd = e.getCompoundDrawablesRelative();
             if (cd[0] != null || cd[2] != null) continue;
             GradientDrawable g = new GradientDrawable();
-            g.setColor(Ui.color(c, R.color.field));
+            g.setColor(Glass.inset(c));
             g.setCornerRadius(Ui.dp(c, 14));
             e.setBackground(g);
             e.setTextColor(Ui.color(c, R.color.text_primary));

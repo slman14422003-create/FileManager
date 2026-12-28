@@ -345,7 +345,7 @@ final class ActionSheet {
             }
             LinearLayout card = new LinearLayout(c);
             card.setOrientation(LinearLayout.VERTICAL);
-            card.setBackground(round(c, Ui.color(c, R.color.field), 18));
+            card.setBackground(round(c, Glass.inset(c), 18));
             card.setClipToOutline(true);
             for (int i = 0; i < sec.rows.size(); i++) {
                 Object o = sec.rows.get(i);
@@ -531,7 +531,7 @@ final class ActionSheet {
         LinearLayout track = new LinearLayout(c);
         track.setOrientation(LinearLayout.HORIZONTAL);
         track.setPadding(Ui.dp(c, 3), Ui.dp(c, 3), Ui.dp(c, 3), Ui.dp(c, 3));
-        track.setBackground(round(c, Ui.color(c, R.color.surface), 13));
+        track.setBackground(round(c, Glass.inset(c), 13));
         final TextView[] cells = new TextView[s.labels.length];
         for (int i = 0; i < cells.length; i++) {
             final int idx = i;
@@ -619,7 +619,7 @@ final class ActionSheet {
     private static void paint(Context c, ImageView iv, boolean on) {
         GradientDrawable circle = new GradientDrawable();
         circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(on ? Ui.color(c, R.color.accent) : Ui.color(c, R.color.field));
+        circle.setColor(on ? Ui.color(c, R.color.accent) : Glass.inset(c));
         iv.setBackground(circle);
         iv.setImageTintList(ColorStateList.valueOf(on ? Ui.color(c, R.color.on_accent) : Ui.color(c, R.color.text_primary)));
     }

@@ -517,6 +517,9 @@ public class FileManagerActivity extends BaseActivity {
             Store.clearRecentPlaces(this);
             buildHistoryTab();
         });
+        drawerRoot.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        drawerRoot.setScrimColor(0x59000000);
+        placesPanel.setTranslationX(Ui.dp(this, Ui.isRtl(this) ? -8 : 8));
         drawerRoot.addDrawerListener(new androidx.drawerlayout.widget.DrawerLayout.DrawerListener() {
             @Override
             public void onDrawerSlide(View v, float slideOffset) {
@@ -524,11 +527,13 @@ public class FileManagerActivity extends BaseActivity {
 
             @Override
             public void onDrawerOpened(View v) {
+                drawerRoot.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_UNLOCKED);
                 refreshPlacesDrawer();
             }
 
             @Override
             public void onDrawerClosed(View v) {
+                drawerRoot.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
             }
 
             @Override
@@ -536,7 +541,10 @@ public class FileManagerActivity extends BaseActivity {
             }
         });
 
-        listHeader.findViewById(R.id.btnBack).setOnClickListener(v -> drawerRoot.openDrawer(placesPanel));
+        listHeader.findViewById(R.id.btnBack).setOnClickListener(v -> {
+            refreshPlacesDrawer();
+            drawerRoot.openDrawer(placesPanel);
+        });
         ((ImageButton) listHeader.findViewById(R.id.btnBack)).setImageResource(R.drawable.ic_menu);
         listHeader.findViewById(R.id.btnBack).setContentDescription(getString(R.string.fm_places));
         action(btnA2, R.drawable.ic_sort, R.string.fm_sort, v -> sortMenu());
@@ -1717,7 +1725,8 @@ public class FileManagerActivity extends BaseActivity {
                 break;
             case M_CAT:
                 titleView.setText(Cats.titleOf(catKey));
-                setSubtitle(getResources().getQuantityString(R.plurals.fm_n_files, (int) (shown.size()), shown.size()));
+                setSubtitle(shown.isEmpty() ? null
+                        : getResources().getQuantityString(R.plurals.fm_n_files, (int) (shown.size()), shown.size()));
                 break;
             default:
                 titleView.setText(folderLabel(cur));
@@ -1892,6 +1901,22 @@ public class FileManagerActivity extends BaseActivity {
         buildFoldersTab();
     }
 
+    private void clearGlass(ViewGroup g) {
+        float big = Ui.dp(this, 18);
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View v = g.getChildAt(i);
+            View card = v.findViewById(R.id.card);
+            if (card == null && v.getBackground() == null) continue;
+            boolean first = card == null || i == 0 || g.getChildAt(i - 1).findViewById(R.id.card) == null;
+            boolean last = card == null || i == g.getChildCount() - 1 || g.getChildAt(i + 1).findViewById(R.id.card) == null;
+            android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+            d.setColor(Glass.inset(this));
+            float t = first ? big : 0f, b = last ? big : 0f;
+            d.setCornerRadii(new float[]{t, t, t, t, b, b, b, b});
+            (card == null ? v : card).setBackground(d);
+        }
+    }
+
     private void drawerGo(File dir) {
         drawerRoot.closeDrawer(placesPanel);
         navigate(dir);
@@ -1970,6 +1995,7 @@ public class FileManagerActivity extends BaseActivity {
                     refresh();
                 }));
         Ui.group(this, listFolders);
+        clearGlass(listFolders);
     }
 
     private LinearLayout.LayoutParams tileParams() {

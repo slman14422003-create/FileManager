@@ -18,7 +18,7 @@ final class GlassFx {
     static RenderEffect glass(float w, float h, float radius, float density, float blurDp, float lensDp, int quality) {
         float blur = Math.max(1f, blurDp * density);
         ColorMatrix saturate = new ColorMatrix();
-        saturate.setSaturation(1.6f);
+        saturate.setSaturation(1.2f);
         RenderEffect frost = RenderEffect.createBlurEffect(blur, blur,
                 RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(saturate)), Shader.TileMode.CLAMP);
         if (Build.VERSION.SDK_INT < 33 || quality != Glass.FULL || lensDp <= 0f) return frost;
@@ -42,7 +42,7 @@ final class GlassFx {
     }
 
     static Shader sheen(float h, boolean dark) {
-        return new LinearGradient(0f, 0f, 0f, h * 0.6f, dark ? 0x1CFFFFFF : 0x4DFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP);
+        return new LinearGradient(0f, 0f, 0f, h * 0.6f, dark ? 0x14FFFFFF : 0x33FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP);
     }
 
     @RequiresApi(33)

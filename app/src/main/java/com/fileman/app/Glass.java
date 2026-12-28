@@ -27,7 +27,12 @@ final class Glass {
     /** Alpha of the glass fill: the slider runs from clear (0) to nearly solid (100). */
     static int fillAlpha(Context c) {
         int clarity = Math.max(0, Math.min(100, Store.glassClarity(c)));
-        return 0x50 + clarity * (0xF0 - 0x50) / 100;
+        return 0x1C + clarity * (0xC0 - 0x1C) / 100;
+    }
+
+    static int inset(Context c) {
+        if (quality(c) == FLAT) return Ui.color(c, R.color.field);
+        return dark(c) ? 0x1AFFFFFF : 0x8CFFFFFF;
     }
 
     static int tint(Context c, int color) {

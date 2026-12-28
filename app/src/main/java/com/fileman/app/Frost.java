@@ -25,7 +25,7 @@ import android.widget.ImageView;
  * milliseconds when the panel opens and nothing per frame, on every Android version.
  */
 final class Frost {
-    private static final float SCALE = 0.1f;
+    private static final float SCALE = 0.25f;
 
     private Frost() {
     }
@@ -104,7 +104,6 @@ final class Frost {
             c.drawColor(ground);
             c.scale(SCALE, SCALE);
             decor.draw(c);
-            blur(b, 2);
             blur(b, 2);
             return b;
         } catch (Throwable t) {
@@ -229,7 +228,7 @@ final class Frost {
             if (key != nodeKey) {
                 nodeKey = key;
                 n.setRenderEffect(GlassFx.glass(w, h, r, panel.getResources().getDisplayMetrics().density,
-                        5f, 26f, quality));
+                        2f, 30f, quality));
             }
             Canvas rec = n.beginRecording();
             try {

@@ -76,7 +76,7 @@ final class LangSheet {
             row.setClickable(true);
             row.setPaddingRelative(Ui.dp(c, 12), Ui.dp(c, 10), Ui.dp(c, 14), Ui.dp(c, 10));
             GradientDrawable rb = new GradientDrawable();
-            rb.setColor(sel ? Ui.color(c, R.color.accent_soft) : Ui.color(c, R.color.field));
+            rb.setColor(sel ? Ui.color(c, R.color.accent_soft) : Glass.inset(c));
             rb.setCornerRadius(Ui.dp(c, 16));
             if (sel) rb.setStroke(Math.max(1, Ui.dp(c, 1)), Ui.color(c, R.color.accent));
             row.setBackground(rb);

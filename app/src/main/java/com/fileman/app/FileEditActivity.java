@@ -129,7 +129,6 @@ public class FileEditActivity extends BaseActivity {
     private String lastQuery = "";
     private int accentSoft;
     private int[] palette;
-    private final char[] numBuf = new char[12];
     private final SparseArray<CharSequence> hl = new SparseArray<>();
     private volatile int hlGen;
     private int loadGen;
@@ -320,13 +319,7 @@ public class FileEditActivity extends BaseActivity {
             String t = w == null ? null : w.text(pos);
             int no = w == null || t == null ? 0 : w.no(pos);
             if (no > 0) {
-                int v = no;
-                int p = numBuf.length;
-                while (v > 0 && p > 0) {
-                    numBuf[--p] = (char) ('0' + v % 10);
-                    v /= 10;
-                }
-                num.setText(numBuf, p, numBuf.length - p);
+                num.setText(String.valueOf(no));
             } else {
                 num.setText("");
             }

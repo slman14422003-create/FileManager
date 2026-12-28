@@ -144,7 +144,7 @@ final class SelectionSheet {
             iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             GradientDrawable circle = new GradientDrawable();
             circle.setShape(GradientDrawable.OVAL);
-            circle.setColor(Ui.color(c, R.color.field));
+            circle.setColor(Glass.inset(c));
             iv.setBackground(circle);
             col.addView(iv, new LinearLayout.LayoutParams(Ui.dp(c, 50), Ui.dp(c, 50)));
 

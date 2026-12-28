@@ -441,7 +441,17 @@ public class SmartActivity extends BaseActivity {
         scanning();
         final long my = ++gen;
         io.execute(() -> {
-            final List<Versions.Group> r = Versions.scan(this, root(), () -> !alive(my));
+            List<Versions.Group> found;
+            try {
+                found = Versions.scan(this, root(), () -> !alive(my), n -> ui.post(() -> {
+                    if (alive(my) && content.getChildCount() == 1 && content.getChildAt(0) instanceof TextView) {
+                        ((TextView) content.getChildAt(0)).setText(getString(R.string.ver_progress, n));
+                    }
+                }));
+            } catch (RuntimeException | OutOfMemoryError e) {
+                found = new ArrayList<>();
+            }
+            final List<Versions.Group> r = found;
             ui.post(() -> {
                 if (alive(my)) renderVersions(r);
             });

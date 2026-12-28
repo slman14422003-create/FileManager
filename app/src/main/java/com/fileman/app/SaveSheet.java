@@ -77,7 +77,7 @@ final class SaveSheet {
         LinearLayout group = new LinearLayout(c);
         group.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable gb = new GradientDrawable();
-        gb.setColor(Ui.color(c, R.color.field));
+        gb.setColor(Glass.inset(c));
         gb.setCornerRadius(Ui.dp(c, 18));
         group.setBackground(gb);
         group.setClipToOutline(true);
@@ -102,7 +102,7 @@ final class SaveSheet {
         LinearLayout access = new LinearLayout(c);
         access.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable ab = new GradientDrawable();
-        ab.setColor(Ui.color(c, R.color.field));
+        ab.setColor(Glass.inset(c));
         ab.setCornerRadius(Ui.dp(c, 18));
         access.setBackground(ab);
         access.setClipToOutline(true);

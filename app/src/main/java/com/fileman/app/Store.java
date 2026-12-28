@@ -104,7 +104,7 @@ public final class Store {
 
     /** How solid the glass is, 0 (clear) to 100. */
     public static int glassClarity(Context c) {
-        return sp(c).getInt("glass_clarity", 78);
+        return sp(c).getInt("glass_clarity", 62);
     }
 
     public static void setGlassClarity(Context c, int v) {

@@ -53,7 +53,6 @@ public class PdfViewActivity extends BaseActivity {
     }
 
     private static final float[] ZOOMS = {1f, 1.5f, 2f, 3f, 4f, 5f};
-    private static final long IDLE_HIDE_MS = 4000;
 
     private final ExecutorService io = Bg.single("fm-bg");
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -76,12 +75,10 @@ public class PdfViewActivity extends BaseActivity {
     private View topBar;
     private View bottomBar;
     private boolean barsShown = true;
-    private float scrollAcc = 0f;
 
     private final Runnable hidePill = () -> {
         if (pill != null) pill.animate().alpha(0f).setDuration(250).start();
     };
-    private final Runnable idleHide = () -> showBars(false);
 
     /** Rendering runs on the view's worker thread; the renderer itself allows one open page at a time. */
     private final PdfPagesView.Source source = new PdfPagesView.Source() {
@@ -170,7 +167,6 @@ public class PdfViewActivity extends BaseActivity {
         more.setContentDescription(getString(R.string.more));
         more.setVisibility(View.VISIBLE);
         more.setOnClickListener(v -> {
-            scheduleIdleHide();
             showMenu();
         });
         night = Store.intPref(this, "pdf_night", 0) == 1;
@@ -333,17 +329,6 @@ public class PdfViewActivity extends BaseActivity {
 
             @Override
             public void onScrolled(float dy) {
-                // scrolling forward hides the bars, a scroll back (or reaching the top) brings them back
-                if ((dy > 0) == (scrollAcc > 0)) scrollAcc += dy;
-                else scrollAcc = dy;
-                float step = Ui.dp(PdfViewActivity.this, 28);
-                if (scrollAcc > step) {
-                    scrollAcc = 0f;
-                    showBars(false);
-                } else if (scrollAcc < -step || (view != null && view.isAtTop())) {
-                    scrollAcc = 0f;
-                    showBars(true);
-                }
             }
 
             @Override
@@ -358,7 +343,6 @@ public class PdfViewActivity extends BaseActivity {
 
             @Override
             public void onTouch() {
-                if (barsShown) scheduleIdleHide();
             }
         });
         final GlassSource pages = new GlassSource(this);
@@ -416,7 +400,6 @@ public class PdfViewActivity extends BaseActivity {
         subtitle.setText("PDF · " + pageCount + " · " + Fmt.size(file.length()));
         showPill(Math.max(0, saved));
         prefetchRatios();
-        scheduleIdleHide();
     }
 
     /** Reads every page's shape in the background so heights are right before they are drawn (no jumps while scrolling). */
@@ -448,18 +431,8 @@ public class PdfViewActivity extends BaseActivity {
 
     // ------------------------------------------------------------------ bars
 
-    private void scheduleIdleHide() {
-        ui.removeCallbacks(idleHide);
-        ui.postDelayed(idleHide, IDLE_HIDE_MS);
-    }
-
-    /** Slides the header and the floating bar away (or back); they also hide on their own after a few idle seconds. */
     private void showBars(boolean show) {
-        ui.removeCallbacks(idleHide);
-        if (show == barsShown || topBar == null) {
-            if (show) scheduleIdleHide();
-            return;
-        }
+        if (show == barsShown || topBar == null) return;
         barsShown = show;
         float shift = Ui.dp(this, 24);
         for (int k = 0; k < 2; k++) {
@@ -477,7 +450,6 @@ public class PdfViewActivity extends BaseActivity {
                         }).start();
             }
         }
-        if (show) scheduleIdleHide();
     }
 
     // ------------------------------------------------------------------ actions

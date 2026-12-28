@@ -129,7 +129,7 @@ final class GlassDrawable extends Drawable {
 
     @android.annotation.TargetApi(Build.VERSION_CODES.S)
     private RenderEffect effect(int w, int h, float r, int quality) {
-        return GlassFx.glass(w, h, r, density, quality == Glass.FULL ? 10f : 16f, 20f, quality);
+        return GlassFx.glass(w, h, r, density, quality == Glass.FULL ? 4f : 9f, 26f, quality);
     }
 
     @Override

@@ -4,11 +4,6 @@ import android.app.Activity;
 import android.view.View;
 import android.widget.TextView;
 
-/**
- * Reading mode for the viewers: header, floating bar and system bars are hidden so the document fills the screen;
- * one tap on the content brings the header and bar back, another hides them again. System bars stay hidden
- * (a swipe from the edge shows them for a moment).
- */
 final class ReaderChrome {
     private final Activity a;
     private final View header;
@@ -21,13 +16,12 @@ final class ReaderChrome {
         this.extras = extras;
     }
 
-    /** Hides the header (the parent of the back button), the given views and the system bars at once. */
     static ReaderChrome attach(Activity a, View... extras) {
         View back = a.findViewById(R.id.btnBack);
         View header = back == null ? null : (View) back.getParent();
         ReaderChrome c = new ReaderChrome(a, header, extras);
         Immersive.apply(a);
-        c.set(false, false);
+        c.set(true, false);
         return c;
     }
 

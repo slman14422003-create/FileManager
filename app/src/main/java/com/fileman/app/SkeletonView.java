@@ -6,26 +6,19 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.view.View;
+import android.view.animation.LinearInterpolator;
 
-/** Placeholder rows shown while a big folder loads. Draws only; the pulse changes paint alpha, never size. */
 final class SkeletonView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
-    private final int rowH;
-    private final float pad;
-    private final float icon;
-    private float phase;
+    private final String label;
+    private float phase = 0.35f;
     private ValueAnimator anim;
-    private final int baseAlpha = 70;
 
     SkeletonView(Context c, int rows) {
         super(c);
-        rowH = Ui.dp(c, 64);
-        pad = Ui.dp(c, 16);
-        icon = Ui.dp(c, 40);
-        paint.setColor(Ui.color(c, R.color.stroke));
-        setMinimumHeight(rows * rowH);
-        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        label = c.getString(R.string.loading_files);
+        setMinimumHeight(Ui.dp(c, 280));
     }
 
     @Override
@@ -38,9 +31,9 @@ final class SkeletonView extends View {
         super.onAttachedToWindow();
         if (!Fx.motion(getContext())) return;
         anim = ValueAnimator.ofFloat(0f, 1f);
-        anim.setDuration(1100);
+        anim.setDuration(1400);
+        anim.setInterpolator(new LinearInterpolator());
         anim.setRepeatCount(ValueAnimator.INFINITE);
-        anim.setRepeatMode(ValueAnimator.REVERSE);
         anim.addUpdateListener(a -> {
             phase = (Float) a.getAnimatedValue();
             invalidate();
@@ -57,26 +50,24 @@ final class SkeletonView extends View {
 
     @Override
     protected void onDraw(Canvas c) {
-        int w = getWidth();
-        boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
-        paint.setAlpha(baseAlpha + (int) (phase * 60));
-        int rows = getHeight() / rowH;
-        float rad = Ui.dp(getContext(), 8);
-        for (int i = 0; i < rows; i++) {
-            float top = i * rowH + (rowH - icon) / 2f;
-            float ix = rtl ? w - pad - icon : pad;
-            r.set(ix, top, ix + icon, top + icon);
-            c.drawRoundRect(r, rad, rad, paint);
-            float tx = rtl ? pad : pad * 2 + icon;
-            float tw = w - pad * 3 - icon;
-            float l1 = tw * (0.45f + 0.1f * (i % 3));
-            float l2 = tw * 0.28f;
-            float x0 = rtl ? w - pad * 2 - icon - l1 : tx;
-            r.set(x0, top + 4, x0 + l1, top + 16);
-            c.drawRoundRect(r, 6, 6, paint);
-            float x1 = rtl ? w - pad * 2 - icon - l2 : tx;
-            r.set(x1, top + 24, x1 + l2, top + 34);
-            c.drawRoundRect(r, 6, 6, paint);
+        float size = Ui.dp(getContext(), 30), gap = Ui.dp(getContext(), 10);
+        float cx = getWidth() / 2f, cy = getHeight() / 2f - Ui.dp(getContext(), 14);
+        float[][] at = {{-1, -1}, {0, -1}, {0, 0}, {-1, 0}};
+        int accent = Ui.color(getContext(), R.color.accent);
+        for (int i = 0; i < 4; i++) {
+            float t = (phase - i * 0.25f + 1f) % 1f;
+            float k = t < 0.5f ? (float) Math.sin(t * 2 * Math.PI) : 0f;
+            float s = size * (0.82f + 0.18f * k);
+            float x = cx + at[i][0] * (size + gap) + gap / 2f + size / 2f;
+            float y = cy + at[i][1] * (size + gap) + gap / 2f + size / 2f - Ui.dp(getContext(), 6) * k;
+            r.set(x - s / 2f, y - s / 2f, x + s / 2f, y + s / 2f);
+            paint.setColor(accent);
+            paint.setAlpha(70 + (int) (185 * k));
+            c.drawRoundRect(r, s * 0.3f, s * 0.3f, paint);
         }
+        paint.setColor(Ui.color(getContext(), R.color.text_secondary));
+        paint.setTextSize(Ui.dp(getContext(), 14));
+        paint.setTextAlign(Paint.Align.CENTER);
+        c.drawText(label, cx, cy + size + gap + Ui.dp(getContext(), 40), paint);
     }
 }

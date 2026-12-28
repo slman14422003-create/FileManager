@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.IntConsumer;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -80,12 +81,19 @@ final class Versions {
     }
 
     static List<Group> scan(Context c, File root, BooleanSupplier stop) {
+        return scan(c, root, stop, n -> {
+        });
+    }
+
+    static List<Group> scan(Context c, File root, BooleanSupplier stop, IntConsumer progress) {
         List<Item> found = new ArrayList<>();
         walk(c, root, 0, found, stop);
         Map<String, List<Item>> byKey = new LinkedHashMap<>();
+        int done = 0;
         for (Item it : found) {
             if (stop.getAsBoolean()) break;
-            describe(c, it, stop);
+            if (++done % 25 == 0) progress.accept(done);
+            describe(c, it);
             if (it.key == null) continue;
             String k = it.kind + ":" + it.key;
             List<Item> l = byKey.get(k);
@@ -98,6 +106,7 @@ final class Versions {
         List<Group> out = new ArrayList<>();
         for (List<Item> l : byKey.values()) {
             if (l.size() < 2 || stop.getAsBoolean()) continue;
+            for (Item it : l) if (it.kind == FOLDER) measure(it, it.file, 0, new int[]{1500}, stop);
             Collections.sort(l, (a, b) -> a.code != b.code ? Long.compare(b.code, a.code) : Long.compare(b.time, a.time));
             Item newest = l.get(0);
             Group g = new Group(newest);
@@ -138,7 +147,7 @@ final class Versions {
             String n = f.getName();
             if (n.startsWith(".")) continue;
             if (f.isDirectory()) {
-                if (Cats.isLink(f) || n.equals(old) || (depth == 0 && SKIP.contains(n))) continue;
+                if (Cats.isLink(f) || n.equals(old) || n.equals("node_modules") || n.equals("build") || (depth == 0 && SKIP.contains(n))) continue;
                 boolean standard = n.equals(Environment.DIRECTORY_DOWNLOADS) || n.equals(Environment.DIRECTORY_DOCUMENTS);
                 if (!standard && (project(f) || wrapper(f))) {
                     out.add(new Item(f, FOLDER));
@@ -166,11 +175,10 @@ final class Versions {
         return false;
     }
 
-    private static void describe(Context c, Item it, BooleanSupplier stop) {
+    private static void describe(Context c, Item it) {
         if (it.kind == FOLDER) {
             it.key = ProjectKey.of(it.file.getName());
             it.time = it.file.lastModified();
-            if (it.key != null) measure(it, it.file, 0, new int[]{3000}, stop);
             return;
         }
         it.size = it.file.length();
