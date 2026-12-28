@@ -55,7 +55,16 @@ public final class OpService extends Service {
         cancelOngoing(c);
     };
 
-    private static volatile boolean foregrounded;
+    private static OpService self;
+    private static int pending;
+
+    private static final Runnable STOP = () -> {
+        synchronized (LOCK) {
+            if (!ACTIVE.isEmpty() || pending > 0 || self == null) return;
+            self.stopForeground(true);
+            self.stopSelf();
+        }
+    };
 
     /** Starts tracking an operation. Pass the returned token to {@link #end}. */
     static int begin(Context c, String t, Runnable cancel) {
@@ -71,10 +80,12 @@ public final class OpService extends Service {
             MAIN.removeCallbacks(CLEANUP);   // a new operation arrived: a pending clean-up must not remove its notification
             if (first) {
                 try {
+                    pending++;
                     Intent i = new Intent(app, OpService.class);
                     if (Build.VERSION.SDK_INT >= 26) app.startForegroundService(i);
                     else app.startService(i);
                 } catch (Throwable ignored) {
+                    pending--;
                     // not allowed to start a foreground service right now (app in background): the progress notification
                     // is then posted on its own and removed explicitly by end(), so it can never get stuck
                     post();
@@ -114,12 +125,7 @@ public final class OpService extends Service {
         }
         if (c == null) return;
         if (last) {
-            try {
-                // stopping a service that has not called startForeground() yet crashes the app; a pending start sees
-                // that nothing is active, shows the notification and stops itself
-                if (foregrounded) c.stopService(new Intent(c, OpService.class));
-            } catch (Throwable ignored) {
-            }
+            MAIN.post(STOP);
             clearSoon(c);
         }
         if (doneText != null) showDone(c, doneText);
@@ -221,7 +227,6 @@ public final class OpService extends Service {
             boolean idle;
             synchronized (LOCK) {
                 n = build(this);
-                idle = ACTIVE.isEmpty();
             }
             // startForeground() must always follow startForegroundService(), even when the work already finished
             if (Build.VERSION.SDK_INT >= 29) {
@@ -229,12 +234,19 @@ public final class OpService extends Service {
             } else {
                 startForeground(ID, n);
             }
-            foregrounded = true;
+            synchronized (LOCK) {
+                self = this;
+                if (pending > 0) pending--;
+                idle = ACTIVE.isEmpty() && pending == 0;
+            }
             if (idle) {
                 stopForeground(true);
                 stopSelf();
             }
         } catch (Throwable t) {
+            synchronized (LOCK) {
+                if (pending > 0) pending--;
+            }
             stopSelf();
         }
         return START_NOT_STICKY;
@@ -255,10 +267,10 @@ public final class OpService extends Service {
 
     @Override
     public void onDestroy() {
-        foregrounded = false;
         super.onDestroy();
         boolean idle;
         synchronized (LOCK) {
+            if (self == this) self = null;
             idle = ACTIVE.isEmpty();
         }
         if (idle) cancelOngoing(this);

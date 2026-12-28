@@ -20,20 +20,28 @@ public final class GuardService extends Service {
     private static final String CH_LIVE = "guard_live";
     private static final int ID_LIVE = 7102;
 
+    private static volatile boolean starting;
+
     static void ensure(Context c) {
         try {
             Context app = c.getApplicationContext();
             if (!GuardCore.canRun(app)) return;
             Intent i = new Intent(app, GuardService.class);
-            if (Build.VERSION.SDK_INT >= 26) app.startForegroundService(i);
-            else app.startService(i);
+            if (Build.VERSION.SDK_INT >= 26) {
+                starting = true;
+                app.startForegroundService(i);
+            } else {
+                app.startService(i);
+            }
         } catch (Throwable ignored) {
+            starting = false;
         }
     }
 
     static void halt(Context c) {
         try {
             GuardCore.stop();
+            if (starting) return;
             c.getApplicationContext().stopService(new Intent(c.getApplicationContext(), GuardService.class));
         } catch (Throwable ignored) {
         }
@@ -66,7 +74,9 @@ public final class GuardService extends Service {
             } else {
                 startForeground(ID_LIVE, n);
             }
+            starting = false;
         } catch (Throwable t) {
+            starting = false;
             stopSelf();
             return START_NOT_STICKY;
         }

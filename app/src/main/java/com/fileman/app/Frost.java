@@ -83,7 +83,9 @@ final class Frost {
                 backdrop = null;
                 if (b != null && b.getParent() instanceof ViewGroup) {
                     b.animate().alpha(0f).setDuration(Fx.dur(b.getContext(), 160L))
-                            .withEndAction(() -> ((ViewGroup) b.getParent()).removeView(b)).start();
+                            .withEndAction(() -> {
+                                if (b.getParent() instanceof ViewGroup) ((ViewGroup) b.getParent()).removeView(b);
+                            }).start();
                 }
             }
         };
