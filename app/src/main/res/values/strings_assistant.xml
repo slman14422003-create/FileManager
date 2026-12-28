@@ -27,4 +27,8 @@
     <string name="name_edit_hint">اضغط مطولًا على ملف لتعديل اسمه المقترح</string>
     <string name="ver_sub">الأحدث تبقى دائمًا</string>
     <string name="ver_moved">نُقلت %1$d نسخة قديمة إلى «نسخ قديمة»</string>
+    <string name="loading_files">جارٍ التحميل…</string>
+    <string name="ver_progress">جارٍ الفحص… %1$d</string>
+    <string name="zip_contents">العناصر</string>
+    <string name="zip_saved">وفّرت %1$d%%</string>
 </resources>

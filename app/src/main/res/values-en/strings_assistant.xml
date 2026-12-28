@@ -27,4 +27,8 @@
     <string name="name_edit_hint">Long press a file to edit its suggested name</string>
     <string name="ver_sub">The newest stays</string>
     <string name="ver_moved">Moved %1$d old versions to Old versions</string>
+    <string name="loading_files">Loading…</string>
+    <string name="ver_progress">Scanning… %1$d</string>
+    <string name="zip_contents">Contents</string>
+    <string name="zip_saved">%1$d%% saved</string>
 </resources>

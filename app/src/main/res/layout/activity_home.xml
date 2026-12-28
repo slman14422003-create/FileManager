@@ -26,7 +26,7 @@
             android:orientation="horizontal"
             android:paddingStart="@dimen/gutter"
             android:paddingTop="10dp"
-            android:paddingEnd="8dp"
+            android:paddingEnd="@dimen/gutter"
             android:paddingBottom="6dp">
 
             <ImageView
@@ -109,6 +109,7 @@
                 android:id="@+id/btnSettings"
                 style="@style/IconButton"
                 android:tint="?attr/cAccent"
+                android:layout_marginEnd="10dp"
                 android:contentDescription="@string/settings"
                 android:src="@drawable/ic_settings" />
 

@@ -7,7 +7,6 @@
 
     <include layout="@layout/view_header" />
 
-    <!-- archive summary: three numbers in one rounded group, like the iPhone storage screen -->
     <LinearLayout
         android:id="@+id/statCard"
         android:layout_width="match_parent"
@@ -18,8 +17,8 @@
         android:layout_marginBottom="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="18dp"
-        android:paddingBottom="16dp">
+        android:paddingTop="16dp"
+        android:paddingBottom="10dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -107,7 +106,48 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- path inside the archive with the size pill on the far side -->
+    <LinearLayout
+        android:id="@+id/ratioRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/gutter"
+        android:layout_marginEnd="@dimen/gutter"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="6dp">
+
+        <ProgressBar
+            android:id="@+id/ratioBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="6dp"
+            android:layout_weight="1"
+            android:max="100"
+            android:progressDrawable="@drawable/progress_rounded" />
+
+        <TextView
+            android:id="@+id/ratioText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:textColor="?attr/cTextSecondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/sectionTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="28dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="28dp"
+        android:textAlignment="viewStart"
+        android:textColor="?attr/cTextSecondary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -221,8 +261,9 @@
 
             <Button
                 android:id="@+id/extractBtn"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:minWidth="220dp"
                 android:elevation="10dp"
                 android:gravity="center"
                 android:stateListAnimator="@animator/press_scale"

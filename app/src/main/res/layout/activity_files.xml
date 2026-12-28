@@ -493,7 +493,9 @@
         android:layout_width="300dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="?attr/cGroupBg">
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:tag="glass:30:190:s">
 
     <LinearLayout
         android:layout_width="match_parent"
