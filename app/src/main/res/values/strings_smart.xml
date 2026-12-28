@@ -23,7 +23,7 @@
         <item quantity="many">%1$d عنصرًا قابلًا للتنظيف</item>
         <item quantity="other">%1$d عنصر قابل للتنظيف</item>
     </plurals>
-    <string name="sm_k_dup">نسخ مكررة في الدردشات</string>
+    <string name="sm_k_dup">ملفات مكررة</string>
     <string name="sm_k_apk">ملفات تثبيت مثبّتة مسبقًا</string>
     <string name="sm_k_stale">ملفات كبيرة غير مستخدمة منذ شهور</string>
     <string name="sm_k_junk">مخلفات وملفات مؤقتة</string>

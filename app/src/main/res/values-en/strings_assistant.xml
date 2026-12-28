@@ -31,4 +31,9 @@
     <string name="ver_progress">Scanning… %1$d</string>
     <string name="zip_contents">Contents</string>
     <string name="zip_saved">%1$d%% saved</string>
+    <string name="sm_k_sim">Similar photos</string>
+    <string name="sm_k_zip">Already extracted archives</string>
+    <string name="sm_sim_of">Looks like %1$s</string>
+    <string name="sm_zip_note">Already in %1$s</string>
+    <string name="ver_installed">%1$s (installed)</string>
 </resources>

@@ -19,7 +19,7 @@
         <item quantity="one">%1$d item can be cleaned</item>
         <item quantity="other">%1$d items can be cleaned</item>
     </plurals>
-    <string name="sm_k_dup">Duplicate chat media</string>
+    <string name="sm_k_dup">Duplicate files</string>
     <string name="sm_k_apk">Installers of apps already installed</string>
     <string name="sm_k_stale">Large files unused for months</string>
     <string name="sm_k_junk">Junk and temporary files</string>
