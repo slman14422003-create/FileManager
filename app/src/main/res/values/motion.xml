@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="motion_fast">160</integer>
+    <integer name="motion_normal">300</integer>
+    <integer name="motion_push">430</integer>
+    <integer name="motion_pop">400</integer>
+    <integer name="motion_tab_in">280</integer>
+    <integer name="motion_tab_out">140</integer>
+    <integer name="motion_sheet_in">380</integer>
+    <integer name="motion_sheet_out">230</integer>
+</resources>

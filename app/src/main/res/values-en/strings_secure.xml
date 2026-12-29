@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sx_a_count">%1$d apps selected</string>
+
+    <plurals name="sd_summary">
+        <item quantity="one">%1$d item • %2$s</item>
+        <item quantity="other">%1$d items • %2$s</item>
+    </plurals>
+    <string name="sd_measuring">Measuring…</string>
+    <string name="sd_passes_title">Overwrite passes</string>
+    <string name="sd_passes_hint">Each pass writes new data over every byte of the file. More passes are safer but take longer.</string>
+    <string name="sd_opt_title">More options</string>
+    <string name="sd_tg_zero">Zero pass</string>
+    <string name="sd_tg_zero_sub">The second pass writes zeros between random passes</string>
+    <string name="sd_tg_rename">Scramble the file name</string>
+    <string name="sd_tg_rename_sub">Renamed to a random name right before deleting</string>
+    <string name="sd_tg_traces">Clear traces</string>
+    <string name="sd_tg_traces_sub">Removed from search, favorites, pins and previews</string>
+    <string name="sd_next">Next</string>
+    <string name="sd_finish">Done</string>
+
+    <string name="sd_warn">This cannot be undone and nothing goes to the trash. The file is corrupted at once, but flash storage may keep old copies of blocks because of how it works, so physical destruction is not guaranteed. Use the encrypted vault for sensitive documents.</string>
+    <string name="sd_st1">1. Corrupt the file</string>
+    <string name="sd_st1_sub">Random data over the start, the end and samples of the file, so it is unusable at once</string>
+    <string name="sd_st2">2. Overwrite the file</string>
+    <string name="sd_st2_sub">%1$d full pass(es) over every byte</string>
+    <string name="sd_st3">3. Delete for good</string>
+    <string name="sd_st3_sub">Cut to zero, delete and clear traces</string>
+    <string name="sd_start">Start permanent delete</string>
+    <string name="sd_stop">Stop</string>
+    <string name="sd_stopping">Will stop after the current file…</string>
+    <string name="sd_stopped">Stopped. Files that were not deleted are already unusable.</string>
+    <string name="sd_preparing">Preparing…</string>
+    <string name="vk_sms_denied">The system did not grant the permission to receive messages. On Android 13 and later this permission can be restricted for apps installed outside a store: open App info, then the ⋮ menu, then \"Allow restricted settings\", and enable the permission afterwards.</string>
+</resources>

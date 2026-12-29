@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <root-path name="storage" path="storage/" />
+    <root-path name="media" path="mnt/media_rw/" />
+    <external-path name="external" path="." />
+    <external-files-path name="appfiles" path="." />
+    <cache-path name="apk" path="apk/" />
+    <cache-path name="zipview" path="zipview/" />
+    <cache-path name="incoming" path="incoming/" />
+    <cache-path name="inst" path="inst/" />
+    <cache-path name="share" path="share/" />
+    <files-path name="apks" path="apks/" />
+</paths>
