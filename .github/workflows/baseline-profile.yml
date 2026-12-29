@@ -1,0 +1,85 @@
+name: Baseline Profile
+
+# Checks the baseline profile (app/src/main/baseline-prof.txt, applied by androidx.profileinstaller):
+#   1. every class named in a rule still has a source file
+#   2. the compiled profile really ends up inside the release APK
+# It publishes nothing; the normal build lives in build.yml.
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'app/src/main/baseline-prof.txt'
+      - 'app/src/main/java/**'
+      - 'app/build.gradle'
+      - 'app/proguard-rules.pro'
+      - '.github/workflows/baseline-profile.yml'
+  pull_request:
+    paths:
+      - 'app/src/main/baseline-prof.txt'
+      - 'app/src/main/java/**'
+      - 'app/build.gradle'
+      - 'app/proguard-rules.pro'
+      - '.github/workflows/baseline-profile.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baseline-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    name: Validate and verify baseline profile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate rules
+        shell: bash
+        run: |
+          F=app/src/main/baseline-prof.txt
+          SRC=app/src/main/java
+          [ -s "$F" ] || { echo "::error title=Baseline profile::$F is missing or empty"; exit 1; }
+          BAD=0
+          while read -r CLS; do
+            [ -f "$SRC/$CLS.java" ] || { echo "::error file=$F,title=Baseline profile::class $CLS has no source file"; BAD=1; }
+          done < <(grep -vE '^\s*(#|$)' "$F" | sed -nE 's#^[HSP]*L([A-Za-z0-9_/]+)[;$].*#\1#p' | sort -u)
+          [ "$BAD" = 0 ] || exit 1
+          RULES="$(grep -cvE '^\s*(#|$)' "$F")"
+          echo "Baseline profile: $RULES rules, all classes found"
+          echo "BASELINE_RULES=$RULES" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK (API 36)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-36 build-tools;36.0.0'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      # No signing secrets here: the release build falls back to the debug key, which is fine for a check
+      - name: Build release APK
+        env:
+          UPDATE_REPO: ${{ github.repository }}
+        run: gradle assembleRelease --stacktrace
+
+      - name: Verify the profile is inside the APK
+        shell: bash
+        run: |
+          APK="$(ls app/build/outputs/apk/release/*.apk | head -n1)"
+          if unzip -l "$APK" | grep -q 'assets/dexopt/baseline.prof'; then
+            echo "✅ baseline.prof is inside $(basename "$APK") (${BASELINE_RULES:-?} rules)"
+            echo "### ✅ Baseline Profile: ${BASELINE_RULES:-?} rules, compiled into the release APK" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error title=Baseline profile::assets/dexopt/baseline.prof is missing from the release APK"
+            exit 1
+          fi
