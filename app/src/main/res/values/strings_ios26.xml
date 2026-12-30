@@ -27,4 +27,6 @@
     <string name="places_recent_folders">آخر المجلدات</string>
     <string name="set_glass">شفافية الزجاج</string>
     <string name="set_glass_sub">من زجاج صافٍ إلى سطح معتم قليلاً</string>
+    <string name="set_liquid_glass">الزجاج السائل</string>
+    <string name="set_liquid_glass_sub">إيقاف كل تأثيرات الزجاج في التطبيق والاكتفاء بسطوح ثابتة</string>
 </resources>

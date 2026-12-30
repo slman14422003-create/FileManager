@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_peer_search">Searching for nearby devices…</string>
+    <string name="sh_peer_connected">Connected</string>
+    <string name="sh_peer_sending">Sending</string>
+    <string name="sh_peer_unknown">Device</string>
+    <string name="sh_offer_title">Files from %1$s</string>
+    <string name="sh_offer_accept">Accept</string>
+    <string name="sh_offer_reject">Decline</string>
+    <string name="sh_offer_pick">Choose files</string>
+    <string name="sh_offer_more">and %1$d more</string>
+</resources>

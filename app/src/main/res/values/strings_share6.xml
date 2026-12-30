@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_peer_search">يبحث عن أجهزة قريبة…</string>
+    <string name="sh_peer_connected">متصل</string>
+    <string name="sh_peer_sending">يرسل</string>
+    <string name="sh_peer_unknown">جهاز</string>
+    <string name="sh_offer_title">ملفات من %1$s</string>
+    <string name="sh_offer_accept">قبول</string>
+    <string name="sh_offer_reject">رفض</string>
+    <string name="sh_offer_pick">اختيار الملفات</string>
+    <string name="sh_offer_more">و%1$d ملفات أخرى</string>
+</resources>

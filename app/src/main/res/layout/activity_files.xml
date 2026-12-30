@@ -330,7 +330,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/gutter"
         android:layout_marginTop="6dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="@dimen/bar_gap"
         android:layout_marginEnd="@dimen/gutter"
         android:visibility="gone"
         android:tag="glass:20:210:s">
@@ -388,7 +388,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/gutter"
         android:layout_marginTop="6dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="@dimen/bar_gap"
         android:layout_marginEnd="@dimen/gutter"
         android:visibility="gone"
         android:tag="glass:20:210:s">

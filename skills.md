@@ -1,5 +1,27 @@
 # skills — FileManager
 
+- 2026-12-30 Liquid glass clarity: one painter (GlassFx.edge) draws sheen, base hairline and rim highlight for GlassDrawable and Frost; light and dark use different strengths; blur radii lowered.
+- 2026-12-30 FLAT (glass off or low power) is opaque: fills and Glass.inset are composited to solid colours with a stroke_soft border. Glass.ground is the fallback ground; Frost adds one window backdrop only and no second pane blur. Bg is an executor helper and RowBg already paints opaque fills, so both are unchanged.
+- 2026-12-30 Verify on a device: glass in light and dark themes and with the switch off.
+- 2026-12-30 Floating bars: Edges.barClearance measures the highest visible of nav capsule, paste bar and selection bar plus dimen bar_gap (10dp); UndoBar follows it through a global layout listener.
+- 2026-12-30 pasteBar, selBar and the StorageActivity selection bar use bar_gap and the gutter. NavBar, FadePlate and LensRow are unchanged.
+- 2026-12-30 No separate second-screen bar exists in the sources; the StorageActivity selection bar was treated as that bar.
+- 2026-12-30 Share UI: SharePeers device cards (initial, stable colour, searching/connected/sending), percent and speed under the ring, transfer summary; ShareOffer bottom card (accept, decline, choose files) after the receiver gets the list.
+- 2026-12-30 PulseView, Ui.successPop and Ui.animateProgress now honour Fx.motion. ShareNet, ShareServer, ShareClient, ShareProto and ShareCrypt are unchanged.
+- 2026-12-30 Peer state is global (the server only reports total bytes), so all connected cards show the same state. New strings are in strings_share6.xml (values, values-en).
+- 2026-12-30 Sheets and menus: Layout.sheetWidth (gutter, DisplaySize, max 480dp), Layout.sheetBodyMax for landscape, radius 26dp, rows 50dp minimum.
+- 2026-12-30 Applies to ActionSheet, SelectionSheet, Dlg, LangSheet, SaveSheet and GlassMenu; long content in LangSheet, SaveSheet and GlassMenu now scrolls. Selection and cancel behaviour unchanged.
+- 2026-12-30 Verify on a device: small phone, landscape and tablet.
+- 2026-12-30 Static checks only (brackets, resources, imports, own members, javac diagnostics diff without Android SDK, build.yml guards): no problems found.
+- 2026-12-30 Not built: verify assembleRelease, lint and unit tests on CI.
+- 2026-12-30 Not tested at runtime: spring animations, Frost capture and a two-device transfer.
+
+- 2026-12-30 AirView (send/receive radar used by Share, Home, Files and Receive screens): soft accent halo behind the rings, glossy highlight on the disc, eased packet travel with a trailing ghost packet, smooth ring fade, and a one-shot ring burst on DONE. Public API unchanged (setMode, palette, disc, icon, setProgress, popIn, start, stop). Shaders are rebuilt only when size, palette or disc factor changes.
+- 2026-12-30 Not built locally: verify assembleRelease on CI and check the send and receive screens on a device.
+
+- 2026-12-30 Liquid glass master switch: Store.liquidGlass (default on) gates Blur.enabled, so Glass.quality is FLAT when off and every glass pane, sheet and bar falls back to solid fills. Appearance has the switch above the clarity slider (which disables while off). Not built locally: verify assembleRelease on CI.
+- 2026-12-30 Settings root split into three grouped sections (Look, Protection, Device) with iOS-style spacing. Strings set_liquid_glass and set_liquid_glass_sub in values and values-en.
+
 - 2026-12-30 CI fix: FmDrawer called startActivity without a receiver (error already in the uploaded sources); now a.startActivity.
 - Rule: Fm* helper classes are not Activities; call Activity methods through `a`.
 - AST scan finds no other unresolved unqualified call; unit tests and release build still to be verified on CI.

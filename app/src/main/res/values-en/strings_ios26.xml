@@ -27,4 +27,6 @@
     <string name="places_recent_folders">Recent folders</string>
     <string name="set_glass">Glass clarity</string>
     <string name="set_glass_sub">From clear glass to a nearly solid surface</string>
+    <string name="set_liquid_glass">Liquid glass</string>
+    <string name="set_liquid_glass_sub">Turn off every glass effect in the app and use solid surfaces</string>
 </resources>
