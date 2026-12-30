@@ -1,5 +1,8 @@
 # skills — FileManager
 
+- 2026-12-30 CI fix: FmDrawer called startActivity without a receiver (error already in the uploaded sources); now a.startActivity.
+- Rule: Fm* helper classes are not Activities; call Activity methods through `a`.
+- AST scan finds no other unresolved unqualified call; unit tests and release build still to be verified on CI.
 - 2026-12-30 File manager audit: fixed stuck progress notification, cancel in Details, case-only rename, favorites/pins left under deleted folders, clipboard lost on failed paste, share MIME, failed undo being wiped on next launch.
 - 2026-12-30 Dead code removed: unreachable speech/tashkeel chain (9 classes + assets/tashkeel_dict.txt), ListFlip, SharedOpen, commons-io FilenameUtils, unused methods, fields and imports.
 - 2026-12-30 Checked by static scan and javac diagnostics diff only (no Android SDK): verify assembleRelease and unit tests on CI.
