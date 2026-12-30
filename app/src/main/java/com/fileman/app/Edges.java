@@ -5,7 +5,6 @@ import android.content.Context;
 import android.os.Build;
 import android.provider.Settings;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.Window;
 
 import androidx.core.graphics.Insets;
@@ -67,12 +66,24 @@ final class Edges {
         int fallback = Ui.dp(a, 96);
         try {
             View content = a.findViewById(android.R.id.content);
-            View bar = content == null ? null : content.findViewWithTag(Layout.NAV_TAG);
-            if (bar == null) return Ui.dp(a, 24);
-            if (bar.getHeight() <= 0) return fallback;
-            int margin = bar.getLayoutParams() instanceof ViewGroup.MarginLayoutParams
-                    ? ((ViewGroup.MarginLayoutParams) bar.getLayoutParams()).bottomMargin : 0;
-            return bar.getHeight() + margin + Ui.dp(a, 12);
+            if (content == null || content.getHeight() <= 0) return fallback;
+            View nav = content.findViewWithTag(Layout.NAV_TAG);
+            View[] bars = {nav, content.findViewById(R.id.pasteBar), content.findViewById(R.id.selBar)};
+            int[] at = new int[2];
+            content.getLocationInWindow(at);
+            int floor = at[1] + content.getHeight() - content.getPaddingBottom();
+            int top = 0;
+            for (View bar : bars) {
+                if (bar == null || !bar.isShown()) continue;
+                if (bar.getHeight() <= 0) {
+                    top = Math.max(top, fallback - Layout.barGap(a));
+                    continue;
+                }
+                bar.getLocationInWindow(at);
+                int edge = at[1] - Math.round(bar.getTranslationY()) + (bar == nav ? bar.getPaddingTop() : 0);
+                top = Math.max(top, floor - edge);
+            }
+            return top > 0 ? top + Layout.barGap(a) : Ui.dp(a, 24);
         } catch (Throwable t) {
             return fallback;
         }

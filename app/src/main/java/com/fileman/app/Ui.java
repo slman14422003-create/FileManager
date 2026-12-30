@@ -354,6 +354,10 @@ public final class Ui {
         if (bar == null) return;
         int from = bar.getProgress();
         if (from == target) return;
+        if (!Fx.motion(bar.getContext())) {
+            bar.setProgress(target);
+            return;
+        }
         android.animation.ValueAnimator va = android.animation.ValueAnimator.ofInt(from, target);
         va.setDuration(Motion.SLOW);
         va.setInterpolator(Motion.OUT);
@@ -363,6 +367,12 @@ public final class Ui {
 
     public static void successPop(View v) {
         if (v == null) return;
+        if (!Fx.motion(v.getContext())) {
+            v.setScaleX(1f);
+            v.setScaleY(1f);
+            v.setAlpha(1f);
+            return;
+        }
         v.setScaleX(0.7f);
         v.setScaleY(0.7f);
         v.setAlpha(0f);

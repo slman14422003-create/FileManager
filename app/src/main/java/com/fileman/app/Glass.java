@@ -3,6 +3,8 @@ package com.fileman.app;
 import android.content.Context;
 import android.os.Build;
 
+import androidx.core.graphics.ColorUtils;
+
 final class Glass {
     static final int FLAT = 0, LIGHT = 1, FULL = 2;
 
@@ -20,12 +22,21 @@ final class Glass {
 
     static int fillAlpha(Context c) {
         int clarity = Math.max(0, Math.min(100, Store.glassClarity(c)));
-        return 0x1C + clarity * (0xC0 - 0x1C) / 100;
+        int low = dark(c) ? 0x24 : 0x48;
+        return low + clarity * (0xC8 - low) / 100;
     }
 
     static int inset(Context c) {
-        if (quality(c) == FLAT) return Ui.color(c, R.color.field);
+        if (quality(c) == FLAT) return solid(c, Ui.color(c, R.color.field));
         return dark(c) ? 0x1AFFFFFF : 0x8CFFFFFF;
+    }
+
+    static int ground(Context c) {
+        return Ui.color(c, R.color.bg) | 0xFF000000;
+    }
+
+    static int solid(Context c, int color) {
+        return ColorUtils.compositeColors(color, Ui.color(c, R.color.surface) | 0xFF000000);
     }
 
     static int tint(Context c, int color) {

@@ -94,6 +94,14 @@ public final class Store {
         sp(c).edit().putInt("glass_clarity", v).apply();
     }
 
+    public static boolean liquidGlass(Context c) {
+        return sp(c).getBoolean("liquid_glass", true);
+    }
+
+    public static void setLiquidGlass(Context c, boolean on) {
+        sp(c).edit().putBoolean("liquid_glass", on).apply();
+    }
+
     public static int motionLevel(Context c) {
         return sp(c).getInt("motion_level", 0);
     }

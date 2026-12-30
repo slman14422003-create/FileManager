@@ -40,6 +40,10 @@ public final class PulseView extends View {
 
     public void start() {
         if (animator != null) return;
+        if (!Fx.motion(getContext())) {
+            invalidate();
+            return;
+        }
         phase = (SystemClock.uptimeMillis() % PERIOD) / (float) PERIOD;
         animator = ValueAnimator.ofFloat(0f, 1f);
         animator.setDuration(PERIOD);

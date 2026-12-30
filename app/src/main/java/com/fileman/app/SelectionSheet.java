@@ -50,7 +50,7 @@ final class SelectionSheet {
 
         final LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPaddingRelative(Ui.dp(c, 10), Ui.dp(c, 6), Ui.dp(c, 10), Ui.dp(c, 12));
+        root.setPaddingRelative(0, Ui.dp(c, 6), 0, Ui.dp(c, 12));
 
         final LinearLayout panel = new LinearLayout(c);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -226,8 +226,7 @@ final class SelectionSheet {
             w.setWindowAnimations(R.style.SheetAnim);
             w.setBackgroundDrawable(new ColorDrawable(0));
             w.setDimAmount(base);
-            int ww = Math.min(c.getResources().getDisplayMetrics().widthPixels, Ui.dp(c, 560));
-            w.setLayout(ww, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setLayout(Layout.sheetWidth(c), ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         Blur.dialogWindow(w, c, true);
         Dlg.attachDrag(gripBox, root, ref, base);

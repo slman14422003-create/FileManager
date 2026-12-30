@@ -88,7 +88,9 @@ public class ShareSendActivity extends BaseActivity {
     private ShareLink link;
     private int ipTries;
 
-    private TextView liveStatus, livePeers, liveSpeed;
+    private TextView liveStatus, liveSpeed, liveRate;
+    private SharePeers livePeers;
+    private LinearLayout liveSummary;
     private ProgressBar liveBar;
     private long lastBytes;
     private long lastTick;
@@ -1284,6 +1286,11 @@ public class ShareSendActivity extends BaseActivity {
         wrapLp.topMargin = Ui.dp(this, 10);
         LinearLayout qrCol = ShareUi.column(this, 18);
         qrCol.addView(qrWrap, wrapLp);
+        liveRate = Ui.body(this, "", 20, R.color.text_primary);
+        liveRate.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        liveRate.setGravity(Gravity.CENTER_HORIZONTAL);
+        liveRate.setVisibility(View.GONE);
+        qrCol.addView(liveRate, new LinearLayout.LayoutParams(-1, -2));
         content.addView(ShareUi.stage(this, ShareUi.SEND, qrCol));
 
         livePulse = new PulseView(this);
@@ -1320,8 +1327,12 @@ public class ShareSendActivity extends BaseActivity {
         content.addView(Ui.noteCard(this, getString(R.string.sx_live_steps), R.color.info));
 
         content.addView(Ui.sectionTitle(this, getString(R.string.sh_activity)));
-        livePeers = Ui.body(this, getString(R.string.sh_devices_none), 15, R.color.text_primary);
+        livePeers = new SharePeers(this);
         content.addView(livePeers);
+        liveSummary = new LinearLayout(this);
+        liveSummary.setOrientation(LinearLayout.VERTICAL);
+        liveSummary.setVisibility(View.GONE);
+        content.addView(liveSummary);
         liveSpeed = Ui.body(this, "", 14, R.color.text_secondary);
         content.addView(liveSpeed);
         liveBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -1348,6 +1359,10 @@ public class ShareSendActivity extends BaseActivity {
     private void showAir(final boolean on) {
         if (liveAir == null || qrView == null) return;
         airShown = on;
+        if (liveRate != null) {
+            liveRate.setText("");
+            liveRate.setVisibility(on ? View.VISIBLE : View.GONE);
+        }
         if (on) {
             if (livePulse != null) livePulse.stop();
             qrView.animate().alpha(0f).scaleX(0.8f).scaleY(0.8f).setDuration(Fx.dur(this, 220)).withEndAction(() -> {
@@ -1516,15 +1531,12 @@ public class ShareSendActivity extends BaseActivity {
             lastTick = now;
             lastBytes = bytes;
             List<String> peers = server.peers();
+            livePeers.update(peers, inst >= 1024 && server.received.get() <= lastRecv);
             if (peers.isEmpty()) {
-                livePeers.setText(R.string.sh_devices_none);
                 if (airShown && liveAir != null && liveAir.mode() != AirView.DONE) showAir(false);
                 if (livePulse != null && !airShown) livePulse.start();
-            } else {
-                StringBuilder sb = new StringBuilder(getString(R.string.sh_devices, peers.size()));
-                for (String p : peers) sb.append('\n').append(p);
-                livePeers.setText(sb.toString());
-                if (!airShown) showAir(true);
+            } else if (!airShown) {
+                showAir(true);
             }
             if (airShown && liveAir != null) {
                 long tot = Math.max(1, server.total());
@@ -1541,6 +1553,8 @@ public class ShareSendActivity extends BaseActivity {
                 else liveAir.setMode(AirView.IDLE);
                 lastRecv = rcv;
                 if (snt > 0 || allSent) liveAir.setProgress(Math.min(1f, snt / (float) tot));
+                liveRate.setText((int) Math.min(100, snt * 100 / tot) + "%  \u00B7  " + Fmt.size((long) speed) + "/s");
+                showSummary(allSent);
             }
             long total = Math.max(1, server.total());
             liveSpeed.setText(getString(R.string.sh_live_stats, Fmt.size(server.sent.get()), Fmt.size(server.received.get()),
@@ -1550,6 +1564,33 @@ public class ShareSendActivity extends BaseActivity {
             ui.postDelayed(this, 500);
         }
     };
+
+    private void showSummary(boolean on) {
+        if (!on) {
+            liveSummary.setVisibility(View.GONE);
+            return;
+        }
+        if (liveSummary.getVisibility() == View.VISIBLE) return;
+        liveSummary.removeAllViews();
+        LinearLayout stats = new LinearLayout(this);
+        stats.addView(ShareUi.stat(this, String.valueOf(server.count()), getString(R.string.sm_files)),
+                new LinearLayout.LayoutParams(0, -2, 1f));
+        stats.addView(ShareUi.stat(this, Fmt.size(server.sent.get()), getString(R.string.sm_size)),
+                new LinearLayout.LayoutParams(0, -2, 1f));
+        liveSummary.addView(Ui.block(this, stats));
+        List<String> names = new ArrayList<>();
+        for (Group g : groups) for (ShareItem i : g.items) names.add(i.rel.substring(i.rel.lastIndexOf('/') + 1));
+        int shown = Math.min(names.size(), 8);
+        for (int i = 0; i < shown; i++) {
+            TextView t = Ui.body(this, names.get(i), 14, R.color.text_secondary);
+            t.setSingleLine(true);
+            t.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+            liveSummary.addView(t);
+        }
+        if (names.size() > shown) liveSummary.addView(Ui.footer(this, getString(R.string.sh_offer_more, names.size() - shown)));
+        liveSummary.setVisibility(View.VISIBLE);
+        for (int i = 0; i < liveSummary.getChildCount(); i++) Ui.enter(liveSummary.getChildAt(i), i);
+    }
 
     private void confirmStop() {
         new Dlg(this).setTitle(R.string.sh_stop)

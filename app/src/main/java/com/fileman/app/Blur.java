@@ -56,7 +56,8 @@ final class Blur {
 
     static boolean enabled(Context c) {
         Context app = c.getApplicationContext();
-        return !Store.reduceMotion(app) && !weakDevice(app) && !powerSaving(app) && Fx.tier(app) >= Fx.TIER_BALANCED;
+        return Store.liquidGlass(app) && !Store.reduceMotion(app) && !weakDevice(app) && !powerSaving(app)
+                && Fx.tier(app) >= Fx.TIER_BALANCED;
     }
 
     private static boolean weakDevice(Context c) {
@@ -390,7 +391,7 @@ final class Blur {
             int overlay = (base & 0x00FFFFFF) | (alpha << 24);
             boolean modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
             v.setupWith((BlurTarget) st.target, modern ? 3f : 6f, false)
-                    .setBlurRadius(Math.min(MAX_RADIUS, modern ? 10f : 5f))
+                    .setBlurRadius(Math.min(MAX_RADIUS, modern ? 8f : 4f))
                     .setOverlayColor(overlay);
             if (r > 0) v.setBackground(edge(a, r));
         } else {
@@ -449,7 +450,7 @@ final class Blur {
         try {
             w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
             WindowManager.LayoutParams lp = w.getAttributes();
-            lp.setBlurBehindRadius(Ui.dp(c, 14));
+            lp.setBlurBehindRadius(Ui.dp(c, 10));
             w.setAttributes(lp);
         } catch (Throwable ignored) {
         }

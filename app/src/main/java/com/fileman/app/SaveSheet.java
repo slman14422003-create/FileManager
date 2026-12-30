@@ -32,7 +32,7 @@ final class SaveSheet {
 
         LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPaddingRelative(Ui.dp(c, 10), Ui.dp(c, 6), Ui.dp(c, 10), Ui.dp(c, 12));
+        root.setPaddingRelative(0, Ui.dp(c, 6), 0, Ui.dp(c, 12));
 
         LinearLayout panel = new LinearLayout(c);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -73,6 +73,17 @@ final class SaveSheet {
         sub.setPaddingRelative(Ui.dp(c, 4), Ui.dp(c, 4), Ui.dp(c, 4), Ui.dp(c, 14));
         panel.addView(sub);
 
+        MaxHeightScrollView scroll = new MaxHeightScrollView(c);
+        scroll.setMaxHeight(Layout.sheetBodyMax(c, 0.55f));
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        LinearLayout body = new LinearLayout(c);
+        body.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(body, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        panel.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
         LinearLayout group = new LinearLayout(c);
         group.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable gb = new GradientDrawable();
@@ -80,7 +91,7 @@ final class SaveSheet {
         gb.setCornerRadius(Ui.dp(c, 18));
         group.setBackground(gb);
         group.setClipToOutline(true);
-        panel.addView(group, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+        body.addView(group, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
         int[] icons = {R.drawable.ic_search, R.drawable.ic_download, R.drawable.ic_folder};
@@ -113,7 +124,7 @@ final class SaveSheet {
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         ap.topMargin = Ui.dp(c, 12);
-        panel.addView(access, ap);
+        body.addView(access, ap);
 
         TextView cancel = new TextView(c);
         cancel.setText(android.R.string.cancel);
@@ -130,7 +141,7 @@ final class SaveSheet {
         cancel.setOnClickListener(v -> {
             if (ref[0] != null) ref[0].dismiss();
         });
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 48));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 50));
         cp.topMargin = Ui.dp(c, 14);
         panel.addView(cancel, cp);
 
@@ -143,8 +154,7 @@ final class SaveSheet {
             w.setWindowAnimations(R.style.SheetAnim);
             w.setBackgroundDrawable(new ColorDrawable(0));
             w.setDimAmount(base);
-            int ww = Math.min(c.getResources().getDisplayMetrics().widthPixels, Ui.dp(c, 560));
-            w.setLayout(ww, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setLayout(Layout.sheetWidth(c), ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         Blur.dialogWindow(w, c, true);
         Frost.apply(panel, Ui.dp(c, 26), null);
@@ -183,8 +193,8 @@ final class SaveSheet {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setClickable(true);
-        row.setMinimumHeight(Ui.dp(c, 60));
-        row.setPaddingRelative(Ui.dp(c, 14), Ui.dp(c, 10), Ui.dp(c, 14), Ui.dp(c, 10));
+        row.setMinimumHeight(Ui.dp(c, 50));
+        row.setPaddingRelative(Ui.dp(c, 14), Ui.dp(c, 8), Ui.dp(c, 14), Ui.dp(c, 8));
 
         row.addView(chip(c, icon, sel), new LinearLayout.LayoutParams(Ui.dp(c, 34), Ui.dp(c, 34)));
 
@@ -239,8 +249,8 @@ final class SaveSheet {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setClickable(true);
-        row.setMinimumHeight(Ui.dp(c, 56));
-        row.setPaddingRelative(Ui.dp(c, 14), Ui.dp(c, 10), Ui.dp(c, 14), Ui.dp(c, 10));
+        row.setMinimumHeight(Ui.dp(c, 50));
+        row.setPaddingRelative(Ui.dp(c, 14), Ui.dp(c, 8), Ui.dp(c, 14), Ui.dp(c, 8));
 
         row.addView(chip(c, icon, false), new LinearLayout.LayoutParams(Ui.dp(c, 34), Ui.dp(c, 34)));
 

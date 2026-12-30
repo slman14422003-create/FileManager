@@ -1,8 +1,11 @@
 package com.fileman.app;
 
+import android.graphics.BlendMode;
+import android.graphics.Canvas;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.LinearGradient;
+import android.graphics.Paint;
 import android.graphics.RenderEffect;
 import android.graphics.RuntimeShader;
 import android.graphics.Shader;
@@ -37,12 +40,29 @@ final class GlassFx {
             }
         }
         return new LinearGradient(0f, 0f, 0f, h,
-                new int[]{dark ? 0x66FFFFFF : 0xB3FFFFFF, 0x14FFFFFF, 0x0AFFFFFF, dark ? 0x2EFFFFFF : 0x66FFFFFF},
-                new float[]{0f, 0.35f, 0.7f, 1f}, Shader.TileMode.CLAMP);
+                new int[]{dark ? 0x80FFFFFF : 0xF2FFFFFF, 0x1AFFFFFF, 0x0DFFFFFF, dark ? 0x3DFFFFFF : 0x99FFFFFF},
+                new float[]{0f, 0.32f, 0.72f, 1f}, Shader.TileMode.CLAMP);
     }
 
     static Shader sheen(float h, boolean dark) {
-        return new LinearGradient(0f, 0f, 0f, h * 0.6f, dark ? 0x14FFFFFF : 0x33FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP);
+        return new LinearGradient(0f, 0f, 0f, h * 0.48f, dark ? 0x1CFFFFFF : 0x52FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP);
+    }
+
+    static void edge(Canvas canvas, float w, float h, float r, boolean dark, Paint sheenPaint, Paint rimPaint) {
+        sheenPaint.setShader(sheen(h, dark));
+        canvas.drawRoundRect(0f, 0f, w, h, r, r, sheenPaint);
+        float line = rimPaint.getStrokeWidth();
+        float in = line / 2f;
+        rimPaint.setShader(null);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) rimPaint.setBlendMode(null);
+        rimPaint.setColor(dark ? 0x26FFFFFF : 0x1F000000);
+        canvas.drawRoundRect(in, in, w - in, h - in, r, r, rimPaint);
+        rimPaint.setColor(0xFFFFFFFF);
+        rimPaint.setShader(rim(w, h, r, dark, canvas.isHardwareAccelerated()));
+        if (dark && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) rimPaint.setBlendMode(BlendMode.PLUS);
+        float inner = dark ? in : in + line;
+        float ir = Math.max(0f, r - (inner - in));
+        canvas.drawRoundRect(inner, inner, w - inner, h - inner, ir, ir, rimPaint);
     }
 
     @RequiresApi(33)
@@ -60,7 +80,7 @@ final class GlassFx {
 
         static Shader highlight(float w, float h, float radius, boolean dark) {
             RuntimeShader s = new RuntimeShader(GlassShaders.HIGHLIGHT);
-            s.setColorUniform("color", dark ? 0x99FFFFFF : 0xE6FFFFFF);
+            s.setColorUniform("color", dark ? 0xB3FFFFFF : 0xFFFFFFFF);
             s.setFloatUniform("angle", (float) Math.toRadians(45.0));
             s.setFloatUniform("falloff", 1f);
             s.setFloatUniform("size", w, h);

@@ -6,6 +6,7 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -20,6 +21,7 @@ final class UndoBar {
     private LinearLayout view;
     private Runnable onExpire;
     private boolean live;
+    private ViewTreeObserver.OnGlobalLayoutListener follow;
 
     UndoBar(Activity a) {
         this.a = a;
@@ -73,6 +75,16 @@ final class UndoBar {
         lp.setMarginEnd(Ui.dp(a, 16));
         ((FrameLayout) root).addView(bar, lp);
         view = bar;
+        follow = () -> {
+            if (view != bar) return;
+            FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) bar.getLayoutParams();
+            int clear = Edges.barClearance(a);
+            if (p.bottomMargin != clear) {
+                p.bottomMargin = clear;
+                bar.setLayoutParams(p);
+            }
+        };
+        root.getViewTreeObserver().addOnGlobalLayoutListener(follow);
         bar.setAlpha(0f);
         bar.setTranslationY(Ui.dp(a, 80));
         bar.animate().alpha(1f).setDuration(Fx.dur(a, 160)).start();
@@ -88,6 +100,9 @@ final class UndoBar {
         if (!live) return;
         live = false;
         h.removeCallbacks(timeout);
+        View content = a.findViewById(android.R.id.content);
+        if (content != null && follow != null) content.getViewTreeObserver().removeOnGlobalLayoutListener(follow);
+        follow = null;
         final View v = view;
         view = null;
         Runnable ex = onExpire;

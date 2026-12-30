@@ -19,6 +19,7 @@ import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -63,7 +64,8 @@ public class ShareReceiveActivity extends BaseActivity {
     private long lastTick;
     private double speed;
 
-    private TextView dlLine, dlSpeed, dlFiles, upLine;
+    private TextView dlLine, dlSpeed, dlPct, dlFiles, upLine;
+    private AlertDialog offer;
     private ProgressBar dlBar;
     private Button pauseBtn;
     private AirView dlAir;
@@ -147,6 +149,7 @@ public class ShareReceiveActivity extends BaseActivity {
         super.onDestroy();
         destroyed = true;
         ui.removeCallbacksAndMessages(null);
+        if (offer != null && offer.isShowing()) offer.dismiss();
         if (dlAir != null) dlAir.stop();
         reachGen++;
         joiner.release();
@@ -427,8 +430,21 @@ public class ShareReceiveActivity extends BaseActivity {
                 for (ShareItem i : fl) selected.add(i.id);
                 prefix = "";
                 showBrowse();
+                if (!fl.isEmpty() && !isFinishing()) {
+                    offer = ShareOffer.show(this, link.name, fl, this::askStart, this::reject);
+                }
             });
         });
+    }
+
+    private void reject() {
+        reachGen++;
+        joiner.release();
+        locks.release();
+        client = null;
+        items = new ArrayList<>();
+        selected.clear();
+        showStart();
     }
 
     private void failScreen(String msg) {
@@ -637,6 +653,13 @@ public class ShareReceiveActivity extends BaseActivity {
         int aside = getResources().getDimensionPixelSize(R.dimen.share_dl_air);
         LinearLayout dlCol = ShareUi.column(this, 12);
         dlCol.addView(dlAir, new LinearLayout.LayoutParams(aside, aside));
+        dlPct = Ui.body(this, "0%", 28, R.color.text_primary);
+        dlPct.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        dlPct.setGravity(Gravity.CENTER_HORIZONTAL);
+        dlCol.addView(dlPct, new LinearLayout.LayoutParams(-1, -2));
+        dlSpeed = Ui.body(this, "", 14, R.color.text_secondary);
+        dlSpeed.setGravity(Gravity.CENTER_HORIZONTAL);
+        dlCol.addView(dlSpeed, new LinearLayout.LayoutParams(-1, -2));
         content.addView(ShareUi.stage(this, ShareUi.RECV, dlCol));
         dlAir.start();
 
@@ -646,8 +669,6 @@ public class ShareReceiveActivity extends BaseActivity {
         Ui.tintRounded(this, dlBar);
         dlBar.setMax(1000);
         content.addView(Ui.block(this, dlBar));
-        dlSpeed = Ui.body(this, "", 14, R.color.text_secondary);
-        content.addView(dlSpeed);
         dlFiles = Ui.body(this, "", 13, R.color.text_hint);
         content.addView(dlFiles);
         pauseBtn = Ui.button(this, R.string.sh_pause, false);
@@ -682,6 +703,7 @@ public class ShareReceiveActivity extends BaseActivity {
                 lastMove = now;
             }
             boolean stalled = !dl.paused && now - lastMove > 15000;
+            dlPct.setText((int) Math.min(100, done * 100 / total) + "%");
             dlLine.setText(getString(R.string.sh_dl_line, Fmt.size(done), Fmt.size(dl.total), (int) Math.min(100, done * 100 / total)));
             String eta = "";
             if (speed > 1024 && !dl.paused) {
@@ -731,6 +753,12 @@ public class ShareReceiveActivity extends BaseActivity {
             int dside = getResources().getDimensionPixelSize(R.dimen.share_done_air);
             LinearLayout okCol = ShareUi.column(this, 6);
             okCol.addView(okAir, new LinearLayout.LayoutParams(dside, dside));
+            LinearLayout stats = new LinearLayout(this);
+            stats.addView(ShareUi.stat(this, String.valueOf(dl.filesDone.get() + dl.filesSkipped.get()),
+                    getString(R.string.sm_files)), new LinearLayout.LayoutParams(0, -2, 1f));
+            stats.addView(ShareUi.stat(this, Fmt.size(dl.done.get()), getString(R.string.sm_size)),
+                    new LinearLayout.LayoutParams(0, -2, 1f));
+            okCol.addView(stats, new LinearLayout.LayoutParams(-1, -2));
             content.addView(ShareUi.stage(this, ShareUi.DONE, okCol));
             Fx.done(content);
         }

@@ -1,7 +1,6 @@
 package com.fileman.app;
 
 import android.content.Context;
-import android.graphics.BlendMode;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
@@ -62,31 +61,24 @@ final class GlassDrawable extends Drawable {
         Context c = host.getContext();
         float r = Math.min(corner, Math.min(w, h) / 2f);
         rect.set(0, 0, w, h);
+        int quality = Glass.quality(c);
         boolean live = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && source != null && source.node != null
                 && Glass.live(c) && canvas.isHardwareAccelerated();
         if (live) {
             drawBackdrop(canvas, w, h, r);
             tint.setColor(Glass.tint(c, color));
         } else {
-            tint.setColor((color & 0x00FFFFFF) | 0xF2000000);
+            tint.setColor((color & 0x00FFFFFF) | (quality == Glass.FLAT ? 0xFF000000 : 0xF2000000));
         }
         canvas.drawRoundRect(rect, r, r, tint);
-        rim(canvas, w, h, r, Glass.quality(c) != Glass.FLAT);
-    }
-
-    private void rim(Canvas canvas, int w, int h, float r, boolean bright) {
-        float in = rim.getStrokeWidth() / 2f;
-        if (!bright) {
-            rim.setShader(null);
-            rim.setColor(Ui.color(host.getContext(), R.color.stroke_soft));
-        } else {
-            boolean dark = Glass.dark(host.getContext());
-            sheen.setShader(GlassFx.sheen(h, dark));
-            canvas.drawRoundRect(rect, r, r, sheen);
-            rim.setColor(0xFFFFFFFF);
-            rim.setShader(GlassFx.rim(w, h, r, dark, canvas.isHardwareAccelerated()));
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) rim.setBlendMode(BlendMode.PLUS);
+        if (quality != Glass.FLAT) {
+            GlassFx.edge(canvas, w, h, r, Glass.dark(c), sheen, rim);
+            return;
         }
+        float in = rim.getStrokeWidth() / 2f;
+        rim.setShader(null);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) rim.setBlendMode(null);
+        rim.setColor(Ui.color(c, R.color.stroke_soft));
         canvas.drawRoundRect(in, in, w - in, h - in, r, r, rim);
     }
 
@@ -107,8 +99,7 @@ final class GlassDrawable extends Drawable {
         }
         Canvas rec = n.beginRecording();
         try {
-            int ground = source.ground();
-            rec.drawColor(ground != 0 ? ground : Ui.color(host.getContext(), R.color.bg));
+            rec.drawColor(source.ground());
             rec.translate(from[0] - at[0], from[1] - at[1]);
             rec.drawRenderNode(source.node);
         } finally {
@@ -124,7 +115,7 @@ final class GlassDrawable extends Drawable {
 
     @android.annotation.TargetApi(Build.VERSION_CODES.S)
     private RenderEffect effect(int w, int h, float r, int quality) {
-        return GlassFx.glass(w, h, r, density, quality == Glass.FULL ? 4f : 9f, 26f, quality);
+        return GlassFx.glass(w, h, r, density, quality == Glass.FULL ? 3f : 7f, 26f, quality);
     }
 
     @Override

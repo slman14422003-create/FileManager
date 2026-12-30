@@ -18,7 +18,15 @@ final class GlassSource extends FrameLayout {
     }
 
     int ground() {
-        return getBackground() instanceof ColorDrawable ? ((ColorDrawable) getBackground()).getColor() : 0;
+        int own = opaque(this);
+        if (own == 0 && getChildCount() > 0) own = opaque(getChildAt(0));
+        return own != 0 ? own : Glass.ground(getContext());
+    }
+
+    private static int opaque(View v) {
+        if (!(v.getBackground() instanceof ColorDrawable)) return 0;
+        int color = ((ColorDrawable) v.getBackground()).getColor();
+        return color >>> 24 == 0xFF ? color : 0;
     }
 
     @Override

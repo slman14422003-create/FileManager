@@ -59,6 +59,27 @@ public final class Layout {
         refreshNav(a);
     }
 
+    static final int SHEET_MAX_DP = 480;
+    static final int SHEET_RADIUS_DP = 26;
+
+    static int barGap(Context c) {
+        return c.getResources().getDimensionPixelSize(R.dimen.bar_gap);
+    }
+
+    static int sheetSide(Context c) {
+        return Math.round(gutter(c) / Math.max(1f, DisplaySize.scale(c)));
+    }
+
+    static int sheetWidth(Context c) {
+        int screen = c.getResources().getDisplayMetrics().widthPixels;
+        return Math.min(screen - 2 * sheetSide(c), Ui.dp(c, SHEET_MAX_DP));
+    }
+
+    static int sheetBodyMax(Context c, float fraction) {
+        int screen = c.getResources().getDisplayMetrics().heightPixels;
+        return Math.max(Math.round(screen * 0.42f), Math.min(Math.round(screen * fraction), screen - Ui.dp(c, 180)));
+    }
+
     static void markNav(View bar) {
         bar.setTag(NAV_TAG);
     }

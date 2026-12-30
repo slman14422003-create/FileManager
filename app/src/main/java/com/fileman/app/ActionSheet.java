@@ -236,7 +236,7 @@ final class ActionSheet {
 
         final LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPaddingRelative(Ui.dp(c, 8), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 8));
+        root.setPaddingRelative(0, Ui.dp(c, 6), 0, Ui.dp(c, 8));
 
         final LinearLayout panel = new LinearLayout(c);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -307,7 +307,7 @@ final class ActionSheet {
         }
 
         final MaxHeightScrollView scroll = new MaxHeightScrollView(c);
-        scroll.setMaxHeight((int) (c.getResources().getDisplayMetrics().heightPixels * 0.72f));
+        scroll.setMaxHeight(Layout.sheetBodyMax(c, 0.72f));
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         LinearLayout body = new LinearLayout(c);
@@ -372,9 +372,7 @@ final class ActionSheet {
             w.setWindowAnimations(R.style.SheetExitAnim);
             w.setBackgroundDrawable(new ColorDrawable(0));
             w.setDimAmount(Fx.motion(c) ? 0f : base);
-            int ww = Math.min(c.getResources().getDisplayMetrics().widthPixels, Ui.dp(c, 560));
-            boolean phone = c.getResources().getDisplayMetrics().widthPixels <= Ui.dp(c, 560);
-            w.setLayout(phone ? ViewGroup.LayoutParams.MATCH_PARENT : ww, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setLayout(Layout.sheetWidth(c), ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         Blur.dialogWindow(w, c, true);
         Dlg.attachDrag(gripBox, root, ref, base);

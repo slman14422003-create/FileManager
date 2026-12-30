@@ -31,7 +31,7 @@ final class LangSheet {
 
         LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPaddingRelative(Ui.dp(c, 10), Ui.dp(c, 6), Ui.dp(c, 10), Ui.dp(c, 12));
+        root.setPaddingRelative(0, Ui.dp(c, 6), 0, Ui.dp(c, 12));
 
         LinearLayout panel = new LinearLayout(c);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -64,6 +64,17 @@ final class LangSheet {
         title.setPaddingRelative(Ui.dp(c, 4), 0, Ui.dp(c, 4), Ui.dp(c, 6));
         panel.addView(title);
 
+        MaxHeightScrollView scroll = new MaxHeightScrollView(c);
+        scroll.setMaxHeight(Layout.sheetBodyMax(c, 0.7f));
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        LinearLayout list = new LinearLayout(c);
+        list.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(list, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        panel.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
         for (int i = 0; i < names.length; i++) {
             final int idx = i;
             boolean sel = codes[i].equals(cur);
@@ -72,7 +83,8 @@ final class LangSheet {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setClickable(true);
-            row.setPaddingRelative(Ui.dp(c, 12), Ui.dp(c, 10), Ui.dp(c, 14), Ui.dp(c, 10));
+            row.setMinimumHeight(Ui.dp(c, 50));
+            row.setPaddingRelative(Ui.dp(c, 12), Ui.dp(c, 8), Ui.dp(c, 14), Ui.dp(c, 8));
             GradientDrawable rb = new GradientDrawable();
             rb.setColor(sel ? Ui.color(c, R.color.accent_soft) : Glass.inset(c));
             rb.setCornerRadius(Ui.dp(c, 16));
@@ -89,7 +101,7 @@ final class LangSheet {
                 ImageView gi = new ImageView(c);
                 gi.setImageResource(R.drawable.ic_language);
                 gi.setImageTintList(ColorStateList.valueOf(fg));
-                gi.setPadding(Ui.dp(c, 10), Ui.dp(c, 10), Ui.dp(c, 10), Ui.dp(c, 10));
+                gi.setPadding(Ui.dp(c, 8), Ui.dp(c, 8), Ui.dp(c, 8), Ui.dp(c, 8));
                 badge.addView(gi, new FrameLayout.LayoutParams(-1, -1));
             } else {
                 TextView mt = new TextView(c);
@@ -100,7 +112,7 @@ final class LangSheet {
                 mt.setTextColor(fg);
                 badge.addView(mt, new FrameLayout.LayoutParams(-1, -1));
             }
-            row.addView(badge, new LinearLayout.LayoutParams(Ui.dp(c, 42), Ui.dp(c, 42)));
+            row.addView(badge, new LinearLayout.LayoutParams(Ui.dp(c, 34), Ui.dp(c, 34)));
 
             TextView name = new TextView(c);
             name.setText(names[i]);
@@ -137,7 +149,7 @@ final class LangSheet {
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             rp.topMargin = Ui.dp(c, 8);
-            panel.addView(row, rp);
+            list.addView(row, rp);
         }
 
         final AlertDialog d = new AlertDialog.Builder(c).setView(root).create();
@@ -149,8 +161,7 @@ final class LangSheet {
             w.setWindowAnimations(R.style.SheetAnim);
             w.setBackgroundDrawable(new ColorDrawable(0));
             w.setDimAmount(base);
-            int ww = Math.min(c.getResources().getDisplayMetrics().widthPixels, Ui.dp(c, 560));
-            w.setLayout(ww, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setLayout(Layout.sheetWidth(c), ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         Blur.dialogWindow(w, c, true);
         Frost.apply(panel, Ui.dp(c, 26), null);

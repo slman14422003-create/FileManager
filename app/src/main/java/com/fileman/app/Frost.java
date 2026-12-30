@@ -25,6 +25,7 @@ import android.widget.ImageView;
 
 final class Frost {
     private static final float SCALE = 0.25f;
+    private static final String BACKDROP = "fm_frost";
 
     private Frost() {
     }
@@ -55,8 +56,9 @@ final class Frost {
                 open = true;
                 capture(a, decor, shot -> {
                     if (!open || shot == null || a.isDestroyed()) return;
-                    if (backdropOn && decor instanceof ViewGroup) {
+                    if (backdropOn && decor instanceof ViewGroup && decor.findViewWithTag(BACKDROP) == null) {
                         ImageView back = new ImageView(a);
+                        back.setTag(BACKDROP);
                         back.setScaleType(ImageView.ScaleType.FIT_XY);
                         back.setImageBitmap(shot);
                         back.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -80,6 +82,7 @@ final class Frost {
                 final View b = backdrop;
                 backdrop = null;
                 if (b != null && b.getParent() instanceof ViewGroup) {
+                    b.setTag(null);
                     b.animate().alpha(0f).setDuration(Fx.dur(b.getContext(), 230L))
                             .withEndAction(() -> {
                                 if (b.getParent() instanceof ViewGroup) ((ViewGroup) b.getParent()).removeView(b);
@@ -116,7 +119,7 @@ final class Frost {
                 final Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
                 PixelCopy.request(a.getWindow(), b, result -> {
                     if (result != PixelCopy.SUCCESS) {
-                        MAIN.post(() -> ready.run(snapshot(decor, Ui.color(a, R.color.bg))));
+                        MAIN.post(() -> ready.run(snapshot(decor, Glass.ground(a))));
                         return;
                     }
                     blur(b, 2);
@@ -126,7 +129,7 @@ final class Frost {
             } catch (Throwable ignored) {
             }
         }
-        ready.run(snapshot(decor, Ui.color(a, R.color.bg)));
+        ready.run(snapshot(decor, Glass.ground(a)));
     }
 
     private static Bitmap snapshot(View decor, int ground) {
@@ -234,19 +237,10 @@ final class Frost {
             if (Build.VERSION.SDK_INT >= 31 && c.isHardwareAccelerated()) lens(c, b, from, r);
             else c.drawBitmap(shot, from, box, picture);
             c.drawRect(box, fill);
-            boolean dark = Glass.dark(panel.getContext());
+            c.restore();
             c.save();
             c.translate(box.left, box.top);
-            sheen.setShader(GlassFx.sheen(box.height(), dark));
-            c.drawRect(0, 0, box.width(), box.height(), sheen);
-            c.restore();
-            c.restore();
-            rim.setShader(GlassFx.rim(box.width(), box.height(), r, dark, c.isHardwareAccelerated()));
-            if (Build.VERSION.SDK_INT >= 29) rim.setBlendMode(android.graphics.BlendMode.PLUS);
-            float in = rim.getStrokeWidth() / 2f;
-            c.save();
-            c.translate(box.left, box.top);
-            c.drawRoundRect(in, in, box.width() - in, box.height() - in, r, r, rim);
+            GlassFx.edge(c, box.width(), box.height(), r, Glass.dark(panel.getContext()), sheen, rim);
             c.restore();
         }
 
@@ -261,11 +255,11 @@ final class Frost {
             if (key != nodeKey) {
                 nodeKey = key;
                 n.setRenderEffect(GlassFx.glass(w, h, r, panel.getResources().getDisplayMetrics().density,
-                        2f, 30f, quality));
+                        0f, 30f, quality));
             }
             Canvas rec = n.beginRecording();
             try {
-                rec.drawColor(Ui.color(panel.getContext(), R.color.bg));
+                rec.drawColor(Glass.ground(panel.getContext()));
                 rec.drawBitmap(shot, from, new Rect(0, 0, w, h), picture);
             } finally {
                 n.endRecording();

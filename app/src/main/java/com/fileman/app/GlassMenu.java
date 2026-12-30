@@ -45,11 +45,24 @@ final class GlassMenu {
         panel.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable solid = new GradientDrawable();
         solid.setColor(Ui.color(a, R.color.surface));
-        solid.setCornerRadius(Ui.dp(a, 24));
+        solid.setCornerRadius(Ui.dp(a, Layout.SHEET_RADIUS_DP));
         panel.setBackground(solid);
         panel.setPadding(0, Ui.dp(a, 6), 0, Ui.dp(a, 6));
         panel.setElevation(Ui.dpf(a, 12));
-        final PopupWindow pw = new PopupWindow(panel, Ui.dp(a, 248), ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        int screenW = a.getResources().getDisplayMetrics().widthPixels;
+        int screenH = a.getResources().getDisplayMetrics().heightPixels;
+        int side = Layout.sheetSide(a);
+        int w = Math.min(Ui.dp(a, 248), screenW - 2 * side);
+        MaxHeightScrollView scroll = new MaxHeightScrollView(a);
+        scroll.setMaxHeight(Layout.sheetBodyMax(a, 0.72f));
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        LinearLayout list = new LinearLayout(a);
+        list.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(list, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        panel.addView(scroll);
+        final PopupWindow pw = new PopupWindow(panel, w, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         pw.setBackgroundDrawable(new ColorDrawable(0));
         pw.setOutsideTouchable(true);
         pw.setElevation(Ui.dpf(a, 12));
@@ -84,29 +97,26 @@ final class GlassMenu {
                 pw.dismiss();
                 run.run();
             });
-            panel.addView(row);
+            list.addView(row);
             if (i < rows.size() - 1) {
                 View line = new View(a);
                 line.setBackgroundColor(Ui.color(a, R.color.stroke_soft));
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         Math.max(1, Ui.dp(a, 1) / 2));
                 lp.setMarginStart(Ui.dp(a, 16));
-                panel.addView(line, lp);
+                list.addView(line, lp);
             }
         }
-        panel.measure(View.MeasureSpec.makeMeasureSpec(Ui.dp(a, 248), View.MeasureSpec.EXACTLY),
+        panel.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         int[] at = new int[2];
         anchor.getLocationOnScreen(at);
-        int screenW = a.getResources().getDisplayMetrics().widthPixels;
-        int w = Ui.dp(a, 248);
         boolean rtl = anchor.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         int x = rtl ? at[0] : at[0] + anchor.getWidth() - w;
-        x = Math.max(Ui.dp(a, 8), Math.min(screenW - w - Ui.dp(a, 8), x));
+        x = Math.max(side, Math.min(screenW - w - side, x));
         int y = at[1] + anchor.getHeight() + Ui.dp(a, 6);
-        int screenH = a.getResources().getDisplayMetrics().heightPixels;
         boolean up = y + panel.getMeasuredHeight() > screenH - Ui.dp(a, 24);
-        if (up) y = at[1] - panel.getMeasuredHeight() - Ui.dp(a, 6);
+        if (up) y = Math.max(Ui.dp(a, 8), at[1] - panel.getMeasuredHeight() - Ui.dp(a, 6));
         Frost.apply(panel, Ui.dp(a, 24), null, false, null);
         pw.showAtLocation(a.getWindow().getDecorView(), Gravity.TOP | Gravity.LEFT, x, y);
         panel.setPivotX(rtl ? 0f : w);

@@ -61,7 +61,7 @@ final class ShareUi {
             t.setCompoundDrawablesRelative(d, null, null, null);
         }
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Ui.color(c, R.color.field));
+        bg.setColor(Glass.inset(c));
         bg.setCornerRadius(Ui.dp(c, 100));
         t.setBackground(bg);
         t.setPadding(Ui.dp(c, 14), Ui.dp(c, 8), Ui.dp(c, 16), Ui.dp(c, 8));
@@ -74,7 +74,8 @@ final class ShareUi {
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Ui.color(c, R.color.surface));
-        bg.setCornerRadius(Ui.dp(c, 22));
+        bg.setCornerRadius(Ui.dp(c, Layout.SHEET_RADIUS_DP));
+        bg.setStroke(Math.max(1, Ui.dp(c, 1) / 2), Ui.color(c, R.color.stroke_soft));
         col.setBackground(bg);
         col.setPadding(Ui.dp(c, 8), Ui.dp(c, 10), Ui.dp(c, 8), Ui.dp(c, 16));
         AirView av = new AirView(c);

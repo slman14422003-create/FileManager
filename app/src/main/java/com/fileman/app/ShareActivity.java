@@ -117,7 +117,7 @@ public class ShareActivity extends BaseActivity {
 
     private void go(Intent i) {
         startActivity(i);
-        if (!Store.reduceMotion(this)) overridePendingTransition(R.anim.share_zoom_in, R.anim.share_hold);
+        if (Fx.motion(this)) overridePendingTransition(R.anim.share_zoom_in, R.anim.share_hold);
     }
 
     private void build(boolean animate) {

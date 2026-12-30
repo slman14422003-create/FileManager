@@ -6,7 +6,9 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PathMeasure;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.util.AttributeSet;
@@ -36,6 +38,9 @@ public final class AirView extends View {
     private final RectF box = new RectF();
     private final Path checkPath = new Path();
     private final Path partial = new Path();
+    private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint highlight = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private boolean shadersDirty = true;
 
     private int mode = IDLE;
     private int ringColor;
@@ -85,12 +90,14 @@ public final class AirView extends View {
         ringColor = ringArgb;
         discColor = discArgb;
         glyphColor = glyphArgb;
+        shadersDirty = true;
         invalidate();
         return this;
     }
 
     public AirView disc(float f) {
         discFactor = f;
+        shadersDirty = true;
         invalidate();
         return this;
     }
@@ -209,6 +216,42 @@ public final class AirView extends View {
         if (doneAnim != null) doneAnim.cancel();
     }
 
+    @Override
+    protected void onSizeChanged(int w, int h, int ow, int oh) {
+        super.onSizeChanged(w, h, ow, oh);
+        shadersDirty = true;
+    }
+
+    private void buildShaders(float cx, float cy, float maxR, float dr) {
+        glow.setShader(new RadialGradient(cx, cy, maxR, alpha(ringColor, 0x70), alpha(ringColor, 0),
+                Shader.TileMode.CLAMP));
+        highlight.setShader(new RadialGradient(cx - dr * 0.32f, cy - dr * 0.38f, dr * 1.25f,
+                0x59FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        shadersDirty = false;
+    }
+
+    private static float smooth(float t) {
+        float x = Math.max(0f, Math.min(1f, t));
+        return x * x * (3f - 2f * x);
+    }
+
+    private void drawPacket(Canvas cv, float cx, float cy, float dr, float maxR, int index, float p, float unit,
+                            float strength, float sizeScale) {
+        float e = smooth(mode == SEND ? p : 1f - p);
+        float ang = (float) Math.toRadians(-160f + (index * 140f / (PACKETS - 1)) + Math.sin(p * Math.PI) * 10f);
+        float r = dr * 1.2f + (maxR * 0.96f - dr * 1.2f) * e;
+        float px = cx + (float) Math.cos(ang) * r;
+        float py = cy + (float) Math.sin(ang) * r;
+        float fade = (float) Math.sin(p * Math.PI);
+        packet.setColor(alpha(ringColor, (int) (230 * fade * strength)));
+        float sz = unit * (0.55f + 0.55f * fade) * sizeScale;
+        cv.save();
+        cv.rotate((float) Math.toDegrees(ang) + 90f, px, py);
+        box.set(px - sz * 0.8f, py - sz, px + sz * 0.8f, py + sz);
+        cv.drawRoundRect(box, sz * 0.35f, sz * 0.35f, packet);
+        cv.restore();
+    }
+
     private static int alpha(int color, int a) {
         return (Math.max(0, Math.min(255, a)) << 24) | (color & 0xFFFFFF);
     }
@@ -222,41 +265,44 @@ public final class AirView extends View {
         float dr = maxR * discFactor;
         boolean moving = mode == SEND || mode == RECEIVE;
         boolean animated = started && loop != null;
+        if (shadersDirty) buildShaders(cx, cy, maxR, Math.max(dr, 1f));
+
+        float breathe = 1f;
+        if (animated) breathe = 1f + (mode == IDLE ? 0.02f : 0.04f) * (float) Math.sin(phase * Math.PI * (mode == IDLE ? 2 : 4));
+        float r0 = dr * breathe;
+
+        // soft accent halo behind everything, strongest while data moves
+        if (animated || moving) {
+            glow.setAlpha(moving ? 210 : 110);
+            cv.drawCircle(cx, cy, maxR, glow);
+        }
 
         if (mode != DONE) {
             ring.setStrokeWidth(Ui.dpf(getContext(), 1.6f));
             for (int i = 0; i < RINGS; i++) {
                 float t = animated ? (phase + i / (float) RINGS) % 1f : i / (float) RINGS;
                 float s = mode == RECEIVE ? 1f - t : t;
-                float r = dr * 1.15f + (maxR - dr * 1.15f) * s;
-                ring.setColor(alpha(ringColor, (int) (150 * (1f - s))));
+                float r = dr * 1.15f + (maxR - dr * 1.15f) * smooth(s);
+                ring.setColor(alpha(ringColor, (int) (170 * Math.pow(1f - s, 1.5))));
                 cv.drawCircle(cx, cy, r, ring);
             }
+        }
+
+        if (mode == DONE && doneT > 0f && doneT < 1f) {
+            ring.setStrokeWidth(Ui.dpf(getContext(), 2.5f));
+            ring.setColor(alpha(doneColor, (int) (170 * (1f - doneT))));
+            cv.drawCircle(cx, cy, r0 + (maxR - r0) * doneT, ring);
         }
 
         if (moving && animated) {
             float unit = Ui.dpf(getContext(), 6f);
             for (int i = 0; i < PACKETS; i++) {
-                float p = (phase * 1.0f + i / (float) PACKETS) % 1f;
-                float e = mode == SEND ? p : 1f - p;
-                float ang = (float) Math.toRadians(-160f + (i * 140f / (PACKETS - 1)) + Math.sin(p * Math.PI) * 10f);
-                float r = dr * 1.2f + (maxR * 0.96f - dr * 1.2f) * e;
-                float px = cx + (float) Math.cos(ang) * r;
-                float py = cy + (float) Math.sin(ang) * r;
-                float fade = (float) Math.sin(p * Math.PI);
-                packet.setColor(alpha(ringColor, (int) (230 * fade)));
-                float sz = unit * (0.55f + 0.55f * fade);
-                cv.save();
-                cv.rotate((float) Math.toDegrees(ang) + 90f, px, py);
-                box.set(px - sz * 0.8f, py - sz, px + sz * 0.8f, py + sz);
-                cv.drawRoundRect(box, sz * 0.35f, sz * 0.35f, packet);
-                cv.restore();
+                float p = (phase + i / (float) PACKETS) % 1f;
+                float trail = (p + 1f - 0.06f) % 1f;
+                drawPacket(cv, cx, cy, dr, maxR, i, trail, unit, 0.35f, 0.7f);
+                drawPacket(cv, cx, cy, dr, maxR, i, p, unit, 1f, 1f);
             }
         }
-
-        float breathe = 1f;
-        if (animated) breathe = 1f + (mode == IDLE ? 0.02f : 0.04f) * (float) Math.sin(phase * Math.PI * (mode == IDLE ? 2 : 4));
-        float r0 = dr * breathe;
 
         if (progress >= 0f && (moving || mode == DONE)) {
             float ar = r0 + Ui.dpf(getContext(), 9f);
@@ -271,6 +317,8 @@ public final class AirView extends View {
         disc.setStyle(Paint.Style.FILL);
         disc.setColor(mode == DONE ? doneColor : discColor);
         cv.drawCircle(cx, cy, r0, disc);
+        // glossy top-left highlight gives the disc depth, like the system share sheet
+        cv.drawCircle(cx, cy, r0, highlight);
 
         if (mode == DONE) {
             float k = Math.max(0f, Math.min(1f, doneT));

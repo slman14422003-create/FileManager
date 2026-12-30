@@ -34,7 +34,6 @@ import java.util.List;
 import java.util.Set;
 
 public class Dlg extends AlertDialog.Builder {
-    private static final int SHEET_MAX_WIDTH_DP = 560;
     private static final int CENTERED_MESSAGE_MAX = 140;
     private static final float DIM = 0.5f;
     private float dimBase = DIM;
@@ -90,14 +89,13 @@ public class Dlg extends AlertDialog.Builder {
             Window aw = d.getWindow();
             if (aw != null) {
                 Context cc = getContext();
-                aw.setBackgroundDrawable(new InsetDrawable(glass(cc), Ui.dp(cc, 10), 0, Ui.dp(cc, 10), Ui.dp(cc, 12)));
-                Frost.apply(aw.getDecorView(), Ui.dp(cc, 32),
-                        new int[]{Ui.dp(cc, 10), 0, Ui.dp(cc, 10), Ui.dp(cc, 12)}, true, null);
+                aw.setBackgroundDrawable(new InsetDrawable(glass(cc), 0, 0, 0, Ui.dp(cc, 12)));
+                Frost.apply(aw.getDecorView(), Ui.dp(cc, Layout.SHEET_RADIUS_DP),
+                        new int[]{0, 0, 0, Ui.dp(cc, 12)}, true, null);
                 aw.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
                 aw.setWindowAnimations(R.style.SheetAnim);
                 aw.setDimAmount(dimBase);
-                int ww = Math.min(cc.getResources().getDisplayMetrics().widthPixels, Ui.dp(cc, SHEET_MAX_WIDTH_DP));
-                aw.setLayout(ww, ViewGroup.LayoutParams.WRAP_CONTENT);
+                aw.setLayout(Layout.sheetWidth(cc), ViewGroup.LayoutParams.WRAP_CONTENT);
             }
         }
         if (sheet) {
@@ -107,9 +105,7 @@ public class Dlg extends AlertDialog.Builder {
                 w.setWindowAnimations(R.style.SheetAnim);
                 w.setBackgroundDrawable(new ColorDrawable(0));
                 w.setDimAmount(dimBase);
-                int ww = Math.min(getContext().getResources().getDisplayMetrics().widthPixels,
-                        Ui.dp(getContext(), SHEET_MAX_WIDTH_DP));
-                w.setLayout(ww, ViewGroup.LayoutParams.WRAP_CONTENT);
+                w.setLayout(Layout.sheetWidth(getContext()), ViewGroup.LayoutParams.WRAP_CONTENT);
                 w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             }
         }
@@ -189,7 +185,7 @@ public class Dlg extends AlertDialog.Builder {
     private static GradientDrawable glass(Context c) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(Blur.surface(c, Ui.color(c, R.color.surface), 0xE0));
-        g.setCornerRadius(Ui.dp(c, 32));
+        g.setCornerRadius(Ui.dp(c, Layout.SHEET_RADIUS_DP));
         return g;
     }
 
@@ -256,12 +252,12 @@ public class Dlg extends AlertDialog.Builder {
         final Context c = getContext();
         final LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPaddingRelative(Ui.dp(c, 10), Ui.dp(c, 6), Ui.dp(c, 10), Ui.dp(c, 12));
+        root.setPaddingRelative(0, Ui.dp(c, 6), 0, Ui.dp(c, 12));
 
         LinearLayout panel = new LinearLayout(c);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setBackground(glass(c));
-        Frost.apply(panel, Ui.dp(c, 32), null);
+        Frost.apply(panel, Ui.dp(c, Layout.SHEET_RADIUS_DP), null);
         panel.setPadding(Ui.dp(c, 12), Ui.dp(c, 12), Ui.dp(c, 12), Ui.dp(c, 12));
         panel.setElevation(Ui.dpf(c, 10));
 
@@ -301,7 +297,7 @@ public class Dlg extends AlertDialog.Builder {
 
         boolean anyIcon = false;
         if (itemIcons != null) for (int r : itemIcons) if (r != 0) anyIcon = true;
-        MaxHeightScroll scroll = new MaxHeightScroll(c, (int) (c.getResources().getDisplayMetrics().heightPixels * SHEET_MAX_HEIGHT));
+        MaxHeightScroll scroll = new MaxHeightScroll(c, Layout.sheetBodyMax(c, SHEET_MAX_HEIGHT));
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         boolean allIcons = itemIcons != null && itemIcons.length >= itemLabels.length;
@@ -384,7 +380,7 @@ public class Dlg extends AlertDialog.Builder {
                 r.setOrientation(LinearLayout.HORIZONTAL);
                 r.setGravity(Gravity.CENTER_VERTICAL);
                 r.setClickable(true);
-                r.setMinimumHeight(Ui.dp(c, 52));
+                r.setMinimumHeight(Ui.dp(c, 50));
                 r.setPaddingRelative(Ui.dp(c, 16), Ui.dp(c, 6), Ui.dp(c, 16), Ui.dp(c, 6));
                 if (res != 0 || anyIcon) {
                     ImageView ic = new ImageView(c);
@@ -440,7 +436,7 @@ public class Dlg extends AlertDialog.Builder {
         cancel.setOnClickListener(v -> {
             if (ref[0] != null) ref[0].dismiss();
         });
-        LinearLayout.LayoutParams kp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 46));
+        LinearLayout.LayoutParams kp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 50));
         kp.topMargin = Ui.dp(c, 10);
         panel.addView(cancel, kp);
 
@@ -609,13 +605,13 @@ public class Dlg extends AlertDialog.Builder {
             row.setTag("choice");
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setMinimumHeight(Ui.dp(c, 58));
-            row.setPaddingRelative(Ui.dp(c, 20), Ui.dp(c, 8), Ui.dp(c, 20), Ui.dp(c, 8));
+            row.setMinimumHeight(Ui.dp(c, 50));
+            row.setPaddingRelative(Ui.dp(c, 20), Ui.dp(c, 7), Ui.dp(c, 20), Ui.dp(c, 7));
             row.setBackgroundResource(R.drawable.bg_tab_btn);
             ImageView iv = new ImageView(c);
-            iv.setPadding(Ui.dp(c, 9), Ui.dp(c, 9), Ui.dp(c, 9), Ui.dp(c, 9));
+            iv.setPadding(Ui.dp(c, 7), Ui.dp(c, 7), Ui.dp(c, 7), Ui.dp(c, 7));
             iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 40));
+            LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Ui.dp(c, 34), Ui.dp(c, 34));
             ip.setMarginEnd(Ui.dp(c, 16));
             row.addView(iv, ip);
             TextView t = new TextView(c);

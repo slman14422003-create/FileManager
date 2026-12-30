@@ -686,7 +686,7 @@ public class StorageActivity extends BaseActivity {
 
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
-        lp.setMargins(Ui.dp(this, 14), 0, Ui.dp(this, 14), Ui.dp(this, 16));
+        lp.setMargins(Layout.gutter(this), 0, Layout.gutter(this), Layout.barGap(this));
         frame.addView(selBar, lp);
         selBar.setVisibility(View.GONE);
     }
@@ -702,7 +702,7 @@ public class StorageActivity extends BaseActivity {
         boolean any = !selected.isEmpty();
         if (any) selText.setText(getString(R.string.sa_selected_n, selected.size()) + " · " + Fmt.size(selectedBytes()));
         content.setPadding(content.getPaddingLeft(), content.getPaddingTop(), content.getPaddingRight(),
-                contentBottom + (any ? Ui.dp(this, 84) : 0));
+                contentBottom + (any ? Ui.dp(this, 56) + 2 * Layout.barGap(this) : 0));
         if (any && selBar.getVisibility() != View.VISIBLE) {
             selBar.setVisibility(View.VISIBLE);
             selBar.setTranslationY(Ui.dp(this, 90));

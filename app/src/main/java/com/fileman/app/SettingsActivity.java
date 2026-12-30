@@ -147,21 +147,38 @@ public class SettingsActivity extends BaseActivity {
     private void renderRoot() {
         content.addView(Ui.hero(this, getString(R.string.app_name),
                 getString(R.string.set_version, BuildConfig.VERSION_NAME)));
+
+        LinearLayout look = rootGroup();
+        look.addView(Ui.rowView(this, look, new Row(R.drawable.ic_palette, true, getString(R.string.set_cat_appearance),
+                getString(Appearance.modeName(Store.themeMode(this))) + " \u00b7 "
+                        + getString(Appearance.current(this).name), false, true)
+                .tint(Ui.color(this, R.color.accent)), v -> open(P_APPEAR)));
+        look.addView(Ui.rowView(this, look, new Row(R.drawable.ic_language, false, getString(R.string.set_language),
+                languageName(), false, true).tint(Ui.color(this, R.color.info)), v -> pickLanguage()));
+        Ui.group(this, look);
+        content.addView(look);
+
+        LinearLayout protect = rootGroup();
+        protect.addView(Ui.rowView(this, protect, new Row(R.drawable.ic_lock, true, getString(R.string.set_cat_security),
+                AppLockUi.status(this), false, true).tint(Ui.color(this, R.color.ok)), v -> open(P_SECURITY)));
+        protect.addView(Ui.rowView(this, protect, new Row(R.drawable.ic_folder, true, getString(R.string.set_cat_files),
+                SaveTarget.label(this), false, true).tint(Ui.color(this, R.color.warn)), v -> open(P_FILES)));
+        Ui.group(this, protect);
+        content.addView(protect);
+
+        LinearLayout device = rootGroup();
+        device.addView(Ui.rowView(this, device, new Row(R.drawable.ic_settings, true, getString(R.string.set_cat_system),
+                getString(R.string.set_version, BuildConfig.VERSION_NAME), false, true)
+                .tint(Ui.color(this, R.color.violet)), v -> open(P_SYSTEM)));
+        Ui.group(this, device);
+        content.addView(device);
+    }
+
+    private LinearLayout rootGroup() {
         LinearLayout g = new LinearLayout(this);
         g.setOrientation(LinearLayout.VERTICAL);
         g.setPadding(0, Ui.dp(this, 14), 0, 0);
-        g.addView(Ui.rowView(this, g, new Row(R.drawable.ic_palette, true, getString(R.string.set_cat_appearance),
-                getString(Appearance.modeName(Store.themeMode(this))) + " \u00b7 " + languageName(), false, true)
-                .tint(Ui.color(this, R.color.accent)), v -> open(P_APPEAR)));
-        g.addView(Ui.rowView(this, g, new Row(R.drawable.ic_lock, true, getString(R.string.set_cat_security),
-                AppLockUi.status(this), false, true).tint(Ui.color(this, R.color.ok)), v -> open(P_SECURITY)));
-        g.addView(Ui.rowView(this, g, new Row(R.drawable.ic_folder, true, getString(R.string.set_cat_files),
-                SaveTarget.label(this), false, true).tint(Ui.color(this, R.color.warn)), v -> open(P_FILES)));
-        g.addView(Ui.rowView(this, g, new Row(R.drawable.ic_settings, true, getString(R.string.set_cat_system),
-                getString(R.string.set_version, BuildConfig.VERSION_NAME), false, true)
-                .tint(Ui.color(this, R.color.violet)), v -> open(P_SYSTEM)));
-        Ui.group(this, g);
-        content.addView(g);
+        return g;
     }
 
     private String motionName() {
@@ -222,6 +239,14 @@ public class SettingsActivity extends BaseActivity {
         content.addView(Ui.rowView(this, content, new Row(R.drawable.ic_star, false,
                 getString(R.string.set_motion), motionName(), false, true).tint(Ui.color(this, R.color.warn)),
                 v -> pickMotion()));
+        Ui.Toggle liquid = Ui.toggle(this, content, R.string.set_liquid_glass, R.string.set_liquid_glass_sub,
+                Store.liquidGlass(this));
+        liquid.withIcon(R.drawable.ic_star);
+        liquid.onChange((b, on) -> {
+            Store.setLiquidGlass(this, on);
+            for (android.app.Activity act : App.openActivities()) act.recreate();
+        });
+        content.addView(liquid.view);
         content.addView(glassCard());
     }
 
@@ -250,6 +275,7 @@ public class SettingsActivity extends BaseActivity {
         android.widget.SeekBar bar = new android.widget.SeekBar(this);
         bar.setMax(100);
         bar.setProgress(Store.glassClarity(this));
+        bar.setEnabled(Store.liquidGlass(this));
         bar.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
