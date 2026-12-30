@@ -203,7 +203,7 @@ final class FmDrawer {
                 new Row(R.drawable.ic_chart, false, a.getString(R.string.home_analysis), null, false, false),
                 v -> {
                     drawerRoot.closeDrawer(placesPanel);
-                    startActivity(new Intent(a, StorageActivity.class));
+                    a.startActivity(new Intent(a, StorageActivity.class));
                 }));
         listFolders.addView(Ui.rowView(a, listFolders,
                 new Row(R.drawable.ic_archive, false, a.getString(R.string.fm_largest), null, false, false),
